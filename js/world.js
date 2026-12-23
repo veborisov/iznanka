@@ -30,7 +30,9 @@ function optTo(g){if(OPT){g.vol={m:OPT.vol.m,s:OPT.vol.s};['noshake','notut','ta
 function optSave(){OPT={vol:{m:G.vol.m,s:G.vol.s},noshake:G.noshake?1:0,notut:G.notut?1:0,tap1:G.tap1?1:0};try{localStorage.setItem('iznanka_opt',JSON.stringify(OPT))}catch(e){}}
 function optLoad(){var o=null;try{o=JSON.parse(localStorage.getItem('iznanka_opt'))}catch(e){}if(!o||!o.vol)o=load()||{};var v=o.vol||{};OPT={vol:{m:v.m>=0?+v.m:.5,s:v.s>=0?+v.s:.8},noshake:o.noshake?1:0,notut:o.notut?1:0,tap1:o.tap1?1:0}}
 function save(slot,force){if(!G||M&&!M.base&&!slot&&!force)return;G.stats.time+=(Date.now()-G.t0)/1000;G.t0=Date.now();try{localStorage.setItem(GAME.saveKey+(slot||''),JSON.stringify(G))}catch(e){}}
-function load(){try{var s=JSON.parse(localStorage.getItem(GAME.saveKey));if(s&&s.v==1){s.t0=Date.now();return optTo(s)}}catch(e){}return null}
+// финал пройден: отдельный флаг, «Новая игра» его не стирает; открывает вторую часть комикса
+function finMark(e){try{if(e||!localStorage.getItem('iznanka_fin'))localStorage.setItem('iznanka_fin',e||'1')}catch(x){}}
+function load(){try{var s=JSON.parse(localStorage.getItem(GAME.saveKey));if(s&&s.v==1){if(s.step=='end')finMark();s.t0=Date.now();return optTo(s)}}catch(e){}return null}
 optLoad();
 // ---------- линии и обзор
 function opq(x,y){return !M.in(x,y)||M.o[y*M.w+x]}

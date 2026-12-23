@@ -21,7 +21,9 @@ function paint(now){HIT=null;if(V.cine||UI.busy()||T.mode=='c'||!el('res').hidde
  if(g.path&&P&&P.length>1&&!(V.path&&V.path.length)){var of=(now/420)%1,m=P.length;for(var k=0;k<m;k++){var q=P[k],i=q[1]*M.w+q[0];if(!M.seen[i]&&k>2)break;var s=cell2scr(q[0],q[1],.03);ox.globalAlpha=(M.seen[i]?1:.45)*(.65+.35*Math.max(0,Math.cos((k/3-of)*6.283)));ox.fillStyle='#ffc14a';ox.strokeStyle='rgba(8,12,14,.7)';ox.lineWidth=1.5;ox.beginPath();ox.ellipse(s[0],s[1],9*Math.max(.75,z),4.8*Math.max(.75,z),0,0,7);ox.fill();ox.stroke()}ox.globalAlpha=1}
  // пока до цели есть дверь, указываем на дверь: по прямой через стену не пройти
  var wp=null;if(g.path&&P&&!(M.vis[p.y*M.w+p.x]&&P.length<9))for(k=1;k<P.length;k++)if(doorAt(P[k][0],P[k][1])){wp=P[k];break}
- var c=wp?cell2scr(wp[0],wp[1],0):cell2scr(p.cx,p.cy,0),h=cell2scr(H.fx,H.fy,.8),l=MOB?74:70,r=W-(MOB?74:W>1100?250:90),t=MOB?(W>Hh?96:138):140,b=Hh-(MOB?(W>Hh?92:176):120),sz=MOB?15:17,n=P?P.length:0;
+ var c=wp?cell2scr(wp[0],wp[1],0):cell2scr(p.cx,p.cy,0),h=cell2scr(H.fx,H.fy,.8),l=MOB?74:70,r=W-(MOB?74:W>1100?250:90),t=MOB?(W>Hh?96:138):140,b=Hh-(MOB?(W>Hh?92:176):120),sz=MOB?15:17,n=P?P.length:0,tb=el('toasts');
+ // пока висит сообщение, стрелка держится под ним
+ if(tb.firstChild){var tr=tb.getBoundingClientRect();if(tr.height)t=Math.max(t,Math.min(b-70,tr.bottom+16))}
  var top=c[1]-(wp?120:p.exit?95:70)*z,inn=c[0]>l-30&&c[0]<r+30&&top-30>t-50&&c[1]<b+20;
  if(g.ex&&inn){var near=n<1,by=Math.min(c[1]-8,Math.max(top-12,(MOB?(W>Hh?88:108):100)+53))-Math.abs(Math.sin(now/330))*9;arrow(c[0],by,Math.PI/2,15);if(!V.hov||g.path){var t1=near&&g.path?g.t:g.t+(n?' · '+steps(n):'');ox.font='700 '+sz+'px Narrow';var w1=ox.measureText(t1).width/2+15,a=plate(t1,Math.max(w1,Math.min(W-w1-(MOB?48:4),c[0])),by-31,sz);HIT={x:a[0]-8,y:a[1]-8,w:a[2]+16,h:c[1]-a[1],p:p,g:g}}return}
  var an=Math.atan2(c[1]-h[1],c[0]-h[0]);if(!g.ex)an=Math.round(an/(Math.PI/4))*Math.PI/4;

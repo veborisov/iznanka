@@ -9,7 +9,7 @@ function reveal(r){for(var y=0;y<M.h;y++)for(var x=0;x<M.w;x++)if(dist({x:x,y:y}
 function wake(r){var n=0;foes().forEach(function(u){if(dist(u,H)<r&&!u.al){alert(u);n++}});if(n)T.want=1;return n}
 function bye(u){if(u&&u.id){u.gone=1;u.dead=1;fxPaper(u.x,u.y,26);SND.play('page')}}
 function hostile(u){u.npc=0;u.evu=0;u.pn=0;u.team=1;u.al=1;alert(u);T.want=1}
-function got(id,q){var i=newItem(id,q||1);if(addItem(i))UI.toast('Получено: '+IT[id].n+(q>1?' ×'+q:''),'good');else UI.toast('Рюкзак полон: '+IT[id].n+' осталось лежать','bad')}
+function got(id,q){var i=newItem(id,q||1);if(addItem(i))UI.toast('Получено: '+IT[id].n+(q>1?' ×'+q:''),'good');else UI.toast('Рюкзак полон, пришлось оставить: '+IT[id].n.toLowerCase(),'bad')}
 var me=function(t){return say('me',t)};
 // at — спрайт (рисуется карандашом, если pn), th — где встречается
 var EV={

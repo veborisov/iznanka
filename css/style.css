@@ -1,6 +1,8 @@
 @font-face{font-family:Narrow;src:url(f/PTSansNarrow-Bold.ttf);font-weight:100 900}
 @font-face{font-family:Hand;src:url(f/Neucha-Regular.ttf)}
 @font-face{font-family:Rus;src:url(f/RussoOne-Regular.ttf)}
+/* в Russo One нет знака рубля, берём из PT Sans Narrow */
+@font-face{font-family:Rus;src:url(f/PTSansNarrow-Bold.ttf);unicode-range:U+20BD}
 @font-face{font-family:PTS;src:url(f/PT_Sans-Web-Regular.ttf)}
 @font-face{font-family:PTS;src:url(f/PT_Sans-Web-Italic.ttf);font-style:italic}
 :root{--bg:#0b1114;--bg2:#131c20;--ln:#2b3a40;--tl:#1f5a5e;--tl2:#58b7b0;--am:#f0a23a;--pa:#e9e2d0;--dim:#93a3a5;--rd:#d8432f;--bad:#f07860}

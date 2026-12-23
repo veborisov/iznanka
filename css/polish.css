@@ -62,3 +62,8 @@ body.low #hud>#bl .hp{animation:lw 1s infinite}@keyframes lw{50%{border-color:va
 .rc .why{margin:2px 0 12px;padding:9px 12px;border-left:3px solid var(--rd);background:#0b111480;font:16px/1.4 PTS;color:var(--pa);max-width:520px;text-align:left}
 #order .nos{margin:0;padding:6px 12px;background:#0b1114d0;border:1px solid var(--am);font:700 15px/1.2 Narrow;color:var(--am);align-self:center;white-space:nowrap}
 #bstop{display:none}
+
+/* пропуск заставки, сколько уже есть в лавке */
+#cskip{position:absolute;right:24px;top:20px;z-index:2;font:700 17px Narrow;color:var(--pa);background:#0b1114b8;border:1px solid var(--ln2);padding:9px 16px;cursor:pointer}#cskip:hover{border-color:var(--am);color:var(--am)}.touch #cskip{top:calc(12px + var(--st));right:calc(14px + var(--sr));min-height:44px}#cine span{font-size:17px}
+.hv{font:700 14px Narrow;color:var(--tl2);margin-left:8px;white-space:nowrap}
+.hv{font-style:normal}.touch .inh{flex-direction:column;gap:0!important}.touch .inh b{text-align:left;align-self:flex-start}.port.touch .inh{grid-column:1/-1;flex-direction:row}

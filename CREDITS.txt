@@ -11,6 +11,12 @@
   opengameart.org/content/100-cc0-metal-and-wood-sfx (rubberduck)
   opengameart.org/content/3-melee-sounds
 Шаги: Kenney, Impact Sounds (kenney.nl), лицензия CC0.
+Выстрелы: Free Firearm Library (OpenGameArt), лицензия CC0.
+Электрошокер: Electricity Sound Effects, BMacZero (OpenGameArt), CC0.
+Подбор предмета: BigSoundBank.com, Joseph Sardin, CC0.
+Двери, ящики, бумага, ткань, монеты, перезарядка, взмах, капли, ветер,
+дождь, стук сердца: собраны программой earshot, без чужих записей в игре.
+Записи обрезаны, выровнены по громкости и смягчены: срезан резкий верх.
 Часть звуков создаётся самой игрой в браузере.
 
 ПЕРСОНАЖИ
@@ -23,6 +29,8 @@ PT Sans, Russo One, Neucha. Лицензия SIL Open Font License 1.1
 
 КАРТИНКИ И МУЗЫКА
 Сгенерированы нейросетями.
+Картинки игры: Z-Image Turbo (Alibaba, Apache 2.0).
+Музыка: ACE-Step 1.5 (MIT).
 Комикс (папка comic): панели нарисованы моделью Qwen Image 2.1
 (Alibaba, лицензия Qwen Research License, только некоммерческое
 использование), чёткость поднята моделью SeedVR2 (ByteDance, Apache 2.0).
