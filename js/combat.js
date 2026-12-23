@@ -9,13 +9,13 @@ function ownerSide(u){return u===H||u.ally}
 function face(u,t){var dx=Math.round((t.fx!=null?t.fx:t.x)-u.x),dy=Math.round((t.fy!=null?t.fy:t.y)-u.y);if(!dx&&!dy)return;u.dir=dirOf(dx,dy)}
 function un(u){return X(u.n)}
 // ---------- время слоя
-function tick(n){if(M.base||T.over)return;if(M.rule=='hunger')n*=1.5;T.time-=n;var fr=Math.max(0,T.time/T.max);
+function tick(n){if(M.base||T.over)return;if(M.rule=='hunger')n*=1.5;T.time-=n;if(M.c0.id=='t0'&&M.goal&&!M.goal.done)T.time=Math.max(T.time,T.max*.52);var fr=Math.max(0,T.time/T.max);
  if(fr<=.25){var e=Math.floor((.25-fr)/.25*M.ord.length*.93),k=T.er||0,ch=0;for(;k<e;k++){var i=M.ord[k];if(!M.er[i]){M.er[i]=1;M.vis[i]&&ch++;if(M.vis[i]&&Math.random()<.4)fxPaper(i%M.w,i/M.w|0,3)}}if(e>(T.er||0)){T.er=e;if(ch)SND.play('erase',.5)}
   M.units.forEach(function(u){if(!u.dead&&u.team&&M.er[u.y*M.w+u.x]&&!u.e.boss){hurt(u,8,null,{raw:1})}})}
- if(M.er[H.y*M.w+H.x]&&!H.dead){hurt(H,6,null,{raw:1});L('Пол под вами стирается!','bad')}
+ if(M.er[H.y*M.w+H.x]&&!H.dead){hurt(H,6,null,{raw:1,why:'floor'});L('Пол под вами стирается!','bad')}
  allies().forEach(function(a){if(M.er[a.y*M.w+a.x]){a.fx=a.x;var p=freeNear(H.x,H.y,3);if(p){a.x=a.fx=p[0];a.y=a.fy=p[1]}}});
  [[.5,'Половина времени слоя прошла.'],[.25,'Слой начал стираться с дальнего края. Пора к выходу.'],[.1,'Слой рассыпается!']].forEach(function(q){if(fr<=q[0]&&!T['w'+q[0]]){T['w'+q[0]]=1;L(q[1],'bad');UI.toast(q[1],'bad');SND.play('warn');V.glT=performance.now();if(q[0]==.25)UI.tut&&UI.tut('erase')}});
- if(H.bleed>0&&n>=1&&T.mode!='c'){H.bleed--;if(H.hp>1)hurt(H,1,null,{raw:1})}
+ if(H.bleed>0&&n>=1&&T.mode!='c'){H.bleed--;if(H.hp>1)hurt(H,1,null,{raw:1,why:'bleed'})}
  if(T.time<=0&&!T.over)fail('erase');UI.hud&&UI.hud()}
 function freeNear(x,y,r){for(var d=1;d<=r;d++)for(var a=-d;a<=d;a++)for(var b=-d;b<=d;b++){if(Math.max(Math.abs(a),Math.abs(b))!=d)continue;var X=x+a,Y=y+b;if(M.in(X,Y)&&pass(H,X,Y)&&!unitAt(X,Y)&&!M.er[Y*M.w+X]&&!doorAt(X,Y))return[X,Y]}return null}
 // ---------- шум и тревога
@@ -104,15 +104,16 @@ async function stepTo(u,p,run){var X=p[0],Y=p[1],d=doorAt(X,Y),i=u.y*M.w+u.x,j=Y
 // шаг слышен не чаще раза в ~330 мс на человека; чужие шаги молчат, пока идёт герой, и не накладываются друг на друга
 var stepT=-1e4;function stepSnd(u){var n=performance.now();if(n-(u.stT||-1e4)<320||u!==H&&(H.mv||n-stepT<320))return false;u.stT=stepT=n;return true}
 function bagAt(x,y){for(var i=0;i<M.props.length;i++){var p=M.props[i];if(p.bag&&p.x==x&&p.y==y)return p}return null}
-async function moveHero(path,o){o=o||{};if(!path||!path.length)return true;T.busy++;V.path=null;var run=T.mode!='c'?!H.crouch&&!o.walk:!H.crouch&&path.length>3,known=foes().filter(function(u){return u.seen}).length,ok=true;
+async function moveHero(path,o){o=o||{};if(!path||!path.length)return true;T.busy++;V.path=null;V.pend=null;V.cam.free=0;T.stop=0;var run=T.mode!='c'?!H.crouch&&!o.walk&&(!MOB||M.base||T.time<T.max*.25):!H.crouch&&path.length>3,sees=function(){return foes().filter(function(u){return u.seen})},heard=function(){return foes().filter(function(u){return u.al}).length},known=sees(),al0=heard(),ok=true;
  for(var k=0;k<path.length;k++){if(T.over)break;var p=path[k],c=0;var al=unitAt(p[0],p[1]);if(al&&!al.ally){ok=false;if(al.team&&!al.npc){al.seen=1;if(!al.al){alert(al,'столкнулись');al.al=1}if(T.mode!='c')T.want=1;L('В проходе: '+un(al)+'!','bad')}break}
   if(T.mode=='c'){c=stepCost(H,p[0],p[1]);if(M.b[p[1]*M.w+p[0]])c+=1;if(H.ap+(H.free||0)+1e-6<c){ok=false;break}var fr=Math.min(H.free||0,c);H.free-=fr;H.ap-=c-fr}
   if(al){al.x=H.x;al.y=H.y;al.fx=H.x;al.fy=H.y}
-  var bump=M.b[p[1]*M.w+p[0]];await stepTo(H,p,run);
+  var bump=M.b[p[1]*M.w+p[0]],hp0=H.hp,late=!!T['w0.25']+!!T['w0.1'];await stepTo(H,p,run);
   if(!M.base){if(T.mode!='c')tick(H.crouch?1.3:1);var q=(H.crouch?1.1:run?4.4:3)*(G.perks.p1?.5:1)*(impOn('quiet')?.5:1)*(G.eq.a&&IT[G.eq.a.id].loud&&!H.crouch?1.35:1);if(M.rule=='noise'||T.mode!='c')noiseQ(H.x,H.y,q)}
   relight();if(T.over)break;var b=bagAt(H.x,H.y);if(b)takeBag(b);detect();UI.hud();allies().forEach(follow);
   if(T.mode=='c'){await reacts(H);if(H.dead||T.over)break}
-  var now=foes().filter(function(u){return u.seen}).length;if(!bump&&(T.want&&T.mode!='c'||now>known)){ok=false;if(T.mode!='c'&&!T.want){L('Впереди кто-то есть. Можно подкрасться (C) или ударить первым.','dim');UI.tut&&UI.tut('sneak')}if(!M.b[H.y*M.w+H.x])break}known=now;
+  var now=sees(),fresh=now.some(function(u){return known.indexOf(u)<0});if(!bump&&(T.want&&T.mode!='c'||fresh)){ok=false;if(T.mode!='c'&&!T.want){UI.toast('Враг! Вы остановились','bad');L('Впереди кто-то есть. Можно подкрасться (C) или ударить первым.','dim');UI.tut&&UI.tut('sneak')}if(!M.b[H.y*M.w+H.x])break}known=now;
+  if(T.mode!='c'&&!M.base){var hd=heard(),why='';if(!!T['w0.25']+!!T['w0.1']>late)why=' ';else if(hd>al0)why='Вас услышали. Вы остановились';else if(H.hp<hp0&&performance.now()-(T.hs||-1e5)>6000){T.hs=performance.now();why=M.er[H.y*M.w+H.x]?'Белый пол ранит! Уходите с него':'Вас ранило. Вы остановились'}al0=hd;if(why){T.stop=1;if(why!=' ')UI.toast(why,'bad')}}
   if(T.stop){T.stop=0;if(!M.b[H.y*M.w+H.x]){ok=false;break}}
   if(M.warps){var w=M.warps[H.y*M.w+H.x];if(w&&k==path.length-1){await warp(w);ok=false;break}}}
  H.mv=0;T.busy--;UI.hud();if(T.want&&T.mode!='c'&&!T.over)startCombat();return ok}
@@ -126,7 +127,7 @@ async function reacts(m){var L0=(m===H||m.ally)?foes():allies().concat([H]);for(
 async function startCombat(){if(!M||M.base||T.over)return;if(T.mode=='c'||T.over||M.base)return;T.mode='c';T.want=0;T.round=0;T.second=0;V.range=null;H.ow=0;H.free=0;UI.combat&&UI.combat(1);SND.play('combat',.7);SND.mood&&SND.mood(1);L('— Бой —','bad');el('tut').hidden=true;UI.tut&&UI.tut('combat');
  M.units.forEach(function(u){u.mv=0;u.lost=0;u.ow=0});
  while(T.mode=='c'&&!T.over){T.round++;T.phase='h';T.killAp=0;var im=impOn('reflex')?2:0;H.apMax=8+im;H.ap=H.apMax+(T.carry||0);T.carry=0;H.ap=Math.max(2,H.ap-(H.supp?2:0)-H.stun);if(H.stun)L('Вы оглушены: меньше ОД.','bad');H.stun=0;H.ow=0;H.free=G.perks.m4?3:0;if(T.stepCd>0)T.stepCd--;
-  await layerTurn();if(T.over)break;if(H.bleed>0){H.bleed--;hurt(H,3,null,{raw:1});L('Вы истекаете кровью.','bad');if(T.over)break}
+  await layerTurn();if(T.over)break;if(H.bleed>0){H.bleed--;hurt(H,3,null,{raw:1,why:'bleed'});L('Вы истекаете кровью.','bad');if(T.over)break}
   UI.hud();await heroTurn();if(T.over||T.mode!='c')break;H.supp=0;H.arms=Math.max(0,H.arms-1);H.legs=Math.max(0,H.legs-1);
   T.phase='a';var al=allies();for(var i=0;i<al.length;i++)if(!T.over&&!al[i].down)await allyTurn(al[i]);
   T.phase='e';UI.hud();var es=foes().filter(function(u){return u.al});es.sort(function(a,b){return dist(a,H)-dist(b,H)});
@@ -143,7 +144,7 @@ async function layerTurn(){
   U.forEach(function(u){var X=u.x+w[0],Y=u.y+w[1],d=M.in(X,Y)&&doorAt(X,Y);if(!M.in(X,Y)||!pass(u,X,Y)||unitAt(X,Y)||M.b[Y*M.w+X]||d&&!d.open||M.er[Y*M.w+X])return;J.push(slide(u,X,Y,260))});
   if(J.length){await Promise.all(J);relight();if(J.length)L('Сквозняк '+w[2]+' сдвинул всех, кто стоял.','dim')}}}
 function checkEnd(){if(pend())return;var A=foes().filter(function(u){return u.al});A.forEach(function(u){if(u.seen||u.e.boss||los(u,H))u.lost=0;else u.lost=(u.lost||0)+1});
- if(!A.some(function(u){return u.e.boss||u.lost<3&&dist(u,H)<26})){T.mode='x';A.forEach(function(u){u.al=0;u.sus=0});H.ap=H.apMax;H.ow=0;H.supp=0;L('— Тихо. Бой окончен. —','good');SND.play('calm',.6);UI.tut&&UI.tut('after')}}
+ if(!A.some(function(u){return u.e.boss||u.lost<2&&dist(u,H)<26})){T.mode='x';A.forEach(function(u){u.al=0;u.sus=0});H.ap=H.apMax;H.ow=0;H.supp=0;L('— Тихо. Бой окончен. —','good');SND.play('calm',.6);UI.tut&&UI.tut('after')}}
 var HT=null;
 function heroTurn(ap){return new Promise(function(r){HT=r;T.phase='h';T.busy=0;H.crouch0=H.crouch;UI.turn&&UI.turn(1);refreshRange();if(UI.auto)UI.auto()})}
 function endTurn(){if(!HT||T.busy)return;if(T.round>=1)el('tut').hidden=true;if(T.mode=='c'&&!T.inter){T.saved=Math.floor(H.ap);if(H.ap>=2&&!H.ow){T.carry=Math.min(2,Math.floor(H.ap/2))}}var r=HT;HT=null;V.range=null;V.path=null;V.hit=null;UI.turn&&UI.turn(0);r()}

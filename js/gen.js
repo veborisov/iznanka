@@ -109,7 +109,7 @@ function genTry(c,seed){var r=Rng(seed),th=THEME[c.theme],W=c.size||36,H=c.size|
  // ретрансляторы
  var rn=c.relays==null?1:c.relays,step=Math.max(1,(far.length-1)/(rn+1));for(var k=1;k<=rn;k++){var q=far[Math.min(far.length-1,Math.round(k*step))],p2=free(q,4);if(!p2){q=far[k]||far[0];p2=free(q,2);if(!p2)return null}M.relays.push(M.put('relay_off',p2[0],p2[1],0,{relay:1}))}
  // тайники
- var ln=c.theme=='flat'?1:(c.loot||6);for(k=0;k<ln;k++){var q3=far[(k*1.7|0)%far.length],p3=free(q3,3);if(p3)M.put(k%4==3?'safe':(k%3==2?'bagdrop':'chest'),p3[0],p3[1],0,{loot:1+(q3.d>30?1:0),safe:k%4==3})}
+ var ln=c.theme=='flat'?1:(c.loot||6);for(k=0;k<ln;k++){var q3=far[(k*1.7|0)%far.length],p3=free(q3,3);if(p3)M.put(k%4==3?'safe':(k%3==2?'bagdrop':'chest'),p3[0],p3[1],0,{loot:1+(q3.d>30?1:0),safe:k%4==3,hl:c.id=='t0'?1:0})}
  M.props.forEach(function(q){if(SEARCH[q.n]&&!q.goal&&!q.loot&&r()<.45*SEARCH[q.n])q.srch=1});
  // враги
  var en=(c.en||[]).slice();en.forEach(function(k,j){var q=(c.guard==k&&!M.grd)?(M.grd=1,far[0]):far[Math.min(far.length-1,(j*far.length/en.length)|0)],p=free(q,c.theme=='flat'?5:9);for(var tr=0;!p&&tr<14;tr++){q=pick(r,far);p=free(q,tr<8?8:4)}if(p)M.units.push({k:k,x:p[0],y:p[1],guard:c.guard==k})});

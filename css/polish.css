@@ -59,3 +59,6 @@ body.low #hud>#bl .hp{animation:lw 1s infinite}@keyframes lw{50%{border-color:va
 @media(max-width:1500px){.slot{width:62px;height:66px}.slot.wp{width:94px}.vit{width:220px}.xp{width:204px}#ap i{width:15px;height:22px}#nav button{font-size:0}}
 @media(max-width:1330px){.vit{width:186px}.xp{width:170px}#ap i{width:11px}.slot{width:56px;height:62px}.slot.wp{width:82px}#bar button{font-size:0}}
 @media(prefers-reduced-motion:reduce){#log div:last-child,#ban.go::after,body.low #hud>#bl .hp{animation:none}.slot,.it,.cc,#do button,#title nav button{transition:none}}
+.rc .why{margin:2px 0 12px;padding:9px 12px;border-left:3px solid var(--rd);background:#0b111480;font:16px/1.4 PTS;color:var(--pa);max-width:520px;text-align:left}
+#order .nos{margin:0;padding:6px 12px;background:#0b1114d0;border:1px solid var(--am);font:700 15px/1.2 Narrow;color:var(--am);align-self:center;white-space:nowrap}
+#bstop{display:none}

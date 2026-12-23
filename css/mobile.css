@@ -123,4 +123,7 @@ html.touch body{position:fixed;inset:0;font-size:16px}
 .touch.nav #tut{visibility:hidden}
 .port.touch #title{background-position:71% 50%}.port.touch .ch button{display:flex;flex-direction:column;justify-content:flex-start;padding:0}.touch .ch button{padding:0}
 .land.touch .menu .am{grid-column:1/-1}.touch .stt li{gap:8px}.touch .stt b{text-align:right}
+.touch #bstop:not([hidden]){display:flex;align-items:center;gap:8px;position:absolute;left:50%;transform:translateX(-50%);bottom:calc(60px + var(--sb));height:52px;padding:0 24px 0 18px;background:var(--rd);border:2px solid #0b1114;color:#fff;font:700 20px Narrow;pointer-events:auto;z-index:3}.touch #bstop svg{fill:#fff;stroke:none;width:26px;height:26px}.touch #bstop small{font:700 20px Narrow}
+.port.touch #bstop:not([hidden]){bottom:calc(122px + var(--sb))}
+.touch .rc .why{font-size:14.5px;margin-bottom:8px;padding:7px 10px}.port.touch #order .nos{white-space:normal;text-align:right;font-size:13px}
 .land.touch #title nav{display:grid;grid-template-columns:1fr 1fr;width:min(400px,56vw)}.land.touch #bcont{grid-column:1/-1}

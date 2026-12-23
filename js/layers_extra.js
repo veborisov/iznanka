@@ -151,7 +151,7 @@ var ov0=ovl;ovl=function(now){ov0(now);if(V.cine||!M||M.base||!ox)return;var W=M
 function frozen(){return on('freeze')&&T.mode=='c'&&T.round>0&&T.round%3==0}
 var ut0=UI.turn;UI.turn=function(o){ut0(o);if(o&&frozen()&&!T.inter)UI.ban('Замри!','bad')};
 var st0=stepTo;stepTo=async function(u,p,run){var x=u.x,y=u.y;await st0(u,p,run);if(!M||M.base||T.over||u.dead)return;
- if(frozen()&&!u.npc&&!(u.e&&u.e.obey)){part(u.x,u.y,.2,{vz:2,l:.4,s:4,c:[.6,.9,1.3],k:1});SND.play('buzz',.5);hurt(u,u===H?4:5,null,{sh:1})}
+ if(frozen()&&!u.npc&&!(u.e&&u.e.obey)){part(u.x,u.y,.2,{vz:2,l:.4,s:4,c:[.6,.9,1.3],k:1});SND.play('buzz',.5);hurt(u,u===H?4:5,null,{sh:1,why:'shock'})}
  if(M.rule=='thin'&&!u.ally&&!(u.e&&u.e.lite))wear(x,y)};
 // ---------- «Тонкая бумага»
 function wearable(x,y){if(!M.in(x,y))return false;var i=y*M.w+x;return !!(M.f[i]&&M.f[i]!='void'&&!M.wl[i]&&!M.b[i]&&!M.keep[i]&&!M.er[i]&&!doorAt(x,y)&&dist(M.start,{x:x,y:y})>2.5)}
@@ -182,7 +182,7 @@ var hu0=hurt;hurt=function(t,n,a,o){o=o||{};if(!M||M.base||t.dead||T.over)return
 function mark(x,y,d0,d1,src){if(!M.in(x,y))return;var i=y*M.w+x;if(M.b[i]||M.wl[i]||!M.f[i])return;var m=S.late[i];if(m){m.d0=Math.min(34,m.d0+d0*.45);m.d1=Math.min(40,m.d1+d1*.45)}else S.late[i]={x:x,y:y,d0:d0,d1:d1,src:src}}
 async function lateHit(){var A=Object.keys(S.late).map(function(k){return S.late[k]});S.late={};if(!A.length)return;SND.play('swing',.7);
  A.forEach(function(m){V.fx.push({k:'fl',x:m.x,y:m.y,z:.4,s:performance.now(),d:260,c:[1.4,.7,.25],r:60});burst(m.x,m.y,.2,5,function(){return{vx:rnd(-1,1),vy:rnd(-1,1),vz:rnd(1,3),g:7,l:.5,s:3,c:[1,.7,.3],k:1}})});
- for(var k=0;k<A.length;k++){var m=A[k],u=unitAt(m.x,m.y);if(!u||u.npc||u.ally||T.over)continue;SND.play('hit_'+(u.e?u.e.sn:'human'),.7);fxBlood(u,u.e?u.e.sn:'human');hurt(u,Math.max(1,rnd(m.d0,m.d1)-(u===H?heroArm():u.arm||0)),null,{});if(!u.dead)play(u,'hit');if(u===H)log('Вчерашний удар догнал вас.','bad');else log(un(u)+' стоит там, куда бил сам. Опоздание не разбирает.','good')}
+ for(var k=0;k<A.length;k++){var m=A[k],u=unitAt(m.x,m.y);if(!u||u.npc||u.ally||T.over)continue;SND.play('hit_'+(u.e?u.e.sn:'human'),.7);fxBlood(u,u.e?u.e.sn:'human');hurt(u,Math.max(1,rnd(m.d0,m.d1)-(u===H?heroArm():u.arm||0)),null,{why:'late'});if(!u.dead)play(u,'hit');if(u===H)log('Вчерашний удар догнал вас.','bad');else log(un(u)+' стоит там, куда бил сам. Опоздание не разбирает.','good')}
  await wait(260)}
 var ht0=heroTurn;heroTurn=function(ap){return ht0(ap).then(async function(r){if(M&&M.rule=='late'){if(T.mode!='c')S.late={};else if(!T.inter&&!T.over)await lateHit()}return r})};
 // ---------- удары: опоздание, свойства врагов, импланты
@@ -202,7 +202,7 @@ var lt0=layerTurn;layerTurn=async function(){await lt0();if(T.over)return;
  if(M.rule=='late'&&T.round==1)S.late={};
  if(M.rule=='freeze'){if(frozen()){SND.play('warn',.6);log('«Замри!» Каждый шаг в этот ход бьёт током.','bad')}else if(T.round%3==2)log('«Осторожно. Следующий ход — замри».','dim')}
  if(M.rule=='cold'){if(warm(H)){if(S.chill){S.chill=Math.max(0,S.chill-2);flt(H,'теплее','#ffb868')}}else if(!impOn('x_stove')||T.round%2)chill(1);
-  var c=Math.min(2,S.chill-1);if(c>0){H.ap=Math.max(3,H.ap-c);log('Холод отнял ОД: '+c+'. Ищите тёплый свет.','bad')}if(S.chill>=4)hurt(H,2,null,{raw:1})}};
+  var c=Math.min(2,S.chill-1);if(c>0){H.ap=Math.max(3,H.ap-c);log('Холод отнял ОД: '+c+'. Ищите тёплый свет.','bad')}if(S.chill>=4)hurt(H,2,null,{raw:1,why:'cold'})}};
 // вне боя мерзлота копится по тактам
 var tk0=tick;tick=function(n){tk0(n);if(!M||M.base||T.over||M.rule!='cold'||T.mode=='c')return;if(warm(H)){S.cold=0;if(S.chill)S.chill=Math.max(0,S.chill-n*.5)<.5?0:Math.ceil(S.chill-n*.5);return}
  S.cold+=n*(impOn('x_stove')?.5:1);if(S.cold<14)return;S.cold=0;if(S.chill<3&&chill(1)==3)log('Вы замёрзли. В бою это будет стоить ОД: ищите огонь.','bad')};

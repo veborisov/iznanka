@@ -96,7 +96,7 @@ var RULE={
 };
 // сюжетные и случайные вылазки
 var CON={
- t0:{n:'Доставка, кв. 47',theme:'flat',rule:'none',time:150,story:1,who:'me',bg:'b/final',goal:'l_parcel',txt:'Оставить посылку в дальней комнате.',pay:0},
+ t0:{n:'Доставка, кв. 47',theme:'flat',rule:'none',time:150,story:1,who:'me',bg:'b/final',goal:'l_parcel',txt:'Оставить посылку на столе и вернуться к двери. Дорогу покажет стрелка.',pay:0},
  c1:{n:'Тихий двор',theme:'yard',rule:'noise',time:210,story:1,who:'lukich',bg:'b/yard',goal:'l_toy',txt:'Найти в детском павильоне жестяную птицу. Двор спит — пусть спит.',pay:200,en:['nabrosok','nabrosok','klyaksa','nabrosok','klyaksa','nabrosok'],relays:1},
  c2:{n:'Обесточка',theme:'archive',rule:'dark',time:280,story:1,who:'asya',bg:'b/archive',goal:'q_file',needRelay:2,txt:'Поставить на связь два ретранслятора и вынести дело № 47.',pay:260,en:['nabrosok','nabrosok','skrepka','klyaksa','korrektor'],weak:.6,relays:3},
  c3:{n:'Лёгкий цех',theme:'factory',rule:'light',time:260,story:1,who:'tikhon',bg:'b/factory',goal:'q_core',txt:'Снять ядро с пресса. Его охраняет Ластик, а рядом шарят мародёры.',pay:320,en:['marauder','marauder','skrepka','skrepka','lastik','klyaksa'],guard:'lastik',relays:2},
