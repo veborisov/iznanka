@@ -1,7 +1,8 @@
 'use strict';
 // Звук: записи из SFX + немного синтеза, музыка — <audio>
-var SND=(function(){var S={},ac=null,mg,sg,buf={},loops={},mus={},cur=null,md=0,want=null,pend={};
- var ALT={step_hard:['step_hard_1','step_hard_2','step_hard_3'],step_soft:['step_soft_1'],step_wood:['step_wood_1'],step_metal:['step_metal_1'],hit_spit:['hit_ink'],die_human:['hit_human'],die_paper:['erase'],die_ink:['hit_ink'],die_metal:['hit_metal'],die_heavy:['hit_heavy'],whiff:['swing'],spit:['hit_ink'],buy:['coin'],close:['drawer'],flash:['pistol']};
+var SND=(function(){var S={},ac=null,mg,sg,buf={},loops={},mus={},cur=null,md=0,want=null,pend={},last={};
+ function st5(n){return[0,1,2,3,4].map(function(i){return'step_'+n+'_'+i})}
+ var ALT={step_hard:st5('hard'),step_soft:st5('soft'),step_wood:st5('wood'),step_metal:st5('metal'),hit_spit:['hit_ink'],die_human:['hit_human'],die_paper:['erase'],die_ink:['hit_ink'],die_metal:['hit_metal'],die_heavy:['hit_heavy'],whiff:['swing'],spit:['hit_ink'],buy:['coin'],close:['drawer'],flash:['pistol']};
  S.init=function(){if(ac)return;try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}sg=ac.createGain();mg=ac.createDynamicsCompressor();sg.connect(mg);mg.connect(ac.destination);S.vol()};
  S.vol=function(){if(sg)sg.gain.value=(G||OPT).vol.s;for(var k in mus)if(k==cur)mus[k].volume=mv()};
  function mv(){return Math.min(1,(G||OPT).vol.m*.75)}
@@ -16,7 +17,7 @@ var SND=(function(){var S={},ac=null,mg,sg,buf={},loops={},mus={},cur=null,md=0,
   level:function(v){[392,523,659,784].forEach(function(f,i){tone(f,f,.55,.13*v,'triangle',i*.1,.02)})},coil:function(v){tone(180,900,.6,.16*v,'sawtooth',0,.05);noise(.6,.3*v,400,3000,2)},
   warp:function(v){noise(.8,.7*v,3200,180,1.5);tone(900,60,.7,.2*v,'sawtooth',0,.02);tone(60,40,.8,.35*v,'sine')},eraser:function(v){noise(.4,1*v,5200,700,.9);tone(1200,90,.3,.25*v,'square')},relay:function(v){[440,554,659,880].forEach(function(f,i){tone(f,f,.8-i*.1,.12*v,'sine',i*.12,.02)});noise(.7,.15*v,800,2400,6)},
   ric:function(v){tone(2600,900,.18,.10*v,'triangle');noise(.09,.35*v,2600,1200,1)},buzz:function(v){tone(110,108,.35,.16*v,'square');tone(113,111,.35,.12*v,'square')},type:function(v){tone(700+Math.random()*200,620,.03,.02*v,'square')},door47:function(v){tone(55,38,1.6,.5*v,'sine',0,.2);noise(1.4,.5*v,200,1800,1.2)},goal:function(v){[330,494,659].forEach(function(f,i){tone(f,f,.9,.13*v,'triangle',i*.13,.02)})}};
- S.play=function(n,v){if(!ac||FAST)return;v=v==null?1:v;if(SY[n])return SY[n](v);var a=ALT[n],m=a?a[Math.random()*a.length|0]:n;raw(m,v*(n=='flash'?.5:1),/^step|hit|die|swing|whiff/.test(n)?.88+Math.random()*.24:.97+Math.random()*.06)};
+ S.play=function(n,v){if(!ac||FAST)return;v=v==null?1:v;if(SY[n])return SY[n](v);var a=ALT[n],m=a?a[Math.random()*a.length|0]:n;if(a&&a.length>1){if(m==last[n])m=a[(a.indexOf(m)+1)%a.length];last[n]=m}raw(m,v*(n=='flash'?.5:1),/^step/.test(n)?.95+Math.random()*.1:/hit|die|swing|whiff/.test(n)?.88+Math.random()*.24:.97+Math.random()*.06)};
  S.loop=function(o){if(!ac)return;for(var k in loops)if(!o[k]){loops[k].g.gain.setTargetAtTime(0,ac.currentTime,.6);(function(s){setTimeout(function(){try{s.stop()}catch(e){}},2500)})(loops[k].s);delete loops[k]}
   Object.keys(o).forEach(function(k){if(loops[k]){loops[k].g.gain.setTargetAtTime(o[k],ac.currentTime,.8);return}var L=loops[k]={g:ac.createGain(),s:ac.createBufferSource()};L.g.gain.value=0;get(k,function(d){if(loops[k]!==L)return;L.s.buffer=d;L.s.loop=true;L.s.connect(L.g);L.g.connect(sg);L.g.gain.setTargetAtTime(o[k],ac.currentTime,1);L.s.start()})})};
  S.music=function(n){want=n;if(FAST||!ac)return;if(cur==n)return;var old=mus[cur];cur=n;if(old)fade(old,0,900,function(){old.pause()});if(!n)return;var a=mus[n];if(!a){a=mus[n]=new Audio('snd/'+n+'.ogg');a.loop=true;a.preload='auto'}a.volume=0;var p=a.play();if(p)p.catch(function(){});fade(a,mv(),1400)};

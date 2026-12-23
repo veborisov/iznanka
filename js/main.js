@@ -5,8 +5,10 @@ var FLOORS=['f_parquet','f_lino','f_kitchen','f_asphalt','f_grass','f_dirt','f_c
 // ---------- загрузка: <script> вместо fetch, чтобы работало с file://
 var _at={},_ab={};
 function script(src){return new Promise(function(r,j){var s=document.createElement('script');s.src=src;s.onload=function(){s.remove();r()};s.onerror=function(){s.remove();j(Error('Не загрузился файл '+src))};document.head.appendChild(s)})}
-function ATLIN(n,j,uri,sz){ATL[n]=j;var im=new Image();im.onload=function(){window.NODRAW||R.addTex(n,im,sz);if(sz){im.onload=im.onerror=null;im.src='data:,'}_ab[n]&&_ab[n]();delete _ab[n]};im.onerror=function(){console.error('атлас '+n);_ab[n]&&_ab[n]()};im.src=uri}
+function ATLIN(n,j,uri,sz){ATL[n]=j;var im=new Image();im.onload=function(){window.NODRAW||R.addTex(n,im,sz);if(n=='props')propMask(im,sz);if(sz){im.onload=im.onerror=null;im.src='data:,'}_ab[n]&&_ab[n]();delete _ab[n]};im.onerror=function(){console.error('атлас '+n);_ab[n]&&_ab[n]()};im.src=uri}
 function atlas(n){if(R.hasTex(n)||window.NODRAW&&ATL[n])return Promise.resolve();if(_at[n])return _at[n];return _at[n]=new Promise(function(r,j){_ab[n]=function(){delete _at[n];r()};(MOB&&!/^(props|litter|klyaksa|skrepka)$/.test(n)?script('data/m/a_'+n+'.js').catch(function(){return script('data/a_'+n+'.js')}):script('data/a_'+n+'.js')).catch(function(e){delete _at[n];delete _ab[n];console.error(e.message);r()})})}
+// уменьшенный силуэт предметов: нажатие ловится по картинке, а не по рамке
+var PM=null;function propMask(im,sz){try{var w=sz?sz[0]:im.width,h=sz?sz[1]:im.height,c=document.createElement('canvas');c.width=Math.ceil(w/4);c.height=Math.ceil(h/4);var x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,w/4,h/4);var d=x.getImageData(0,0,c.width,c.height).data,a=new Uint8Array(c.width*c.height);for(var i=0;i<a.length;i++)a[i]=d[i*4+3];PM={w:c.width,h:c.height,a:a};c.width=c.height=0}catch(e){console.error('силуэты: '+e.message)}}
 async function atlases(L,keep){L=L.filter(function(n,i){return n&&L.indexOf(n)==i});if(keep)Object.keys(ATL).forEach(function(n){if(n!='props'&&L.indexOf(n)<0)R.dropTex(n)});var k=0;if(MOB&&!window.NODRAW){L=L.filter(function(n){return !R.hasTex(n)});if(!L.length)return;UI.load(0);var i=0;await Promise.all([0,1].map(async function(){while(i<L.length){await atlas(L[i++]);UI.load(++k/L.length)}}));return}await Promise.all(L.map(function(n){return atlas(n).then(function(){UI.load(++k/L.length)})}))}
 function heroAtl(){var p=G.sex=='f'?'v_':'w_',L=[heroLook()];G.eq.w.forEach(function(i){if(i&&IT[i.id].sp)L.push(p+IT[i.id].sp)});return L}
 function needHero(){return atlases(heroAtl())}
@@ -30,7 +32,7 @@ function loop(now){requestAnimationFrame(loop);if(document.hidden)return;var ms=
  R.flash=V.flashT?Math.max(0,1-(now-V.flashT)/500):0;R.sat=H.hp<H.max*.3?.55:1;
  if(KEYS.size&&!UI.busy()){var d=14/V.cam.z,cx=0,cy=0;if(KEYS.has('ArrowLeft')||KEYS.has('KeyA'))cx-=d;if(KEYS.has('ArrowRight')||KEYS.has('KeyD'))cx+=d;if(KEYS.has('ArrowUp')||KEYS.has('KeyW'))cy-=d;if(KEYS.has('ArrowDown')||KEYS.has('KeyS'))cy+=d;if(cx||cy){V.cam.free=1;V.cam.tx+=cx;V.cam.ty+=cy}}
  if(T.mode=='x'&&T.stepCd>0&&(T.cdT==null||T.time<T.cdT-6)){T.stepCd--;T.cdT=T.time;UI.hud()}
- if(V.re&&!T.busy){var re=V.re;V.re=null;if(T.mode=='x'&&!T.over&&!UI.busy()&&performance.now()-re[2]<900){var mx=MS.x,my=MS.y;MS.x=re[0];MS.y=re[1];click();MS.x=mx;MS.y=my}}
+ if(V.re&&!T.busy){var re=V.re;V.re=null;if(T.mode=='x'&&!T.over&&!UI.busy()&&performance.now()-re[2]<900){var mx=MS.x,my=MS.y;MS.x=((re[0]-R.cam.x)*V.cam.z*DPR+R.W/2)/DPR;MS.y=((re[1]-R.cam.y)*V.cam.z*DPR+R.H/2)/DPR;click();MS.x=mx;MS.y=my}}
  if(!window.NODRAW){hover();draw(now)}if(!M.base&&!T.busy&&!T.over)watch()}
 // сюжетные встречи по расстоянию
 function watch(){if(T.mode=='c'||UI.busy())return;for(var i=0;i<M.units.length;i++){var u=M.units[i];if(u.meetF&&!u.dead&&u.seen&&dist(u,H)<=u.meetR){var f=u.meetF;u.meetF=null;u.mark=0;H.mv=0;f(u);return}}(M.spots||[]).forEach(function(s,i){if(M.vis[s.y*M.w+s.x]&&dist(s,H)<=2){M.spots.splice(i,1);H.mv=0;s.f(null)}})}
@@ -38,11 +40,32 @@ function watch(){if(T.mode=='c'||UI.busy())return;for(var i=0;i<M.units.length;i
 var MS={x:-1,y:-1,in:0},KEYS=new Set(),drag=null;
 function can(p){if(p.gone||p.done||p.hide)return false;return M.base?!!p.act:!!(p.goal||p.loot||p.srch||p.relay||p.exit&&!p.warp)}
 function lbl(p){if(p.lb)return X(p.lb);if(p.exit)return 'Выход';if(p.goal)return M.c0.id=='t0'?'Оставить посылку':'Взять: '+IT[p.goal].n;if(p.relay)return p.on?'Уйти через ретранслятор':'Ретранслятор: включить';if(p.loot)return p.safe?'Сейф: вскрыть':'Тайник';if(p.srch)return 'Обыскать';return ''}
-function pickProp(sx,sy){var b=null,bk=-1;M.props.forEach(function(p){if(!can(p)||!(p.sv>.3))return;var A=ATL.props[p.n];if(!A)return;var s=cell2scr(p.cx,p.cy,p.z||0),z=V.cam.z*.75,x0=s[0]+(p.fl?-(A[4]+A[2]):A[4])*z,y0=s[1]+A[5]*z,w=A[2]*z,h=A[3]*z;if(sx<x0+w*.12||sx>x0+w*.88||sy<y0+h*.06||sy>y0+h)return;var k=p.cx+p.cy;if(k>bk){bk=k;b=p}});return b}
+// ---------- что под указателем: сначала точно по картинке (кто ближе к зрителю), потом с запасом
+function propIn(p,sx,sy,m){var A=ATL.props[p.n];if(!A)return false;var s=cell2scr(p.cx,p.cy,p.z||0),z=V.cam.z*.75,u=(sx-s[0])/z,v=(sy-s[1])/z-A[5];u=(p.fl?-u:u)-A[4];m=(m||0)/z;if(u<-m||v<-m||u>A[2]+m||v>A[3]+m)return false;if(m)return true;
+ if(!PM||p.n=='doorexit')return u>A[2]*.06&&u<A[2]*.94&&v>A[3]*.02;return PM.a[Math.min(PM.h-1,(A[1]+v)/4|0)*PM.w+Math.min(PM.w-1,(A[0]+u)/4|0)]>50}
+function quadIn(q,x,y){for(var i=0,s=0;i<4;i++){var a=q[i],b=q[(i+1)%4],k=(b[0]-a[0])*(y-a[1])-(b[1]-a[1])*(x-a[0]);if(!k)continue;if(s&&k>0!=s>0)return false;s=k}return !!s}
+function touchable(p){return can(p)||!!(p.warp&&!p.gone&&!p.hide)}
+// at.p — предмет, at.d — дверь: к ней просто идут, она открывается сама
+function pickAt(sx,sy,exact){var m=MOB?15:5,c=scr2cell(sx,sy),k,r,h,L=[],here=function(d){return d.x==H.x&&d.y==H.y};
+ M.props.forEach(function(p){if(p.sv>.3&&touchable(p)&&!(p.warp&&here(p))&&propIn(p,sx,sy,m))L.push({k:p.cx+p.cy-(p.flat?.4:0),p:p})});
+ M.doors.forEach(function(d){if(M.sv[d.y*M.w+d.x]>.3&&!here(d)&&Math.abs(d.x-c.fx)+Math.abs(d.y-c.fy)<8)L.push({k:d.x+d.y,d:d,q:doorQuad(d)})});if(!L.length)return null;L.sort(function(a,b){return b.k-a.k});
+ function out(e){return e.p&&e.p.warp?{d:e.p}:{p:e.p,d:e.d}}
+ function hit(x,y,fz){var w=scr2cell(x,y);for(var i=0;i<L.length;i++){var e=L[i];if(e.p?propIn(e.p,x,y):!(fz&&(e.d.t>.5||flr&&c.x+c.y>e.k))&&quadIn(e.q,w.wx,w.wy))return out(e)}return null}
+ var i0=c.y*M.w+c.x,flr=M.in(c.x,c.y)&&M.seen[i0]&&M.f[i0]&&!M.wl[i0]&&!M.b[i0];
+ if(h=hit(sx,sy))return h;if(exact)return null;
+ for(r=1;r<3;r++)for(k=0;k<8;k++)if(h=hit(sx+Math.cos(k*.785)*m*r/2,sy+Math.sin(k*.785)*m*r/2,1))return h;
+ // проём открытой двери, за которым стена или темнота
+ if(!flr)for(k=0;k<L.length;k++)if(L[k].d&&quadIn(doorQuad(L[k].d,1),c.wx,c.wy))return out(L[k]);return null}
+function pickProp(sx,sy){var a=pickAt(sx,sy);return a&&a.p||null}
 function dirtyHover(){hvK=''}
-function hover(){var live=MS.in&&!UI.busy()&&!T.busy&&!drag&&(T.mode!='c'||HT)&&!T.over;if(!live){V.hover=null;V.hovU=null;V.hov=null;V.path=null;V.hit=null;V.aoe=null;hvK='';return}
- var c=scr2cell(MS.x,MS.y),u=pickUnit(MS.x,MS.y);if(u===H||u&&u.ally)u=null;var p=u&&(u.team||u.npc)?null:pickProp(MS.x,MS.y),key=[c.x,c.y,u&&u.id,p&&M.props.indexOf(p),H.x,H.y,H.ap|0,H.crouch,T.mode,G.eq.cur,V.aim&&(V.aim.id||'s')].join();if(key==hvK)return;hvK=key;
- V.hover={x:c.x,y:c.y};V.hovU=u;V.hov=p;V.path=null;V.hit=null;V.aoe=null;var cost=0,cur='default';
+// нажатие на ходу повторится на следующей клетке: запоминаем место в мире, камера за это время уедет
+function again(x,y){var c=scr2cell(x,y);V.re=[c.wx,c.wy,performance.now()]}
+// отклик в точке нажатия
+function tapFx(x,y){if(!M||UI.busy())return;var c=scr2cell(x,y);V.tap={x:c.wx,y:c.wy,s:performance.now()}}
+
+function hover(){var live=MS.in&&!UI.busy()&&!T.busy&&!drag&&(T.mode!='c'||HT)&&!T.over;if(!live){V.hover=null;V.hovU=null;V.hov=null;V.hovD=null;V.path=null;V.hit=null;V.aoe=null;hvK='';return}
+ var c=scr2cell(MS.x,MS.y),u=pickUnit(MS.x,MS.y);if(u===H||u&&u.ally)u=null;var at=u&&(u.team||u.npc)?null:pickAt(MS.x,MS.y),p=at&&at.p||null,dr=!V.aim&&at&&at.d||null;if(dr)c={x:dr.x,y:dr.y};var key=[c.x,c.y,dr?1:0,u&&u.id,p&&M.props.indexOf(p),H.x,H.y,H.ap|0,H.crouch,T.mode,G.eq.cur,V.aim&&(V.aim.id||'s')].join();if(key==hvK)return;hvK=key;
+ V.hover={x:c.x,y:c.y};V.hovU=u;V.hov=p;V.hovD=dr;V.path=null;V.hit=null;V.aoe=null;var cost=0,cur='default';
  if(p)p.lb0=lbl(p);
  if(V.aim){cur='crosshair';if(V.aim.step)V.aoe={x:c.x,y:c.y,r:0,ok:Math.max(Math.abs(c.x-H.x),Math.abs(c.y-H.y))<=5&&M.in(c.x,c.y)&&pass(H,c.x,c.y)};else{var t=IT[V.aim.id];V.aoe=t.use=='patch'?{x:c.x,y:c.y,r:0,ok:Math.max(Math.abs(c.x-H.x),Math.abs(c.y-H.y))==1}:{x:c.x,y:c.y,r:2+(G.perks.t3?1:0),ok:dist(H,c)<=(M.rule=='light'?11:8)&&M.in(c.x,c.y)&&line(H.x,H.y,c.x,c.y)}}}
  else if(u&&u.team&&!u.npc){cur='crosshair';var w=wdef(H),h=hitCh(H,u),d=dmgRange(H,u);cost=apCost(H);if(reach(H,u))V.hit={p:h.p,t:d[0]+'–'+d[1]+(T.mode=='c'?' · '+cost+' ОД':'')+(!w.melee&&coverOf(H,u)?coverOf(H,u)>1?' · за стеной':' · в укрытии':'')};else{V.hit={p:h.p,t:w.melee?'подойти и ударить':'нет линии огня'};if(!w.melee)V.hit.p=0}}
@@ -51,16 +74,17 @@ function hover(){var live=MS.in&&!UI.busy()&&!T.busy&&!drag&&(T.mode!='c'||HT)&&
  el('gl').style.cursor=cur;var pv=T.mode=='c'?Math.min(Math.floor(H.ap),Math.ceil(cost)):0;if(pv!=T.pv){T.pv=pv;UI.hud()}}
 el('gl').addEventListener('mousemove',function(e){MS.x=e.clientX;MS.y=e.clientY;MS.in=1;if(drag){var z=V.cam.z;V.cam.free=1;V.cam.tx=drag.cx-(e.clientX-drag.x)/z;V.cam.ty=drag.cy-(e.clientY-drag.y)/z}});
 el('gl').addEventListener('mouseleave',function(){MS.in=0});
-el('gl').addEventListener('mousedown',function(e){SND.un();MS.x=e.clientX;MS.y=e.clientY;MS.in=1;if(e.button==1){drag={x:e.clientX,y:e.clientY,cx:V.cam.x,cy:V.cam.y};e.preventDefault();return}if(!M||UI.busy())return;if(e.button==2)rclick();else if(e.button==0)click()});
+el('gl').addEventListener('mousedown',function(e){SND.un();MS.x=e.clientX;MS.y=e.clientY;MS.in=1;if(e.button==1){drag={x:e.clientX,y:e.clientY,cx:V.cam.x,cy:V.cam.y};e.preventDefault();return}if(!M||UI.busy())return;if(e.button==2)rclick();else if(e.button==0){tapFx(e.clientX,e.clientY);click()}});
 addEventListener('mouseup',function(e){if(e.button==1)drag=null});addEventListener('contextmenu',function(e){e.preventDefault()});
 el('gl').addEventListener('wheel',function(e){V.cam.z=Math.max(.55,Math.min(1.9,V.cam.z*(e.deltaY>0?.9:1.11)));dirtyHover()},{passive:true});
 function rclick(){if(V.aim){V.aim=null;V.aoe=null;dirtyHover();return}hvK='';hover();var u=V.hovU;if(u&&u.team&&!u.npc&&heroCan())UI.open('parts',u)}
-function click(){el('ban').className='';if(T.busy){if(T.mode!='c'&&H.mv){T.stop=1;V.re=[MS.x,MS.y,performance.now()]}return}if(T.mode=='c'&&!HT)return;hvK='';hover();var c=V.hover;if(!c)return;
+function click(){el('ban').className='';if(T.busy){if(T.mode!='c'&&H.mv){T.stop=1;again(MS.x,MS.y)}return}if(T.mode=='c'&&!HT)return;hvK='';hover();var c=V.hover;if(!c)return;
  if(V.aim){var a=V.aim;if(a.step)impStep(c.x,c.y);else throwAt(c.x,c.y);dirtyHover();return}
- var u=V.hovU,p=V.hov;V.cam.free=0;if(u&&u.npc)return goTalk(u);if(u&&u.team)return heroAttack(u);if(p)return use(p);if(V.path){var P=V.path;if(T.mode=='c'){var fr=H.free||0;P=P.filter(function(q){return q[2]<=H.ap+1e-6});while(P.length&&M.b[P[P.length-1][1]*M.w+P[P.length-1][0]])P.pop();if(!P.length){UI.toast('Не хватает ОД','bad');SND.play('no');return}}go(P)}}
-async function go(P,o){T.stop=0;var r=await moveHero(P,o);T.busy||refreshRange();if(T.mode=='c')maybeEnd();dirtyHover();return r}
+ var u=V.hovU,p=V.hov,dr=V.hovD;V.cam.free=0;if(u&&u.npc)return goTalk(u);if(u&&u.team)return heroAttack(u);if(p)return use(p);if(V.path){var P=V.path;if(T.mode=='c'){var fr=H.free||0;P=P.filter(function(q){return q[2]<=H.ap+1e-6});while(P.length&&M.b[P[P.length-1][1]*M.w+P[P.length-1][0]])P.pop();if(!P.length){UI.toast('Не хватает ОД','bad');SND.play('no');return}}if(dr){var g=V.tg={o:dr,s:performance.now()};go(P).then(function(){g.e=performance.now()})}else go(P)}else if(dr){UI.toast(T.mode=='c'?'Далеко: не хватает ОД':'Туда не пройти','bad');SND.play('no')}}
+async function go(P,o){T.stop=0;var z=P&&P[P.length-1],m=V.dst=z?{x:z[0],y:z[1],s:performance.now()}:null,r=await moveHero(P,o);if(m)m.e=performance.now();T.busy||refreshRange();if(T.mode=='c')maybeEnd();dirtyHover();return r}
 function near(p){var w=p.w||1,d=p.d||1;return H.x>=p.x-1&&H.x<=p.x+w&&H.y>=p.y-1&&H.y<=p.y+d}
-async function approach(p){if(near(p))return true;var F=flood(H,T.mode=='c'?H.ap+(H.free||0):600),b=null,m=1e9,w=p.w||1,d=p.d||1;for(var y=p.y-1;y<=p.y+d;y++)for(var x=p.x-1;x<=p.x+w;x++){if(!M.in(x,y)||M.b[y*M.w+x]||unitAt(x,y))continue;var c=(x<p.x||x>=p.x+w)&&(y<p.y||y>=p.y+d);var q=F.d[y*M.w+x]+(c?.4:0);if(q<m){m=q;b=[x,y]}}if((!b||m>=1e8)&&T.mode!='c'){var F2=flood(H,600,0,1),bk=null,m2=1e9;for(var y=p.y-1;y<=p.y+d;y++)for(var x=p.x-1;x<=p.x+w;x++)if(M.in(x,y)&&!M.b[y*M.w+x]&&F2.d[y*M.w+x]<m2){m2=F2.d[y*M.w+x];bk=[x,y]}var B=bk&&m2<1e8&&pathBlk(F2,bk[0],bk[1]);if(B){UI.toast('Проход занят: '+(B.u?un(B.u):'кто-то'),'bad');SND.play('no');if(B.p.length)await go(B.p);return near(p)&&!T.over}}
+async function approach(p){var g=V.tg={o:p,s:performance.now()};try{return await approach0(p)}finally{g.e=performance.now()}}
+async function approach0(p){if(near(p))return true;var F=flood(H,T.mode=='c'?H.ap+(H.free||0):600),b=null,m=1e9,w=p.w||1,d=p.d||1;for(var y=p.y-1;y<=p.y+d;y++)for(var x=p.x-1;x<=p.x+w;x++){if(!M.in(x,y)||M.b[y*M.w+x]||unitAt(x,y))continue;var c=(x<p.x||x>=p.x+w)&&(y<p.y||y>=p.y+d);var q=F.d[y*M.w+x]+(c?.4:0);if(q<m){m=q;b=[x,y]}}if((!b||m>=1e8)&&T.mode!='c'){var F2=flood(H,600,0,1),bk=null,m2=1e9;for(var y=p.y-1;y<=p.y+d;y++)for(var x=p.x-1;x<=p.x+w;x++)if(M.in(x,y)&&!M.b[y*M.w+x]&&F2.d[y*M.w+x]<m2){m2=F2.d[y*M.w+x];bk=[x,y]}var B=bk&&m2<1e8&&pathBlk(F2,bk[0],bk[1]);if(B){UI.toast('Проход занят: '+(B.u?un(B.u):'кто-то'),'bad');SND.play('no');if(B.p.length)await go(B.p);return near(p)&&!T.over}}
  if(!b||m>=1e8){UI.toast(T.mode=='c'?'Далеко: не хватает ОД':'Туда не пройти','bad');SND.play('no');return false}await go(pathTo(F,b[0],b[1]));return near(p)&&!T.over}
 async function goTalk(u){if(u.evu){var ef=u.meetF;if(!ef||T.mode=='c')return;if(await approach(u)&&u.meetF){u.meetF=null;u.mark=0;await ef(u)}return}if(await approach(u)){face(H,u);if(u.k!='rita0')face(u,H);u.talkT=1;await talk(u.k);u.talkT=0;marks();UI.hud()}}
 // ---------- взаимодействие
@@ -88,7 +112,7 @@ function mkOffers(){var th=Object.keys(RNDN).sort(function(){return Math.random(
 function mkCon(o){var e=['nabrosok','skrepka','nabrosok','klyaksa','nabrosok','skrepka','klyaksa'].slice(0,4+(o.l>2?2:1));if(o.l>1)e.push(o.t=='archive'||o.t=='hospital'?'korrektor':'marauder');if(o.l>2)e.push(o.t=='factory'?'lastik':'collector');if(o.l>3)e.push('korrektor','lastik');
  var c={id:'r',o:o,n:RNDN[o.t][o.n],theme:o.t,rule:o.r,lvl:o.l,time:o.r=='lie'?230:210,bg:THEMEBG[o.t],pay:80+o.l*45,en:e,relays:2,loot:7,fakes:o.r=='lie'?4:0,seed:o.s};
  if(o.k=='goal'){c.goal=o.g;c.txt='Скупщик ждёт вещь: '+IT[o.g].n.toLowerCase()+'.'}else if(o.k=='kills'){c.kills=Math.min(4+(o.l>2?1:0),e.length);c.txt='Зачистка. Стереть '+c.kills+' врагов и вернуться.'}else{c.needRelay=2;c.txt='Поставить на связь два ретранслятора.'}return c}
-function reset(){Object.assign(T,{mode:'x',busy:0,time:0,max:1,round:0,phase:'',stop:0,free:0,killAp:0,second:0,over:0,want:0,er:0,kills:0,carry:0,saved:0,inter:0,stepCd:0,cdT:null,bd:0,pv:0,dlg:0,'w0.5':0,'w0.25':0,'w0.1':0});HT=null;V.fx=[];V.parts=[];V.fl=[];V.bub=[];V.aim=null;V.aoe=null;V.range=null;V.path=null;V.hov=V.hovU=V.hover=null;V.glT=0;V.flashT=0;V.trauma=0;V.cam.free=0;V.cam.lock=0;document.body.classList.remove('fight','off')}
+function reset(){Object.assign(T,{mode:'x',busy:0,time:0,max:1,round:0,phase:'',stop:0,free:0,killAp:0,second:0,over:0,want:0,er:0,kills:0,carry:0,saved:0,inter:0,stepCd:0,cdT:null,bd:0,pv:0,dlg:0,'w0.5':0,'w0.25':0,'w0.1':0});HT=null;V.fx=[];V.parts=[];V.fl=[];V.bub=[];V.aim=null;V.aoe=null;V.range=null;V.path=null;V.hov=V.hovU=V.hovD=V.hover=V.tg=V.dst=V.tap=null;V.glT=0;V.flashT=0;V.trauma=0;V.cam.free=0;V.cam.lock=0;document.body.classList.remove('fight','off')}
 async function startRun(c){if(T.starting)return;T.starting=1;SND.play('door47');V.glT=performance.now();await UI.fade(1,1);UI.card(c);await UI.fade(0,1);var t0=performance.now(),Q;
  var seed=c.seed||(Math.random()*1e9|0);Q=genMap(c,seed);var sf=c.story&&G.sf&&G.sf[c.id]||0;
  for(var z=0;z<sf&&z<3;z++){var zi=-1;Q.units.forEach(function(u,i){if(!u.guard&&!u.fake)zi=i});if(zi>=0&&Q.units.length>3)Q.units.splice(zi,1)}

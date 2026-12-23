@@ -62,9 +62,9 @@ function upd(){var h='',s=SEL,c=T.mode=='c';if(!T.busy&&!UI.busy()&&M&&!T.over){
  if(H&&M&&!M.base&&V._w!==G.eq.cur+'|'+T.mode){V._w=G.eq.cur+'|'+T.mode}}
 
 // ---------- точный выбор под палец
-var _pu=pickUnit,_pp=pickProp,_hov=hover;
-pickUnit=function(x,y){if(SEL&&PASS)return SEL.u||null;var u=_pu(x,y);if(u&&u!==H)return u;var b=null,m=30;M.units.forEach(function(v){if(v===H||v.dead||v.ally||!v.seen||(v.npc&&v.evu))return;var p=cell2scr(v.fx,v.fy,0),z=V.cam.z,h=(v.crouch?95:135)*(v.sc>1.2?.6:1)*z,dy=y>p[1]?y-p[1]:y<p[1]-h?p[1]-h-y:0,d=Math.hypot(Math.max(0,Math.abs(x-p[0])-22*z),dy);if(d<m*.6){m=d/.6;b=v}});return b||u};
-pickProp=function(x,y){if(SEL&&PASS)return SEL.p||null;var p=_pp(x,y);for(var i=0;!p&&i<8;i++)p=_pp(x+Math.cos(i*.785)*15,y+Math.sin(i*.785)*15);return p};
+var _pu=pickUnit,_pa=pickAt,_hov=hover;
+pickUnit=function(x,y){if(SEL&&PASS)return SEL.u||null;var u=_pu(x,y);if(u&&u!==H)return u;var b=null,m=30,ex=pickAt(x,y,1);M.units.forEach(function(v){if(v===H||v.dead||v.ally||!v.seen||(v.npc&&(v.evu||ex)))return;var p=cell2scr(v.fx,v.fy,0),z=V.cam.z,h=(v.crouch?95:135)*(v.sc>1.2?.6:1)*z,dy=y>p[1]?y-p[1]:y<p[1]-h?p[1]-h-y:0,d=Math.hypot(Math.max(0,Math.abs(x-p[0])-22*z),dy);if(d<m*.6){m=d/.6;b=v}});return b||u};
+pickAt=function(x,y,e){if(SEL&&PASS)return{p:SEL.p||null,d:SEL.c?doorAt(SEL.c.x,SEL.c.y):null};return _pa(x,y,e)};
 hover=function(){var s=SEL;if(s){if(s.u&&(s.u.dead||s.u.gone||!s.u.seen)||s.m!=T.mode||T.over||s.p&&!can(s.p)||(s.c&&V.aim!=s.aim)){drop()}else{var p=s.u?cell2scr(s.u.fx,s.u.fy,.6):s.p?cell2scr(s.p.cx,s.p.cy,0):cell2scr(s.c.x,s.c.y,0);MS.x=p[0];MS.y=p[1];MS.in=1}}
  PASS=true;_hov();PASS=false;upd()};
 function sel(o){o.m=T.mode;o.t=performance.now();o.aim=V.aim;SEL=o;hvK='';if(navigator.vibrate)try{navigator.vibrate(8)}catch(e){}SND.play('ui',.5)}
@@ -74,7 +74,7 @@ function commit(){var s=SEL;if(!s||T.busy||UI.busy())return;hvK='';hover();if(!S
 var _click=click;
 click=function(){tap(MS.x,MS.y)};
 function tap(x,y){el('ban').className='';B.classList.remove('nav');if(!M||UI.busy())return;MS.x=x;MS.y=y;
- if(T.busy){if(T.mode!='c'&&H.mv){T.stop=1;V.re=[x,y,performance.now()]}return}
+ if(T.busy){if(T.mode!='c'&&H.mv){T.stop=1;again(x,y)}return}
  if(T.mode=='c'&&!HT||T.over)return;
  var old=SEL,now=performance.now();SEL=null;MS.in=1;hvK='';_hov();var c=V.hover,u=V.hovU,p=V.hov;if(!c){MS.in=0;return}
  var ripe=old&&old.m==T.mode&&now-old.t>250;
@@ -102,7 +102,7 @@ gl.addEventListener('touchmove',function(e){e.preventDefault();for(var t of e.ch
  if(st.k=='tap'&&Math.hypot(p.x-st.x,p.y-st.y)>11){st.k='pan';clearTimeout(hT);st.x=p.x;st.y=p.y;B.classList.remove('nav')}
  if(st.k=='pan'&&!V.cam.lock)setCam(st.cx-(p.x-st.x)/V.cam.z,st.cy-(p.y-st.y)/V.cam.z)},opt);
 function up(e){if(e.cancelable)e.preventDefault();clearTimeout(hT);for(var t of e.changedTouches)pt.delete(t.identifier);if(HL&&!pt.size){HL=0;V.hl=0}var s=st;if(!s)return;
- if(pt.size){if(s.k=='pinch'){var p=[...pt.values()][0];st={k:'pan',x:p.x,y:p.y,cx:V.cam.x,cy:V.cam.y}}return}st=null;if(s.k=='tap'&&e.type=='touchend')tap(s.x,s.y)}
+ if(pt.size){if(s.k=='pinch'){var p=[...pt.values()][0];st={k:'pan',x:p.x,y:p.y,cx:V.cam.x,cy:V.cam.y}}return}st=null;if(s.k=='tap'&&e.type=='touchend'){tapFx(s.x,s.y);tap(s.x,s.y)}}
 gl.addEventListener('touchend',up,opt);gl.addEventListener('touchcancel',up,opt);
 // описание вещи по долгому касанию: пояс, рюкзак, лавка
 var eat=0,tT=0,tp=null;

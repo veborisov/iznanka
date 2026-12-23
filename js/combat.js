@@ -100,7 +100,9 @@ function slide(u,X,Y,ms){var x0=u.fx!=null&&Math.abs(u.fx-u.x)<.6?u.fx:u.x,y0=u.
 function doorOpen(d,q){if(d.open)return;d.open=1;M.o[d.y*M.w+d.x]=0;SND.play('door',.5);M.sl=null;if(!M.base&&!q)noise(d.x,d.y,H.crouch?2:4,'дверь')}
 async function stepTo(u,p,run){var X=p[0],Y=p[1],d=doorAt(X,Y),i=u.y*M.w+u.x,j=Y*M.w+X;u.dir=dirOf(X-u.x,Y-u.y);if(d&&!d.open)doorOpen(d,u!==H);
  u.mv=run?2:1;u.hop=M.b[j]||M.b[i]?.7:0;var ms=u.crouch?300:(run?165:250);if(X!=u.x&&Y!=u.y)ms*=1.3;if(M.rule=='light'){ms*=1.05;u.hop=u.hop||.12}await slide(u,X,Y,ms);
- if(u===H||u.seen)SND.play('step_'+({f_grass:'soft',f_dirt:'soft',f_parquet:'wood',f_metal:'metal',f_carpet:'soft'}[M.f[j]]||'hard'),u===H?(u.crouch?.12:.3):.14)}
+ if((u===H||u.seen)&&stepSnd(u))SND.play('step_'+({f_grass:'soft',f_dirt:'soft',f_parquet:'wood',f_metal:'metal',f_carpet:'soft'}[M.f[j]]||'hard'),u===H?(u.crouch?.35:.9):.35)}
+// шаг слышен не чаще раза в ~330 мс на человека; чужие шаги молчат, пока идёт герой, и не накладываются друг на друга
+var stepT=-1e4;function stepSnd(u){var n=performance.now();if(n-(u.stT||-1e4)<320||u!==H&&(H.mv||n-stepT<320))return false;u.stT=stepT=n;return true}
 function bagAt(x,y){for(var i=0;i<M.props.length;i++){var p=M.props[i];if(p.bag&&p.x==x&&p.y==y)return p}return null}
 async function moveHero(path,o){o=o||{};if(!path||!path.length)return true;T.busy++;V.path=null;var run=T.mode!='c'?!H.crouch&&!o.walk:!H.crouch&&path.length>3,known=foes().filter(function(u){return u.seen}).length,ok=true;
  for(var k=0;k<path.length;k++){if(T.over)break;var p=path[k],c=0;var al=unitAt(p[0],p[1]);if(al&&!al.ally){ok=false;if(al.team&&!al.npc){al.seen=1;if(!al.al){alert(al,'столкнулись');al.al=1}if(T.mode!='c')T.want=1;L('В проходе: '+un(al)+'!','bad')}break}

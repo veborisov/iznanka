@@ -105,6 +105,8 @@ function floorFx(t){var W=M.w,h=M.h,n=W*h,i,q,x,y,j;
    for(var d=-acc;d<L;d+=26){var s=Math.max(0,d),e=Math.min(L,d+13);if(e>s)R.line(a[0]+ux*s,a[1]+uy*s,a[0]+ux*e,a[1]+uy*e,4,c,1)}acc=(acc+L)%26;if(acc>0)acc-=26}
   var z=V.path[V.path.length-1],kk=1+.06*Math.sin(t/170);for(q=0;q<4;q++)corner(z[0],z[1],q,.92*kk,o2?[1,.80,.42]:[.95,.32,.22],3)}
  else if(V.hover&&M.in(V.hover.x,V.hover.y)&&M.seen[V.hover.y*W+V.hover.x]&&!M.wl[V.hover.y*W+V.hover.x])for(q=0;q<4;q++)corner(V.hover.x,V.hover.y,q,.94,[.97,.94,.86],2.4);
+ // куда идёт герой
+ var ds=V.dst;if(ds){var da=lit(ds,0);if(da<=0)V.dst=null;else if(!V.path){var dk=.86+.07*Math.sin(t/190)+.25*Math.max(0,1-(now()-ds.s)/200);dia(ds.x,ds.y,dk,[1,.80,.42],.13*da);if(da>.5)for(q=0;q<4;q++)corner(ds.x,ds.y,q,dk,[1,.80,.42],2.6)}}
  // область броска
  if(V.aoe){var A=V.aoe,cA=A.ok?[1,.36,.2]:[.5,.5,.5],In=function(x,y){return M.in(x,y)&&Math.hypot(x-A.x,y-A.y)<=A.r+.3&&M.f[y*W+x]};for(y=Math.max(0,A.y-4);y<=Math.min(h-1,A.y+4);y++)for(x=Math.max(0,A.x-4);x<=Math.min(W-1,A.x+4);x++)if(In(x,y))for(q=0;q<4;q++)if(!In(x+DX[q],y+DY[q])){edge(x,y,q,5,[.04,.02,.02],.5);edge(x,y,q,3,cA,.95)}}
  // линия прицела и метка под целью
@@ -113,7 +115,7 @@ function floorFx(t){var W=M.w,h=M.h,n=W*h,i,q,x,y,j;
 function corner(x,y,q,s,c,w){var p=iso(x,y),P=[[0,-TH*s],[TW*s,0],[0,TH*s],[-TW*s,0]],a=P[q],b=P[(q+1)%4],d=P[(q+3)%4],f=.3;[b,d].forEach(function(e){R.line(p[0]+a[0],p[1]+a[1],p[0]+a[0]+(e[0]-a[0])*f,p[1]+a[1]+(e[1]-a[1])*f,w+3,[.03,.03,.03],.4);R.line(p[0]+a[0],p[1]+a[1],p[0]+a[0]+(e[0]-a[0])*f,p[1]+a[1]+(e[1]-a[1])*f,w,c,1)})}
 
 // ---------- люди: контур вырезанной фигуры, выпад, отдача, пыль из-под ног
-var _spr=R.spr;R.spr=function(n,fr,X,Y,sc,l,a,sk,fl,flip,md,sq){var u=FX.out;if(u&&n===u.at){FX.out=null;if(!u.dead){var hv=V.hovU===u;if(hv||u.team&&(M.th.amb[0]+M.th.amb[2])<.4){var w=1.2/Math.max(.8,V.cam.z);[[-w,0],[w,0],[0,-w]].forEach(function(o){_spr(n,fr,X+o[0],Y+o[1],sc,[.86,.84,.78],a*(1-(sk||0))*(hv?.5:.16),sk,1,flip,0,sq)})}}if(u.dk)return dying(u,(now()-u.dk.s)/u.dk.d,n,fr,X,Y,sc,l,a,sk,fl,flip,md)}return _spr(n,fr,X,Y,sc,l,a,sk,fl,flip,md,sq)};
+var _spr=R.spr;R.spr=function(n,fr,X,Y,sc,l,a,sk,fl,flip,md,sq){var u=FX.out;if(u&&n===u.at){FX.out=null;if(!u.dead){var hv=hot(u)>.3;if(hv||u.team&&(M.th.amb[0]+M.th.amb[2])<.4){var w=1.2/Math.max(.8,V.cam.z);[[-w,0],[w,0],[0,-w]].forEach(function(o){_spr(n,fr,X+o[0],Y+o[1],sc,[.86,.84,.78],a*(1-(sk||0))*(hv?.5:.16),sk,1,flip,0,sq)})}}if(u.dk)return dying(u,(now()-u.dk.s)/u.dk.d,n,fr,X,Y,sc,l,a,sk,fl,flip,md)}return _spr(n,fr,X,Y,sc,l,a,sk,fl,flip,md,sq)};
 function cut(n,fr,X,Y,sc,l,a,sk,fl,md,k0,k1){var y=Math.floor(fr[3]*k0),h=Math.floor(fr[3]*k1)-y;if(h>0&&a>.02)_spr(n,[fr[0],fr[1]+y,fr[2],h,fr[4],fr[5]+y],X,Y,sc,l,a,sk,fl,0,md)}
 function dying(u,k,n,fr,X,Y,sc,l,a,sk,fl,flip,md){var w=u.dk.w,i,q;
  if(w=='eraser'){for(i=0;i<16;i++){q=k*1.35-i/16;if(q<0)cut(n,fr,X,Y,sc,l,a,sk,fl,md,i/16,(i+1)/16);else cut(n,fr,X+(i%2?1:-1)*Math.min(1,q*5)*26,Y,sc,[1.1,1.05,1],k<1?a*(1-Math.min(1,q*5)):0,sk,1,md,i/16,(i+1)/16)}if(k>=1)_spr(n,fr,X,Y,sc,[.95,.92,.85],a*.30*Math.min(1,(k-1)*3),sk,1,flip,md);return}
