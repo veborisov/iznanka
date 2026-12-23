@@ -11,7 +11,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--am);outline-offset:
 #nav{display:flex;align-items:center;gap:4px}#nav button{width:56px;height:44px;display:grid;place-items:center}#nav button:hover:not(:disabled){color:var(--am)}#nav button:disabled{opacity:.3;cursor:default}
 #nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 #num{min-width:84px;text-align:center;font-variant-numeric:tabular-nums;color:var(--dim)}
-#bar small{justify-self:end;font-size:15px;color:var(--dim);padding-right:6px}
+#bar #part{justify-self:end;display:flex;align-items:center;gap:6px}
 /* книга: листается вбок родной прокруткой */
 #book{position:fixed;inset:0 0 calc(var(--bar) + env(safe-area-inset-bottom));display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;outline:0}#book::-webkit-scrollbar{display:none}
 .leaf{flex:none;width:100%;height:100%;overflow:hidden auto;scroll-snap-align:start;scroll-snap-stop:always;display:flex;overscroll-behavior-y:contain;scrollbar-width:thin;scrollbar-color:var(--ln) transparent}
@@ -37,13 +37,25 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--am);outline-offset:
 #cv h1,#cv p{position:absolute;left:0;right:0;text-align:center;color:#fff;mix-blend-mode:difference;z-index:2}/* белое на ночи, чёрное на бумаге */
 #cv h1{top:5%;font:400 calc(var(--cw)*.17)/1 Rus,sans-serif;letter-spacing:-.02em}
 #cv p{top:auto;bottom:4%;left:6%;text-align:left;mix-blend-mode:normal;text-shadow:0 0 8px #000,0 1px 3px #000;font:calc(var(--cw)*.062)/1.1 Hand,cursive}
-#end{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);z-index:3;background:var(--am);color:#160d02;font:700 calc(var(--fs)*1.2)/1 Narrow,sans-serif;padding:.8em 1.4em;white-space:nowrap}#end:hover{background:#ffb953}
+.ends{position:absolute;left:0;right:0;bottom:3%;z-index:3;display:flex;flex-direction:column;align-items:center;gap:.6em;font:700 calc(var(--fs)*1.2)/1 Narrow,sans-serif}
+.ends a{background:var(--am);color:#160d02;padding:.8em 1.4em;white-space:nowrap}.ends a:hover{background:#ffb953}
+.ends #p2{font-size:calc(var(--fs)*1.05);display:flex;align-items:center;gap:.5em;background:var(--bg);color:var(--pa);box-shadow:inset 0 0 0 1px var(--ln)}.ends #p2 i{font-style:normal;color:var(--dim)}.ends #p2:hover{background:var(--bg2)}
+#p2 svg,#part svg,.lock svg{width:1.1em;height:1.1em;fill:none;stroke:currentColor;stroke-width:2;flex:none}
+[data-fin="1"] #p2 svg,[data-fin="1"] .p2 svg,[data-fin="1"] #p2 i{display:none}[data-fin="1"] .ends #p2{background:var(--pa);color:var(--ink)}
+/* замок второй части */
+.lock{margin:auto;padding:24px;max-width:440px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px}.lock svg{width:56px;height:56px;color:var(--am);stroke-width:1.4}
+.lock h1{font:400 clamp(28px,7vw,44px)/1.1 Rus,sans-serif}.lock p{font:26px/1.2 Hand,cursive;color:var(--am)}.lock small{font-size:17px;color:var(--dim)}
+.lock a{padding:12px 22px;min-height:44px}.lock .go{background:var(--am);color:#160d02;margin-top:8px}.lock a:hover{color:var(--am)}.lock .go:hover{background:#ffb953;color:#160d02}
+/* название финала над страницей */
+.fin{position:absolute;left:2.8%;top:1.9%;font:400 calc(var(--W)*.046)/1.15 Rus,sans-serif;color:var(--rd)}.stack .fin{position:static;padding:14px 12px 2px;font-size:25px}
+
 @media(prefers-reduced-motion:reduce){.pn img{transition:none}}
-@media(max-width:520px){#bar{grid-template-columns:1fr auto}#bar small{display:none}}
-@media(pointer:coarse){#bar small{display:none}}
+@media(max-width:380px){#bar a{padding:10px 6px}#nav button{width:46px}#num{min-width:74px}}
 /* телефон вертикально, широкие панели: текст над и под картинкой, чтобы не закрывал лица */
 .stack .pn.wd{aspect-ratio:auto;display:flex;flex-direction:column;background:none;overflow:visible}
 .stack .wd img{position:static;order:1;height:auto;aspect-ratio:var(--ar)}
 .stack .wd .c,.stack .wd .b{position:relative;inset:auto!important;order:0;align-self:flex-start;margin:0 10px -.7em}
 .stack .wd .rt{align-self:flex-end}.stack .wd .lo{order:2;margin:-.7em 10px 4px}
-.stack .wd .c:not(.lo)+.c:not(.lo){margin-top:1em}
+.stack .wd .c:not(.lo)+.c:not(.lo){margin-top:1em}.stack .wd .lo+.lo{margin-top:.6em}
+#bar #part{white-space:nowrap}html:has(#shut) #nav{visibility:hidden}
+@media(max-height:480px){.lock{padding:8px 24px;gap:5px}.lock svg{width:34px;height:34px}.lock h1{font-size:28px}.lock .go{margin-top:2px}.lock a{padding:9px 22px;min-height:40px}}
