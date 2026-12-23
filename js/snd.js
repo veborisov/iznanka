@@ -22,5 +22,5 @@ var SND=(function(){var S={},ac=null,mg,sg,buf={},loops={},mus={},cur=null,md=0,
  S.music=function(n){want=n;if(FAST||!ac)return;if(cur==n)return;var old=mus[cur];cur=n;if(old)fade(old,0,900,function(){old.pause()});if(!n)return;var a=mus[n];if(!a){a=mus[n]=new Audio('snd/'+n+'.ogg');a.loop=true;a.preload='auto'}a.volume=0;var p=a.play();if(p)p.catch(function(){});fade(a,mv(),1400)};
  function fade(a,to,ms,cb){clearInterval(a._f);var from=a.volume,s=performance.now();a._f=setInterval(function(){var k=Math.min(1,(performance.now()-s)/ms);a.volume=Math.max(0,Math.min(1,from+(to-from)*k));if(k>=1){clearInterval(a._f);cb&&cb()}},50)}
  S.mood=function(n){md=n;if(M&&!M.base)S.music(n?(M.c0&&M.c0.id=='fin'?'final':'fight'):(M.c0&&M.c0.id=='fin'?'final':'layer'))};
- S.un=function(){S.init();if(ac&&ac.state=='suspended')ac.resume();if(want&&cur!=want)S.music(want);else if(want&&mus[want]&&mus[want].paused){mus[want].play().catch(function(){})}};
+ S.pause=function(){if(cur&&mus[cur])mus[cur].pause();if(ac&&ac.state=='running')ac.suspend()};S.un=function(){S.init();if(ac&&ac.state=='suspended')ac.resume();if(want&&cur!=want)S.music(want);else if(want&&mus[want]&&mus[want].paused){mus[want].play().catch(function(){})}};
  return S})();

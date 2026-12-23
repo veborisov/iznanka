@@ -5,9 +5,9 @@ var FLOORS=['f_parquet','f_lino','f_kitchen','f_asphalt','f_grass','f_dirt','f_c
 // ---------- загрузка: <script> вместо fetch, чтобы работало с file://
 var _at={},_ab={};
 function script(src){return new Promise(function(r,j){var s=document.createElement('script');s.src=src;s.onload=function(){s.remove();r()};s.onerror=function(){s.remove();j(Error('Не загрузился файл '+src))};document.head.appendChild(s)})}
-function ATLIN(n,j,uri){ATL[n]=j;var im=new Image();im.onload=function(){window.NODRAW||R.addTex(n,im);_ab[n]&&_ab[n]();delete _ab[n]};im.onerror=function(){console.error('атлас '+n);_ab[n]&&_ab[n]()};im.src=uri}
-function atlas(n){if(R.hasTex(n)||window.NODRAW&&ATL[n])return Promise.resolve();if(_at[n])return _at[n];return _at[n]=new Promise(function(r,j){_ab[n]=function(){delete _at[n];r()};script('data/a_'+n+'.js').catch(function(e){delete _at[n];delete _ab[n];console.error(e.message);r()})})}
-async function atlases(L,keep){L=L.filter(function(n,i){return n&&L.indexOf(n)==i});if(keep)Object.keys(ATL).forEach(function(n){if(n!='props'&&L.indexOf(n)<0)R.dropTex(n)});var k=0;await Promise.all(L.map(function(n){return atlas(n).then(function(){UI.load(++k/L.length)})}))}
+function ATLIN(n,j,uri,sz){ATL[n]=j;var im=new Image();im.onload=function(){window.NODRAW||R.addTex(n,im,sz);if(sz){im.onload=im.onerror=null;im.src='data:,'}_ab[n]&&_ab[n]();delete _ab[n]};im.onerror=function(){console.error('атлас '+n);_ab[n]&&_ab[n]()};im.src=uri}
+function atlas(n){if(R.hasTex(n)||window.NODRAW&&ATL[n])return Promise.resolve();if(_at[n])return _at[n];return _at[n]=new Promise(function(r,j){_ab[n]=function(){delete _at[n];r()};(MOB&&!/^(props|litter|klyaksa|skrepka)$/.test(n)?script('data/m/a_'+n+'.js').catch(function(){return script('data/a_'+n+'.js')}):script('data/a_'+n+'.js')).catch(function(e){delete _at[n];delete _ab[n];console.error(e.message);r()})})}
+async function atlases(L,keep){L=L.filter(function(n,i){return n&&L.indexOf(n)==i});if(keep)Object.keys(ATL).forEach(function(n){if(n!='props'&&L.indexOf(n)<0)R.dropTex(n)});var k=0;if(MOB&&!window.NODRAW){L=L.filter(function(n){return !R.hasTex(n)});if(!L.length)return;UI.load(0);var i=0;await Promise.all([0,1].map(async function(){while(i<L.length){await atlas(L[i++]);UI.load(++k/L.length)}}));return}await Promise.all(L.map(function(n){return atlas(n).then(function(){UI.load(++k/L.length)})}))}
 function heroAtl(){var p=G.sex=='f'?'v_':'w_',L=[heroLook()];G.eq.w.forEach(function(i){if(i&&IT[i.id].sp)L.push(p+IT[i.id].sp)});return L}
 function needHero(){return atlases(heroAtl())}
 function im(src){return new Promise(function(r){var i=new Image();i.onload=function(){r(i)};i.onerror=function(){r(null)};i.src=src})}
@@ -16,8 +16,8 @@ async function boot(){
  var cv=el('gl');if(!R.init(cv)){el('berr').textContent='Браузер не дал игре WebGL 2. Включите аппаратное ускорение в настройках браузера или откройте игру в свежем Edge или Chrome.';return}
  document.title=GAME.title;document.querySelector('.logo').textContent=GAME.title;document.querySelector('.sub').textContent=GAME.subtitle;document.querySelector('#boot b').textContent=GAME.title;
  resize();window.TEX={};try{await script('data/tex.js')}catch(e){}pr(.3);
- var L=[];if(!window.NODRAW)for(var n of FLOORS.concat(WALLS)){var i=TEX[n]&&await im(TEX[n]);pr(.3+.3*L.length/(FLOORS.length+WALLS.length));var c=document.createElement('canvas');c.width=c.height=512;var x=c.getContext('2d');if(i)x.drawImage(i,0,0,512,512);else{x.fillStyle=n[0]=='f'?'#8a7f6c':'#7d8a86';x.fillRect(0,0,512,512)}L.push([n,c])}
- window.NODRAW||R.setArray(L);TEX=null;pr(.6);await atlas('props');pr(.8);try{await script('data/sfx.js')}catch(e){}pr(1);
+ var L=[],S=MOB?384:512;if(!window.NODRAW)for(var n of FLOORS.concat(WALLS)){var i=TEX[n]&&await im(TEX[n]);pr(.3+.3*L.length/(FLOORS.length+WALLS.length));var c=document.createElement('canvas');c.width=c.height=S;var x=c.getContext('2d');if(i)x.drawImage(i,0,0,S,S);else{x.fillStyle=n[0]=='f'?'#8a7f6c':'#7d8a86';x.fillRect(0,0,S,S)}L.push([n,c])}
+ window.NODRAW||R.setArray(L,S);TEX=null;pr(.6);await atlas('props');pr(.8);try{await script('data/sfx.js')}catch(e){}pr(1);
  el('boot').hidden=true;requestAnimationFrame(loop);toTitle();window.READY=1}
 var dprK=1,slow=0,fast=0;
 function resize(){DPR=Math.min(2,Math.max(.6,(window.devicePixelRatio||1)*dprK));R.resize(Math.round(innerWidth*DPR),Math.round(innerHeight*DPR));V.cam.z=V.cam.z||1}
@@ -154,7 +154,7 @@ el('bcont').onclick=function(){SND.un();SND.play('click');G=load();cont()};
 async function cont(){if(G.step=='t0')return begin();G.hp=G.hp||hpMax();await UI.fade(1);toBase()}
 document.querySelectorAll('[data-sex]').forEach(function(b){b.onclick=function(){SND.un();SND.play('click');newRun(b.dataset.sex)}});
 function newRun(s){G=newGame();G.sex=s;return begin()}
-async function begin(){await UI.fade(1);UI.title(false);SND.music('layer');var p=UI.cine(INTRO);await UI.fade(0);await p;await startRun(CON.t0)}
+async function begin(){await UI.fade(1);UI.title(false);SND.music('layer');if(MOB)atlas(heroLook());var p=UI.cine(INTRO);await UI.fade(0);await p;await startRun(CON.t0)}
 // ---------- клавиши и кнопки
 function key(k){if(k=='Escape'){if(V.aim){V.aim=null;V.aoe=null;return}if(UI.win())UI.close();else if(M&&!UI.busy())UI.open('menu');return}
  if(UI.win()){if({KeyI:'inv',KeyK:'perks',KeyJ:'log',KeyM:'map'}[k]==UI.win())UI.close();return}if(!M||UI.busy())return;

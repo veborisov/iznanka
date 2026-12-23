@@ -55,7 +55,7 @@ function draw(now){
  M.doors.forEach(function(d){d.t+=(d.open-d.t)*(inst?1:1-Math.exp(-dt*10))});
  // камера
  var c=V.cam;if(!c.free&&!c.lock){var hp=iso(c.fol?c.fol.fx:H.fx,c.fol?c.fol.fy:H.fy,.7);c.tx=hp[0];c.ty=hp[1]}var ks=1-Math.exp(-dt*(c.free?14:5));c.x+=(c.tx-c.x)*ks;c.y+=(c.ty-c.y)*ks;
- V.trauma=Math.max(0,V.trauma-dt*1.7);var sh=G.noshake?0:V.trauma*V.trauma*16;R.cam.z=c.z*DPR;R.cam.x=c.x;R.cam.y=c.y;R.sx=rnd(-sh,sh);R.sy=rnd(-sh,sh);R.time=now/1000;
+ V.trauma=Math.max(0,V.trauma-dt*1.7);var sh=G.noshake?0:V.trauma*V.trauma*16;R.cam.z=c.z*DPR;R.cam.x=c.x;R.cam.y=c.y+(V.oy||0)/c.z;R.sx=rnd(-sh,sh);R.sy=rnd(-sh,sh);R.time=now/1000;
  R.paper=M.th.paper;REAL.frame(now);R.begin(1,[0,0,0]);
  var L=R.cam.x-R.W/2/R.cam.z-140,Rr=R.cam.x+R.W/2/R.cam.z+140,Tp=R.cam.y-R.H/2/R.cam.z-120,Bt=R.cam.y+R.H/2/R.cam.z+400;
  function on(X,Y){return X>L&&X<Rr&&Y>Tp&&Y<Bt}
@@ -174,7 +174,7 @@ function dFx(f,now){var t=(now-f.s)/f.d;if(f.k=='tr'){var a=iso(f.a[0],f.a[1],f.
 // ---------- плоский слой: цифры, полоски, пузыри
 var oc=null,ox=null;
 function txt(t,x,y,c,sz,f){ox.font=(f||'700 ')+sz+'px Narrow';ox.textAlign='center';ox.lineWidth=4;ox.strokeStyle='rgba(8,12,14,.9)';ox.lineJoin='round';ox.strokeText(t,x,y);ox.fillStyle=c;ox.fillText(t,x,y)}
-function ovl(now){if(!oc){oc=el('ovl');ox=oc.getContext('2d')}var W=innerWidth,Hh=innerHeight;if(oc.width!=W*DPR||oc.height!=Hh*DPR){oc.width=W*DPR;oc.height=Hh*DPR}ox.setTransform(DPR,0,0,DPR,0,0);ox.clearRect(0,0,W,Hh);if(V.cine)return;var z=V.cam.z;
+function ovl(now){if(!oc){oc=el('ovl');ox=oc.getContext('2d')}var W=innerWidth,Hh=innerHeight;var ow=Math.round(W*DPR),oh=Math.round(Hh*DPR);if(oc.width!=ow||oc.height!=oh){oc.width=ow;oc.height=oh}ox.setTransform(DPR,0,0,DPR,0,0);ox.clearRect(0,0,W,Hh);if(V.cine)return;var z=V.cam.z;
  M.units.forEach(function(u){if(u.dead||u.av<.4)return;var hh=u.sc>1.2?1.05:(u.at=='lastik'?2.5:u.crouch?1.45:1.95),p=cell2scr(u.fx,u.fy,(u.z||0)+hh);
   if(u.npc){if(u.evu&&!u.seen)return;if(V.hovU===u||V.hl)txt(X(u.n),p[0],p[1]-6,'#f0a23a',15);if(u.mark)txt('!',p[0],p[1]-24-Math.sin(now/250)*4,'#f0a23a',30);return}
   if(u===H&&T.mode!='c')return;if(!u.team&&T.mode!='c')return;
