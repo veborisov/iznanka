@@ -74,13 +74,36 @@ html.touch body{position:fixed;inset:0;font-size:16px}
 .port.touch .stt{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.port.touch .pk{grid-template-columns:1fr;gap:10px}.port.touch .cons{grid-template-columns:1fr}.port.touch .cc{min-height:210px}.port.touch .parts{grid-template-columns:1fr 1fr}
 /* ---- полноэкранные */
 .touch #res{padding:calc(8px + var(--st)) 8px calc(8px + var(--sb));overflow:auto}.touch .rc{padding:14px 18px;width:min(560px,94vw)}.touch .rc h1{font-size:25px;margin-bottom:6px}.touch .rr{padding:4px 0;font-size:15px}.touch .rc button{margin-top:12px}.touch .end .rc h1{font-size:34px}.touch .haul{margin:8px 0 2px;padding-top:8px}.touch .haul span{width:44px;height:44px}
-.touch #card>div{padding:20dvh calc(22px + var(--sl)) calc(26px + var(--sb))}.touch #card h1{font-size:34px}.touch #card h3{font-size:20px;margin-bottom:6px}.touch #card p{font-size:16px;line-height:1.35}.touch #card small{font-size:14px}.touch #ld{margin-top:14px}
-.touch #ctxt{font-size:18px;line-height:1.4;padding:70px calc(22px + var(--sl)) calc(42px + var(--sb))}.port.touch #ctxt{font-size:20px}.touch #cine>span{right:calc(20px + var(--sr));bottom:calc(14px + var(--sb))}
-.land.touch .epip{left:calc(5vw + var(--sl));top:5dvh;bottom:5dvh}.land.touch .epi #ctxt{font-size:18px;left:46vw}.port.touch .epip{left:14vw;right:14vw;width:auto;top:5dvh;bottom:44dvh}.port.touch .epi #ctxt{left:0;top:56dvh;padding:0 22px 40px}
-.port.touch .cimg{background-size:cover}
+/* картины: сама картина в ::after, под ней её размытая копия в ::before. --c середина важного, --f нужная доля ширины (touch.js, FR); --bw ширина места, --ph высота картины, --pt отступ сверху */
+.touch .cimg,.touch #cine,.touch #card,.touch .rb{--iw:calc(var(--ph)*1.753);--px:clamp(var(--bw) - var(--iw),var(--bw)/2 - var(--iw)*var(--c,.5),0px)}
+.port.touch .cimg,.port.touch #cine,.port.touch #card,.port.touch .rb{--bw:100vw;--ph:max(57.1vw,min(57.1vw/var(--f,.8),44dvh));--pt:calc(var(--st)*.6 + 13dvh)}
+.land.touch .cimg,.land.touch #cine,.land.touch #card,.land.touch .rb{--bw:calc((100vw - var(--sl) - var(--sr))*.64);--ph:max(var(--bw)/1.753,min(var(--bw)/1.753/var(--f,.8),100dvh));--pt:calc((100dvh - var(--ph))/2)}
+.touch .cimg,.touch #card,.touch .rb{background-size:0 0;background-repeat:no-repeat;overflow:hidden}.touch .cimg{animation:none}
+.touch .cimg::before,.touch #card::before,.touch .rb::before{content:'';position:absolute;inset:-50px;z-index:-1;background-image:inherit;background-position:center;background-size:cover;filter:blur(24px) brightness(.38)}
+.touch .cimg::after,.touch #card::after,.touch .rb::after{content:'';position:absolute;z-index:-1;left:0;top:var(--pt);width:var(--bw);height:var(--ph);background-image:inherit;background-repeat:no-repeat;background-size:var(--iw) var(--ph);background-position:var(--px) 0;-webkit-mask:linear-gradient(transparent,#000 5% 95%,transparent);mask:linear-gradient(transparent,#000 5% 95%,transparent)}
+.touch .cimg,.touch .rb{z-index:0}.touch #ctxt,.touch #cine>span{z-index:1}
+.land.touch .cimg::after,.land.touch #card::after,.land.touch .rb::after{left:var(--sl);-webkit-mask:linear-gradient(90deg,transparent,#000 min(var(--sl),16px) 95%,transparent);mask:linear-gradient(90deg,transparent,#000 min(var(--sl),16px) 95%,transparent)}
+.touch #ctxt{background:none;font-size:18px;line-height:1.4}.touch #cine>span{right:calc(20px + var(--sr));bottom:calc(14px + var(--sb))}
+.port.touch #ctxt{top:calc(var(--pt) + var(--ph));bottom:auto;padding:18px 22px 0;font-size:20px}
+.land.touch #ctxt{top:0;bottom:0;left:calc(var(--sl) + var(--bw));right:var(--sr);padding:14px 18px 40px 16px;display:flex;align-items:center;font-size:17px}
+.touch #card>div{background:none;padding:0}.touch #card h1{font-size:34px}.touch #card h3{font-size:20px;margin-bottom:6px}.touch #card p{font-size:16px;line-height:1.35}.touch #card small{font-size:14px}.touch #ld{margin-top:14px}
+.port.touch #card>div{top:calc(var(--pt) + var(--ph));bottom:auto;padding:14px 22px 0}
+.land.touch #card>div{top:0;left:calc(var(--sl) + var(--bw));right:var(--sr);padding:12px 18px 12px 16px;display:flex;flex-direction:column;justify-content:center}.land.touch #card h1{font-size:27px}.land.touch #card h3{font-size:18px}.land.touch #card p{font-size:15px}.land.touch #ld{flex:none}
+@media(max-height:640px){.port.touch #ctxt{font-size:18px;padding-top:12px}.port.touch .cimg,.port.touch #cine,.port.touch #card,.port.touch .rb{--pt:calc(var(--st) + 4dvh)}}
+.touch .epip{aspect-ratio:7/9;background-size:cover}.land.touch .epip{left:calc(5vw + var(--sl));top:5dvh;bottom:auto;height:90dvh;width:auto}.land.touch .epi #ctxt{font-size:18px;left:46vw}
+.port.touch .epip{left:0;right:0;margin:auto;width:min(78vw,38dvh);top:calc(5dvh + var(--st));bottom:auto}.port.touch .epi #ctxt{left:0;top:calc(7dvh + var(--st) + min(100.3vw,48.9dvh));padding:0 22px 40px}
+/* итог вылазки: картина рядом с листком, а не под ним */
+.touch .rb{position:fixed;opacity:.85}.port.touch #res:has(.rb){place-items:end center}.port.touch .rb{--pt:calc(var(--st) + 3dvh)}
+.land.touch .rb{--bw:calc((100vw - var(--sl) - var(--sr))*.52)}.land.touch #res:has(.rb){place-items:center end;padding-right:calc(10px + var(--sr))}.land.touch #res .rb+.rc{width:calc((100vw - var(--sl) - var(--sr))*.48 - 12px)}
 .touch #title nav button{min-height:48px;font-size:19px;padding:10px 18px;transform:none!important}.touch .ch button{transform:none!important}
+/* титул: люди справа целиком, меню не поверх них */
+.touch #title{background:#0b1114;overflow:hidden}.touch #title::before{z-index:-1;inset:-50px;background:url(../img/title.webp) center/cover;filter:blur(24px) brightness(.38)}
+.touch #title::after{content:'';position:absolute;z-index:-1;background:url(../img/title.webp) no-repeat}
+.land.touch #title::after{right:0;top:0;height:100dvh;width:min(176.5dvh,100vw);background-size:auto 100%;background-position:100% 0;-webkit-mask:linear-gradient(90deg,transparent,#000 24%);mask:linear-gradient(90deg,transparent,#000 24%)}
+.port.touch #title::after{--h:max(56.7vw,min(91vw,100dvh - 432px - var(--st)));left:0;right:0;top:calc(var(--st) + 3dvh);height:var(--h);background-size:auto 100%;background-position:clamp(100vw - var(--h)*1.765,50vw - var(--h)*1.094,0px) 0;-webkit-mask:linear-gradient(transparent,#000 5% 88%,transparent);mask:linear-gradient(transparent,#000 5% 88%,transparent)}
 .land.touch #tmain{left:calc(28px + var(--sl));bottom:calc(16px + var(--sb))}.land.touch .logo{font-size:min(74px,20dvh)}.land.touch .sub{font-size:19px;margin:2px 0 12px 4px}.land.touch #title nav{gap:6px}
-.port.touch #tmain{left:22px;right:22px;bottom:calc(34px + var(--sb))}.port.touch .logo{font-size:17vw}.port.touch .sub{margin-bottom:20px}.port.touch #title nav{width:100%}.port.touch #title::before{background:linear-gradient(transparent 30%,rgba(6,10,12,.88) 78%)}
+@media(max-height:365px){.land.touch #title nav{display:grid;grid-template-columns:1fr 1fr;width:330px}.land.touch #title nav button{padding:10px 12px}}
+.port.touch #tmain{left:22px;right:22px;bottom:calc(34px + var(--sb))}.port.touch .logo{font-size:17vw}.port.touch .sub{margin-bottom:20px}.port.touch #title nav{width:100%}
 .touch #choice{gap:10px;padding:calc(8px + var(--st)) calc(12px + var(--sr)) calc(8px + var(--sb)) calc(12px + var(--sl))}.touch #choice h2{font-size:22px;text-align:center}.touch #wipe{font-size:14px}.touch #cback{min-width:120px;text-align:center}
 .land.touch .ch{gap:14px;width:100%;max-width:760px}.land.touch .ch button{flex:1;width:auto;display:grid;grid-template-columns:42% 1fr;grid-template-rows:auto 1fr}.land.touch .ch img{grid-row:1/3;height:min(52dvh,230px)}.land.touch .ch b{font-size:24px;padding:10px 12px 2px}.land.touch .ch span{font-size:14px;line-height:1.3;padding:0 12px 8px}
 .port.touch .ch{gap:12px}.port.touch .ch button{width:50%}.port.touch .ch img{height:34dvh}.port.touch .ch b{font-size:23px;padding:8px 12px 2px}.port.touch .ch span{font-size:14px;line-height:1.3;padding:0 12px 12px}

@@ -115,6 +115,14 @@ document.addEventListener('click',function(e){var x=eat;eat=0;if(x&&performance.
 ['gesturestart','gesturechange'].forEach(function(n){document.addEventListener(n,function(e){e.preventDefault()},opt)});
 document.addEventListener('dblclick',function(e){if(e.target.closest('#win')){e.stopPropagation();e.preventDefault()}},true);
 
+// ---------- большие картины: [середина важного, какая доля ширины нужна], остальное можно срезать
+var FR={'i/1':[.52,.86],'i/2':[.5,.64],'i/2_f':[.5,.64],'i/3':[.52,.6],'i/3_f':[.5,.6],'i/4':[.47,.84],'i/4_f':[.52,.8],'i/5':[.52,.76],'i/5_f':[.47,.76],
+ 'f/both':[.58,.68],'f/both_f':[.44,.7],'f/dead':[.48,.74],'f/dead_f':[.52,.78],'f/kill':[.55,.68],'f/kill_f':[.52,.62],'f/swap':[.55,.82],'f/swap_f':[.53,.7],
+ 'x/boss':[.52,.8],'x/defeat':[.6,.62],'x/echo':[.55,.62],'x/file47':[.5,1],'x/marta':[.52,.68],'x/parcels':[.55,.86],'x/photo':[.55,.9],'x/rita':[.52,.82],'x/vera':[.42,.82],'x/wake':[.47,.76],
+ 'b/final':[.42,.7],'b/ortos':[.5,.82],'b/random':[.45,.8],'b/yard':[.5,.76],'b/archive':[.5,.72],'b/memory':[.5,.72]};
+UI.frame=function(e,s){var f=FR[s]||[.5,.8];e.style.setProperty('--c',f[0]);e.style.setProperty('--f',f[1])};
+var rs0=UI.result;UI.result=function(){var r=rs0.apply(this,arguments),b=q('#res .rb'),m=b&&/img\/(.+?)\.webp/.exec(b.style.backgroundImage);if(m)UI.frame(b,m[1]);return r};
+
 // ---------- экран
 var shape='';function fit(){var W=innerWidth,Hh=innerHeight,p=Hh>W,n=p?'port':'land';B.classList.toggle('port',p);B.classList.toggle('land',!p);if(n!=shape){shape=n;V.cam.z=Math.max(.6,Math.min(1,Math.min(W,Hh)/(p?560:600)))}V.oy=p?Math.round(Hh*.07):6;scrollTo(0,0);hvK=''}
 addEventListener('resize',fit);addEventListener('orientationchange',function(){setTimeout(function(){fit();dispatchEvent(new Event('resize'))},350)});fit();
