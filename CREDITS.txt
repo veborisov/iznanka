@@ -23,3 +23,6 @@ PT Sans, Russo One, Neucha. Лицензия SIL Open Font License 1.1
 
 КАРТИНКИ И МУЗЫКА
 Сгенерированы нейросетями.
+Комикс (папка comic): панели нарисованы моделью Qwen Image 2.1
+(Alibaba, лицензия Qwen Research License, только некоммерческое
+использование), чёткость поднята моделью SeedVR2 (ByteDance, Apache 2.0).

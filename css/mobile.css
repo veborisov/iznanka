@@ -123,3 +123,4 @@ html.touch body{position:fixed;inset:0;font-size:16px}
 .touch.nav #tut{visibility:hidden}
 .port.touch #title{background-position:71% 50%}.port.touch .ch button{display:flex;flex-direction:column;justify-content:flex-start;padding:0}.touch .ch button{padding:0}
 .land.touch .menu .am{grid-column:1/-1}.touch .stt li{gap:8px}.touch .stt b{text-align:right}
+.land.touch #title nav{display:grid;grid-template-columns:1fr 1fr;width:min(400px,56vw)}.land.touch #bcont{grid-column:1/-1}
