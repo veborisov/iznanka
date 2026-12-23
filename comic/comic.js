@@ -1,13 +1,13 @@
 'use strict';
 (function(){
-var B=document.getElementById('book'),L=[].slice.call(B.children),N=L.length,mode='',cur=0,num=document.getElementById('num'),pv=document.getElementById('pv'),nx=document.getElementById('nx');
+var B=document.getElementById('book'),L=[].slice.call(B.children),N=L.length,mode='',cur=0,want=-1,wt=0,num=document.getElementById('num'),pv=document.getElementById('pv'),nx=document.getElementById('nx');
 // обложка и последняя страница стоят отдельно, остальные парами
 L.forEach(function(l,i){l.classList.add(i==0||i==N-1?'solo':i%2?'l':'r')});
 function starts(){return L.map(function(l,i){return i}).filter(function(i){return mode!='spread'||i==0||i==N-1||i%2})}
 function base(i){return mode=='spread'&&i>0&&i<N-1&&i%2==0?i-1:i}
 function pics(i){for(var k=Math.max(0,i-2);k<=Math.min(N-1,i+3);k++)L[k].querySelectorAll('img[data-src]').forEach(function(m){m.onload=function(){m.classList.add('on')};m.src=m.dataset.src;m.removeAttribute('data-src')})}
 function show(i){cur=base(i);pics(cur);var two=mode=='spread'&&cur>0&&cur<N-1;num.textContent=N<2?'':(cur+1)+(two?'–'+(cur+2):'')+' из '+N;pv.disabled=cur==0;nx.disabled=cur+(two?1:0)>=N-1;try{history.replaceState(null,'','#'+(cur+1))}catch(e){}}
-function go(i,fast){i=base(Math.max(0,Math.min(N-1,i)));if(mode!='spread')L[i].scrollTop=0;show(i);B.scrollTo({left:L[i].offsetLeft,top:0,behavior:fast||matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})}
+function go(i,fast){i=base(Math.max(0,Math.min(N-1,i)));if(mode!='spread')L[i].scrollTop=0;show(i);want=i;wt=Date.now();B.scrollTo({left:L[i].offsetLeft,top:0,behavior:fast||matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})}
 function step(d){var s=starts(),k=s.indexOf(cur)+d;if(k>=0&&k<s.length)go(s[k])}
 function fit(){var w=B.clientWidth,h=B.clientHeight,R=document.documentElement,keep=cur,W;
  mode=w>=1040&&w>h*1.2?'spread':w<620&&h>w?'stack':'one';R.className=mode;
@@ -17,7 +17,9 @@ function fit(){var w=B.clientWidth,h=B.clientHeight,R=document.documentElement,k
 // подпись и пузырь ровно по ширине строк (после переноса остаётся пустое место справа)
 var T=[].slice.call(B.querySelectorAll('.b,.c'));
 function hug(){T.forEach(function(e){e.style.width=''});var w=T.map(function(e){var r=document.createRange(),l=1e9,x=0;r.selectNodeContents(e);[].forEach.call(r.getClientRects(),function(q){l=Math.min(l,q.left);x=Math.max(x,q.right)});var c=getComputedStyle(e);return x>l?x-l+1.5+(c.boxSizing=='border-box'?parseFloat(c.paddingLeft)+parseFloat(c.paddingRight):0):0});T.forEach(function(e,i){if(w[i]&&w[i]<e.offsetWidth)e.style.width=w[i]+'px'})}
-var t;B.addEventListener('scroll',function(){clearTimeout(t);t=setTimeout(function(){var x=B.scrollLeft,s=starts(),b=s[0];s.forEach(function(i){if(Math.abs(L[i].offsetLeft-x)<Math.abs(L[b].offsetLeft-x))b=i});if(b!=cur)show(b)},90)},{passive:true});
+// пока едем к странице по кнопке, промежуточные положения не считаем; палец или колесо отменяют
+var t;['pointerdown','touchstart','wheel'].forEach(function(e){B.addEventListener(e,function(){want=-1},{passive:true})});
+B.addEventListener('scroll',function(){clearTimeout(t);t=setTimeout(function seen(){var x=B.scrollLeft,s=starts(),b=s[0];if(want>=0&&Math.abs(L[want].offsetLeft-x)>2&&Date.now()-wt<2500){t=setTimeout(seen,150);return}want=-1;s.forEach(function(i){if(Math.abs(L[i].offsetLeft-x)<Math.abs(L[b].offsetLeft-x))b=i});if(b!=cur)show(b)},90)},{passive:true});
 pv.onclick=function(){step(-1)};nx.onclick=function(){step(1)};
 addEventListener('keydown',function(e){if(e.target.closest&&e.target.closest('a,button')&&/^(Enter|Space)$/.test(e.code))return;
  var s=mode=='spread'?B:L[cur];
