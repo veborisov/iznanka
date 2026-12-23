@@ -55,7 +55,7 @@ el('gl').addEventListener('mousedown',function(e){SND.un();MS.x=e.clientX;MS.y=e
 addEventListener('mouseup',function(e){if(e.button==1)drag=null});addEventListener('contextmenu',function(e){e.preventDefault()});
 el('gl').addEventListener('wheel',function(e){V.cam.z=Math.max(.55,Math.min(1.9,V.cam.z*(e.deltaY>0?.9:1.11)));dirtyHover()},{passive:true});
 function rclick(){if(V.aim){V.aim=null;V.aoe=null;dirtyHover();return}hvK='';hover();var u=V.hovU;if(u&&u.team&&!u.npc&&heroCan())UI.open('parts',u)}
-function click(){if(T.busy){if(T.mode!='c'&&H.mv){T.stop=1;V.re=[MS.x,MS.y,performance.now()]}return}if(T.mode=='c'&&!HT)return;hvK='';hover();var c=V.hover;if(!c)return;
+function click(){el('ban').className='';if(T.busy){if(T.mode!='c'&&H.mv){T.stop=1;V.re=[MS.x,MS.y,performance.now()]}return}if(T.mode=='c'&&!HT)return;hvK='';hover();var c=V.hover;if(!c)return;
  if(V.aim){var a=V.aim;if(a.step)impStep(c.x,c.y);else throwAt(c.x,c.y);dirtyHover();return}
  var u=V.hovU,p=V.hov;V.cam.free=0;if(u&&u.npc)return goTalk(u);if(u&&u.team)return heroAttack(u);if(p)return use(p);if(V.path){var P=V.path;if(T.mode=='c'){var fr=H.free||0;P=P.filter(function(q){return q[2]<=H.ap+1e-6});while(P.length&&M.b[P[P.length-1][1]*M.w+P[P.length-1][0]])P.pop();if(!P.length){UI.toast('Не хватает ОД','bad');SND.play('no');return}}go(P)}}
 async function go(P,o){T.stop=0;var r=await moveHero(P,o);T.busy||refreshRange();if(T.mode=='c')maybeEnd();dirtyHover();return r}
@@ -123,8 +123,10 @@ async function leave(rel){if(!heroCan())return;if(T.mode=='c'&&foes().some(funct
  rows.push(['Стёрто врагов',T.kills||0]);if(T.time>0)rows.push(['Осталось тактов',Math.ceil(T.time)]);
  if(ok){G.stats.ok=(G.stats.ok||0)+1;var xp=c.story?40:20+c.lvl*8;gainXp(xp);rows.push(['Опыт','+'+xp])}
  if(id!='t0')week(rows);G.hp=Math.min(hpMax(),Math.max(G.hp,1)+Math.round(hpMax()*.25));
- await UI.fade(1,1);if(id=='t0'){return first()}UI.fade(0,1);await UI.result(true,ok?'Вылазка удалась':'Вы вернулись',rows);toBase()}
-async function first(){M=null;document.body.classList.add('off');G.hp=hpMax();G.stats.runs++;await UI.fade(0,1);await toBase(1);await homeFirst();marks();UI.hud()}
+ if(id!='t0')save('',1);await UI.fade(1,1);if(id=='t0'){return first()}UI.fade(0,1);await UI.result(true,ok?'Вылазка удалась':'Вы вернулись',rows);toBase()}
+async function first(){M=null;document.body.classList.add('off');G.hp=hpMax();G.stats.runs++;G.step='c1';G.flags.homeTalk=1;save();await UI.fade(0,1);await home1()}
+// первый разговор дома; если его прервали, «Продолжить» начинает его заново
+async function home1(){await toBase(1);await homeFirst();marks();UI.hud()}
 // таяние и недельная плата
 function week(rows){G.stats.runs++;G.day++;var gone=[],m=0;function mt(i){if(!i||!i.melt||i.fixd||i.r==G.runs)return true;i.dur-=ri(25,35)*(G.perks.p5?.5:1);m++;if(i.dur<=0){gone.push(IT[i.id].n);return false}return true}
  G.inv=G.inv.filter(mt);G.stash=G.stash.filter(mt);G.eq.w=G.eq.w.map(function(i){return mt(i)?i:null});if(gone.length){rows.push(['Растаяло',X(gone.join(', '))]);jr('Растаяло без закрепления: '+gone.join(', ')+'.')}else if(m)rows.push(['Тают без закрепления',m+' шт.']);
@@ -136,7 +138,7 @@ function aid(rows){var g=[],a=0;G.eq.w.forEach(function(i){if(!i)return;var t=IT
 async function fail(why){if(T.over)return;T.over=1;T.busy++;var c=M.c0;SND.play('eraser');V.glT=performance.now();if(why=='dead'){H.dead=1;H.dt=performance.now()}else fxPaper(H.x,H.y,60);await wait(1500);if(HT){var r=HT;HT=null;r()}
  await UI.fade(1,1);if(c.id=='t0')return first();
  var keep=[],lost=[];G.inv.forEach(function(i){if(IT[i.id].k=='q')return;(i.melt&&i.fixd?keep:lost).push(i)});G.inv=keep;G.stats.fails++;var rows=[];if(lost.length){G.echo=lost;rows.push(['Осталось в слое с вашим Эхом',lost.length+' '+pl(lost.length,'вещь','вещи','вещей')])}if(T.coll){var cut=Math.min(G.debt,250);G.debt-=cut;rows.push(['Взыскатели описали снаряжение слоя','долг −'+cut+' ₽'])}else{G.debt+=60;rows.push(['Эвакуация «Ортоса»','долг +60 ₽'])}if(c.story){G.sf=G.sf||{};G.sf[c.id]=(G.sf[c.id]||0)+1;if(G.sf[c.id]>0)rows.push(['Слой запомнил вас','враги слабее, времени больше'])}week(rows);aid(rows);G.hp=Math.round(hpMax()*.6);
- jr(why=='dead'?'Меня вынесли из слоя «'+c.n+'». Часть вещей осталась там.':'Слой «'+c.n+'» стёрся вместе с моим рюкзаком.');await UI.fade(0,1);await UI.result(false,why=='dead'?'Вас вынесли':'Слой стёрся',rows);toBase()}
+ jr(why=='dead'?'Меня вынесли из слоя «'+c.n+'». Часть вещей осталась там.':'Слой «'+c.n+'» стёрся вместе с моим рюкзаком.');save('',1);await UI.fade(0,1);await UI.result(false,why=='dead'?'Вас вынесли':'Слой стёрся',rows);toBase()}
 function pl(n,a,b,c){n=n%100;if(n>10&&n<20)return c;n%=10;return n==1?a:n>1&&n<5?b:c}
 // ---------- дом
 function marks(){var m=markOf();M.units.forEach(function(u){if(u.npc)u.mark=u.k==m?1:0})}
@@ -149,9 +151,9 @@ async function useBase(p){var a=p.act;if(a=='board'){if(!boardList().length){awa
 // ---------- титул
 function toTitle(){if(M&&(!M.base||T.busy||T.dlg)){location.reload();return}T.over=1;HT=null;M=null;document.body.classList.add('off');document.body.classList.remove('fight','base','talk');UI.title(true);SND.music('title');SND.loop({})}
 el('bnew').onclick=function(){SND.un();SND.play('click');el('tmain').hidden=true;el('choice').hidden=false;el('wipe').hidden=!load()};el('cback').onclick=function(){el('choice').hidden=true;el('tmain').hidden=false};
-el('bset').onclick=function(){SND.un();if(!G)G=newGame();UI.open('help')};
+el('bset').onclick=function(){SND.un();if(!G)G=newGame();UI.opt=false;UI.open('help')};el('bopt').onclick=function(){SND.un();if(!G)G=newGame();UI.open('menu')};
 el('bcont').onclick=function(){SND.un();SND.play('click');G=load();cont()};
-async function cont(){if(G.step=='t0')return begin();G.hp=G.hp||hpMax();await UI.fade(1);toBase()}
+async function cont(){if(G.step=='t0')return begin();G.hp=G.hp||hpMax();await UI.fade(1);if(G.flags.homeTalk)return home1();toBase()}
 document.querySelectorAll('[data-sex]').forEach(function(b){b.onclick=function(){SND.un();SND.play('click');newRun(b.dataset.sex)}});
 function newRun(s){G=newGame();G.sex=s;return begin()}
 async function begin(){await UI.fade(1);UI.title(false);SND.music('layer');if(MOB)atlas(heroLook());var p=UI.cine(INTRO);await UI.fade(0);await p;await startRun(CON.t0)}
@@ -164,7 +166,7 @@ function key(k){if(k=='Escape'){if(V.aim){V.aim=null;V.aoe=null;return}if(UI.win
  else if(k=='KeyB'){var u=V.hovU||foes().filter(function(e){return e.seen&&los(H,e)}).sort(function(a,b){return dist(a,H)-dist(b,H)})[0];if(u&&u.team)heroAttack(u,{burst:1});else UI.toast('Нет цели','bad')}
  else if(/^Digit[12]$/.test(k)){var s=swap(k.slice(5)-1);s&&s.then&&s.then(after)}else if(/^Digit[3-6]$/.test(k)){var h=useItem(G.quick[k.slice(5)-3]);h&&h.then&&h.then(after)}}
 function after(){refreshRange();dirtyHover();UI.hud()}
-addEventListener('keydown',function(e){SND.un();if(e.code=='Tab'){e.preventDefault();V.hl=1;return}if(/^(Space|Arrow)/.test(e.code))e.preventDefault();if(e.repeat){KEYS.add(e.code);return}KEYS.add(e.code);if(/^(Space|Enter)$/.test(e.code)&&UI.cineNext())return;if(UI.inDlg()){var m=e.code.match(/^(?:Digit|Numpad)([1-9])$/);if(m)UI.next(m[1]-1);else if(/^(Space|Enter)$/.test(e.code))UI.next();return}if(e.target.tagName=='INPUT')return;if(e.target.tagName=='BUTTON'&&/^(Space|Enter)$/.test(e.code)){if(!UI.win()&&el('res').hidden&&el('title').hidden)e.target.blur();else{if(e.code=='Space')e.target.click();return}}key(e.code)});
+addEventListener('keydown',function(e){SND.un();if(e.code=='Tab'){e.preventDefault();V.hl=1;return}if(/^(Space|Arrow)/.test(e.code))e.preventDefault();if(e.repeat){KEYS.add(e.code);return}KEYS.add(e.code);if(/^(Space|Enter)$/.test(e.code)&&UI.cineNext())return;if(/^(Space|Enter)$/.test(e.code)&&!el('res').hidden&&el('res').className!='end'){e.preventDefault();if(!e.repeat&&performance.now()-UI.resT>600)el('rok').click();return}if(UI.inDlg()){var m=e.code.match(/^(?:Digit|Numpad)([1-9])$/);if(m)UI.next(m[1]-1);else if(/^(Space|Enter)$/.test(e.code))UI.next();return}if(e.target.tagName=='INPUT')return;if(e.target.tagName=='BUTTON'&&/^(Space|Enter)$/.test(e.code)){if(!UI.win()&&el('res').hidden&&el('title').hidden)e.target.blur();else{if(e.code=='Space')e.target.click();return}}key(e.code)});
 addEventListener('keyup',function(e){KEYS.delete(e.code);if(e.code=='Tab')V.hl=0});addEventListener('blur',function(){KEYS.clear();V.hl=0;drag=null});
 el('dlg').addEventListener('click',function(e){SND.un();var b=e.target.closest('[data-i]');if(b)UI.next(+b.dataset.i);else UI.next()});el('cine').addEventListener('click',function(){SND.un();UI.cineNext()});el('tut').addEventListener('click',function(){el('tut').hidden=true});
 el('hud').addEventListener('click',function(e){var b=e.target.closest('[data-k]');if(b){SND.play('ui');b.blur&&b.blur();key(b.dataset.k);return}var s=e.target.closest('.slot');if(s){var n=+s.id[1];key('Digit'+(s.id[0]=='w'?n+1:n+3))}});

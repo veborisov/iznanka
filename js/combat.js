@@ -89,9 +89,9 @@ async function attack(a,t,o){o=o||{};var w=wdef(a),A=ATL[a.at],gun=!w.melee,it=a
   else if(gz){SND.play(gun?'ric':'whiff',.4);flt(t,'вскользь','#e7c27a');hurt(t,Math.max(1,rnd(R0[0],R0[1])*.35),a,{})}
   else{flt(t,'мимо','#b8c4c8');SND.play(gun?'ric':'whiff',.4);if(gun&&c<60){var cv=coverOf(a,t);if(cv)burst(t.x,t.y,.7,6,function(){return{vx:rnd(-1,1),vy:rnd(-1,1),vz:rnd(0,2),g:7,l:.5,s:3,c:[.6,.55,.45]}})}}
   if(n>1)await wait(75)}
- if(gun&&(n>1||w.supp)&&!t.dead&&!(t.e&&t.e.boss)){t.supp=Math.min(3,(t.supp||0)+(a===H&&G.perks.s4?2:1));if(hits<n)flt(t,'прижат','#e7c27a')}
+ if(gun&&(n>1||w.supp)&&!t.dead&&!(t.e&&t.e.boss)){if(!t.supp)L(un(t)+': '+(t===H?'вас прижали огнём.':'прижат огнём.'),'dim');t.supp=Math.min(3,(t.supp||0)+(a===H&&G.perks.s4?2:1));}
  noise(a.x,a.y,w.noise||4,'выстрел');if(sur&&!t.dead)alert(t);if(!t.dead&&t.team&&!t.al)t.al=1;
- await Promise.all(done);await wait(120);a.aimT=T.mode=='c'&&gun?1:0;if(a===H)UI.hud()}
+ await Promise.all(done);if(!gun)await wait(120);a.aimT=T.mode=='c'&&gun?1:0;if(a===H)UI.hud()}
 function stun(t,n){if(t.e&&t.e.boss)n=Math.ceil(n/2);t.stun=Math.max(t.stun||0,n);t.ow=0;flt(t,'оглушён','#ffe070')}
 async function knock(a,t,n){var dx=Math.sign(t.x-a.x),dy=Math.sign(t.y-a.y);if(t.at=='lastik'||t.e&&t.e.boss)return;for(var i=0;i<n;i++){var X=t.x+dx,Y=t.y+dy;if(!pass(t,X,Y)||unitAt(X,Y)||doorAt(X,Y)&&!doorAt(X,Y).open){hurt(t,4,a);SND.play('thud',.6);shake(.25);return}await slide(t,X,Y,70);if(t.dead)return}if(t===H||a===H)relight()}
 // ход по клетке идёт по часам кадра; остаток времени переносится на следующую клетку, поэтому путь не дёргается на стыках

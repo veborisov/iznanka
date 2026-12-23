@@ -9,7 +9,7 @@ function wait(ms){return FAST?Promise.resolve():new Promise(function(r){setTimeo
 function el(i){return document.getElementById(i)}
 // ---------- состояние игры
 function newItem(id,q,o){var t=IT[id],i={id:id,q:q||1};if(t.layer&&G)i.r=G.runs;if(t.k=='w'||t.k=='a')i.dur=100;if(t.layer){i.dur=100;i.melt=1}if(t.mag)i.am=t.mag;for(var k in o||{})i[k]=o[k];return i}
-function newGame(){return {v:1,sex:'m',step:'t0',offers:null,day:1,runs:0,week:0,money:60,debt:0,xp:0,lvl:1,pts:0,perks:{},imps:{},impOff:0,hp:60,flags:{},done:{},echo:null,seed:Math.random()*1e9|0,stash:[newItem('medkit')],inv:[],eq:{a:newItem('jacket'),w:[newItem('knife'),null],cur:0},quick:['medkit','stim','flash','frag'],stats:{kills:0,runs:0,fails:0,time:0},talk:{},log:[],tut:{},vol:{m:.5,s:.8},t0:Date.now()}}
+function newGame(){return optTo({v:1,sex:'m',step:'t0',offers:null,day:1,runs:0,week:0,money:60,debt:0,xp:0,lvl:1,pts:0,perks:{},imps:{},impOff:0,hp:60,flags:{},done:{},echo:null,seed:Math.random()*1e9|0,stash:[newItem('medkit')],inv:[],eq:{a:newItem('jacket'),w:[newItem('knife'),null],cur:0},quick:['medkit','stim','flash','frag'],stats:{kills:0,runs:0,fails:0,time:0},talk:{},log:[],tut:{},vol:{m:.5,s:.8},t0:Date.now()})}
 function cap(){return 14+(G.perks.p5?6:0)}
 function count(id){var n=0;G.inv.forEach(function(i){if(i.id==id)n+=i.q});return n}
 function addItem(id,q,o){var t=IT[id],it=typeof id=='string'?newItem(id,q,o):id;if(typeof id!='string'){t=IT[it.id]}
@@ -24,8 +24,14 @@ function heroArm(){var a=G.eq.a;return (a&&a.dur>0?Math.ceil(IT[a.id].arm*(.4+.6
 function heroLook(){var a=G.eq.a,l=a?IT[a.id].lk:'hero';return G.sex=='f'?l.replace('hero','hera'):l}
 function price(i){var t=IT[i.id];return Math.max(1,Math.round((t.price||0)*(i.dur==null?1:.35+.65*i.dur/100)*i.q))}
 function gainXp(n){G.xp+=n;while(G.xp>=XPL(G.lvl)){G.xp-=XPL(G.lvl);G.lvl++;G.pts++;if(H){H.max=hpMax();H.hp=Math.min(H.max,H.hp+12)}UI.toast&&UI.toast('Уровень '+G.lvl+'. Можно взять умение (K)','lvl');SND.play('level')}}
-function save(slot){if(!G||M&&!M.base&&!slot)return;G.stats.time+=(Date.now()-G.t0)/1000;G.t0=Date.now();try{localStorage.setItem(GAME.saveKey+(slot||''),JSON.stringify(G))}catch(e){}}
-function load(){try{var s=JSON.parse(localStorage.getItem(GAME.saveKey));if(s&&s.v==1){s.t0=Date.now();return s}}catch(e){}return null}
+// настройки живут отдельно от сохранения: их не сбрасывает новая игра
+var OPT;
+function optTo(g){if(OPT){g.vol={m:OPT.vol.m,s:OPT.vol.s};['noshake','notut','tap1'].forEach(function(k){g[k]=OPT[k]})}return g}
+function optSave(){OPT={vol:{m:G.vol.m,s:G.vol.s},noshake:G.noshake?1:0,notut:G.notut?1:0,tap1:G.tap1?1:0};try{localStorage.setItem('iznanka_opt',JSON.stringify(OPT))}catch(e){}}
+function optLoad(){var o=null;try{o=JSON.parse(localStorage.getItem('iznanka_opt'))}catch(e){}if(!o||!o.vol)o=load()||{};var v=o.vol||{};OPT={vol:{m:v.m>=0?+v.m:.5,s:v.s>=0?+v.s:.8},noshake:o.noshake?1:0,notut:o.notut?1:0,tap1:o.tap1?1:0}}
+function save(slot,force){if(!G||M&&!M.base&&!slot&&!force)return;G.stats.time+=(Date.now()-G.t0)/1000;G.t0=Date.now();try{localStorage.setItem(GAME.saveKey+(slot||''),JSON.stringify(G))}catch(e){}}
+function load(){try{var s=JSON.parse(localStorage.getItem(GAME.saveKey));if(s&&s.v==1){s.t0=Date.now();return optTo(s)}}catch(e){}return null}
+optLoad();
 // ---------- линии и обзор
 function opq(x,y){return !M.in(x,y)||M.o[y*M.w+x]}
 function line(x0,y0,x1,y1){var dx=x1-x0,dy=y1-y0,n=Math.max(Math.abs(dx),Math.abs(dy))*2;for(var i=1;i<n;i++){var x=Math.round(x0+dx*i/n+1e-4),y=Math.round(y0+dy*i/n+1e-4);if((x!=x0||y!=y0)&&(x!=x1||y!=y1)&&opq(x,y))return false}return true}
@@ -42,7 +48,7 @@ function calcVis(){var W=M.w,Ht=M.h,n=W*Ht;M.vis.fill(0);if(M.base){M.vis.fill(1
  var see=impOn('visor'),R0=17,x,y,i;for(y=Math.max(0,H.y-R0);y<=Math.min(Ht-1,H.y+R0);y++)for(x=Math.max(0,H.x-R0);x<=Math.min(W-1,H.x+R0);x++){i=y*W+x;if(!M.f[i]||M.o[i])continue;var d=Math.hypot(x-H.x,y-H.y);if(d>R0)continue;if(!line(H.x,H.y,x,y))continue;if(d>2.5&&!see&&lum(x,y)<.2)continue;M.vis[i]=1}
  for(y=0;y<Ht;y++)for(x=0;x<W;x++){i=y*W+x;if(!M.o[i])continue;for(var a=-1;a<=1&&!M.vis[i];a++)for(var b=-1;b<=1;b++){var X=x+a,Y=y+b;if(X>=0&&Y>=0&&X<W&&Y<Ht&&M.vis[Y*W+X]==1&&!M.o[Y*W+X]){M.vis[i]=2;break}}}
  for(i=0;i<n;i++)if(M.vis[i]){M.seen[i]=1}
- M.units.forEach(function(u){if(u.dead||u===H)return;var v=M.vis[u.y*W+u.x]==1||(los(H,u)&&dist(H,u)<R0&&(lum(u.x,u.y)>.2||see||dist(H,u)<=2.5));u.seen=v;if(v){if(!u.met){u.met=1;UI.meet&&UI.meet(u)}}})}
+ M.units.forEach(function(u){if(u.dead||u===H)return;var v=M.vis[u.y*W+u.x]==1||(los(H,u)&&dist(H,u)<R0&&(lum(u.x,u.y)>.2||see||dist(H,u)<=2.5));u.seen=v;if(v){for(var a=-2;a<3;a++)for(var b=-2;b<3;b++){var X=u.x+a,Y=u.y+b;if(a*a+b*b<6&&M.in(X,Y)&&M.f[Y*W+X]&&(a*a+b*b<3||los(u,{x:X,y:Y})))M.seen[Y*W+X]=1}if(!u.met){u.met=1;UI.meet&&UI.meet(u)}}})}
 function relight(st){if(st)M.sl=null;calcLight();calcVis()}
 // ---------- пути
 function unitAt(x,y){for(var i=0;i<M.units.length;i++){var u=M.units[i];if(!u.dead&&u.x==x&&u.y==y)return u}return null}

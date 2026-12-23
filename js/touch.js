@@ -73,7 +73,7 @@ function commit(){var s=SEL;if(!s||T.busy||UI.busy())return;hvK='';hover();if(!S
  V.cam.free=0;if(s.u)return heroAttack(s.u);if(s.p){drop();return use(s.p)}PASS=true;_click();PASS=false;drop()}
 var _click=click;
 click=function(){tap(MS.x,MS.y)};
-function tap(x,y){B.classList.remove('nav');if(!M||UI.busy())return;MS.x=x;MS.y=y;
+function tap(x,y){el('ban').className='';B.classList.remove('nav');if(!M||UI.busy())return;MS.x=x;MS.y=y;
  if(T.busy){if(T.mode!='c'&&H.mv){T.stop=1;V.re=[x,y,performance.now()]}return}
  if(T.mode=='c'&&!HT||T.over)return;
  var old=SEL,now=performance.now();SEL=null;MS.in=1;hvK='';_hov();var c=V.hover,u=V.hovU,p=V.hov;if(!c){MS.in=0;return}

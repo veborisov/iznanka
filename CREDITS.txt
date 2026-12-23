@@ -1,0 +1,24 @@
+ИЗНАНКА. История одной доставки
+Источники материалов
+
+ЗВУКИ
+Лицензия CC0 (общественное достояние), сайт OpenGameArt:
+  opengameart.org/content/37-hitspunches
+  opengameart.org/content/punch (qubodup)
+  opengameart.org/content/impact (qubodup)
+  opengameart.org/content/ripping-into-meat
+  opengameart.org/content/75-cc0-breaking-falling-hit-sfx
+  opengameart.org/content/100-cc0-metal-and-wood-sfx (rubberduck)
+  opengameart.org/content/3-melee-sounds
+Часть звуков создаётся самой игрой в браузере.
+
+ПЕРСОНАЖИ
+Модели и анимации: Quaternius (quaternius.com), лицензия CC0.
+Кадры для игры отрисованы с этих моделей.
+
+ШРИФТЫ
+PT Sans, Russo One, Neucha. Лицензия SIL Open Font License 1.1
+(openfontlicense.org).
+
+КАРТИНКИ И МУЗЫКА
+Сгенерированы нейросетями.

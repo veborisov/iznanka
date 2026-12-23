@@ -47,7 +47,7 @@ h1,h2,h3,h4,label{font-family:Narrow;font-weight:700;line-height:1.15}
 /* подсказки */
 #toasts{position:fixed;top:158px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;z-index:40}.base #toasts{top:40px}
 .toast{background:rgba(11,17,20,.92);padding:7px 16px;font:700 17px Narrow;animation:tin .18s;transition:.4s;border-bottom:2px solid var(--ln)}.toast.bad{color:var(--bad);border-color:var(--rd)}.toast.good{color:#b9e2b1;border-color:#5f9a58}.toast.lvl{color:var(--am);border-color:var(--am);font-size:21px}.toast.out{opacity:0;transform:translateY(-8px)}@keyframes tin{from{opacity:0;transform:translateY(8px)}}
-#ban{position:fixed;top:31%;left:0;right:0;text-align:center;font:44px Rus;opacity:0;pointer-events:none;text-shadow:0 2px 18px #000,0 0 4px #000}#ban.bad{color:var(--bad)}#ban.go{animation:ban 1.1s}@keyframes ban{0%{opacity:0;transform:scale(1.25)}18%,65%{opacity:1;transform:none}100%{opacity:0}}
+#ban{position:fixed;top:31%;left:0;right:0;text-align:center;font:44px Rus;opacity:0;pointer-events:none;text-shadow:0 2px 18px #000,0 0 4px #000}#ban.bad{color:var(--bad)}#ban.go{animation:ban .7s}@keyframes ban{0%{opacity:0;transform:scale(1.25)}18%,65%{opacity:1;transform:none}100%{opacity:0}}
 #hurt{position:fixed;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 140px 30px #b3200f}#hurt.go{animation:hu .5s}@keyframes hu{0%{opacity:.85}100%{opacity:0}}
 #tut{position:fixed;left:16px;top:20px;width:310px;background:var(--pa);color:#1a2226;padding:14px 16px;z-index:20;cursor:pointer}#tut.in{animation:tin .3s}#tut b{font:22px Hand}#tut p{font-size:16px;margin:4px 0 6px}#tut span{font-size:13px;color:#5d6a6c}
 /* диалог */
