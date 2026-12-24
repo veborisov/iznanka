@@ -16,7 +16,7 @@ function im(src){return new Promise(function(r){var i=new Image();i.onload=funct
 async function boot(){
  function pr(k){el('bootb').style.width=k*100+'%';el('bootp').textContent='Загрузка '+Math.round(k*100)+' %'}
  var cv=el('gl');if(!R.init(cv)){el('berr').textContent='Браузер не дал игре WebGL 2. Включите аппаратное ускорение в настройках браузера или откройте игру в свежем Edge или Chrome.';return}
- document.title=GAME.title;document.querySelector('.logo').textContent=GAME.title;document.querySelector('.sub').textContent=GAME.subtitle;document.querySelector('#boot b').textContent=GAME.title;
+ document.title=GAME.title;document.querySelector('.logo').textContent=GAME.title;document.querySelector('.sub').textContent=GAME.subtitle;el('ver').textContent='Версия '+GAME.version+' · '+GAME.date;document.querySelector('#boot b').textContent=GAME.title;
  resize();window.TEX={};try{await script('data/tex.js')}catch(e){}pr(.3);
  var L=[],S=MOB?384:512;if(!window.NODRAW)for(var n of FLOORS.concat(WALLS)){var i=TEX[n]&&await im(TEX[n]);pr(.3+.3*L.length/(FLOORS.length+WALLS.length));var c=document.createElement('canvas');c.width=c.height=S;var x=c.getContext('2d');if(i)x.drawImage(i,0,0,S,S);else{x.fillStyle=n[0]=='f'?'#8a7f6c':'#7d8a86';x.fillRect(0,0,S,S)}L.push([n,c])}
  window.NODRAW||R.setArray(L,S);TEX=null;pr(.6);await atlas('props');pr(.8);try{await script('data/sfx.js')}catch(e){}pr(1);

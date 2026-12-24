@@ -103,3 +103,5 @@ h1,h2,h3,h4,label{font-family:Narrow;font-weight:700;line-height:1.15}
 #log .voice{font-style:italic}#log .vs{color:#ffc95e}#log .vm{color:#ff9478}#log .vt{color:#7fdcd2}#log .vp{color:#cdb8f0}
 .marks{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:14px 0 0;padding:10px 14px;border-left:3px solid var(--am);background:#0b1114cc;font-size:16px}.marks b{color:var(--am)}.marks label{display:flex!important;gap:9px;align-items:center;cursor:pointer;margin:0!important}.marks input{flex:none;margin:0;width:18px;height:18px;accent-color:#f0a23a}.marks span{line-height:1.15}.marks i{display:block;font-style:normal;font-size:14px;color:var(--pa);opacity:.75}.marks small{opacity:.6;margin-left:auto}
 body.off #win{z-index:30}
+
+#ver{position:absolute;right:calc(10px + env(safe-area-inset-right));bottom:calc(6px + env(safe-area-inset-bottom));font:14px Narrow;color:#fff9;text-shadow:0 1px 3px #000;pointer-events:none}
