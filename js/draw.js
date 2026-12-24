@@ -4,13 +4,15 @@ var V={hover:null,path:null,range:null,hit:null,fx:[],parts:[],fl:[],bub:[],cam:
 var FPS={idle:5,walk:11,run:15,shoot:16,melee:16,punch:13,hit:12,die:11,sneak:9,cshoot:14,use:6,talk:7,fix:5,cast:10};
 var LOOP={idle:1,walk:1,run:1,sneak:1,talk:1,fix:1};
 function sprName(u){return u.at}
-function baseAnim(u){var A=ATL[u.at];if(!A)return 'idle';
+// NPC с делом: 12 с стоит, 6 с возится на корточках
+function jobT(u,t){return (t/1000+(u.ft||0)*7)%18-12}
+function baseAnim(u,t){var A=ATL[u.at];if(!A)return 'idle';
  if(u.mv)return u.crouch&&A.sneak?'sneak':(u.mv>1&&A.run?'run':(A.walk?'walk':'idle'));
  if(u.dead)return 'die';if(u.an!='idle')return u.an;
  if(u.crouch&&A.crouch)return 'crouch';
  if(u.aimT&&A.aim&&(u.gun||(u.hero&&u.wsp&&!IT[u.wsp].melee)))return 'aim';if(u.aimT&&A.sword&&u.hero&&u.wsp&&IT[u.wsp].melee)return 'sword';
- if(u.npc&&u.talkT&&A.talk)return 'talk';if(u.npc&&u.job&&A[u.job])return u.job;return 'idle'}
-function frameOf(u,now){var A=ATL[u.at],an=baseAnim(u),d=A[an]||A.idle;if(!A[an])an='idle';var L=d[u.dir]||d[0],n=L.length,k;
+ if(u.npc&&u.talkT&&A.talk)return 'talk';if(u.npc&&u.job&&A[u.job]&&(u.job!='fix'||jobT(u,t)>=0))return u.job;return 'idle'}
+function frameOf(u,now){var A=ATL[u.at],an=baseAnim(u,now),d=A[an]||A.idle;if(!A[an])an='idle';var L=d[u.dir]||d[0],n=L.length,k;
  if(u.dead)k=Math.min(n-1,Math.floor((now-(u.dt||0))/1000*FPS.die));
  else if(LOOP[an]||n==1)k=Math.floor((now/1000+u.ft)*(FPS[an]||6))%n;else k=Math.min(n-1,Math.floor((now-u.at0)/1000*(FPS[an]||10)));
  return {an:an,k:k,fr:L[k]}}

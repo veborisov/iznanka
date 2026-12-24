@@ -18,10 +18,9 @@ function way(p){var k=[H.x,H.y,p.x,p.y,M.seed,T.er|0].join();if(k!=PK){PK=k;PT=w
 function arrow(x,y,a,s){ox.save();ox.translate(x,y);ox.rotate(a);ox.beginPath();ox.moveTo(s,0);ox.lineTo(-s*.62,-s*.78);ox.lineTo(-s*.25,0);ox.lineTo(-s*.62,s*.78);ox.closePath();ox.lineWidth=5;ox.lineJoin='round';ox.strokeStyle='rgba(8,12,14,.92)';ox.stroke();ox.fillStyle='#ffc14a';ox.fill();ox.restore()}
 function plate(t,x,y,sz){ox.font='700 '+sz+'px Narrow';var w=ox.measureText(t).width+18,h=sz+11;ox.fillStyle='rgba(11,17,20,.88)';ox.strokeStyle='#f0a23a';ox.lineWidth=1.5;ox.beginPath();ox.roundRect(x-w/2,y-h/2,w,h,3);ox.fill();ox.stroke();ox.fillStyle='#ffd98a';ox.textAlign='center';ox.fillText(t,x,y+sz*.35);return[x-w/2,y-h/2,w,h]}
 function steps(n){return n+' '+pl(n,'шаг','шага','шагов')}
-function paint(now){HIT=null;if(V.cine||UI.busy()||T.mode=='c'||!el('res').hidden)return;var g=target();if(!g)return;var p=g.p,W=innerWidth,Hh=innerHeight,z=V.cam.z,P=g.ex?way(p):null,mv=!!H.mv;
- if(g.path&&P&&P.length>1&&!(V.path&&V.path.length)){var of=(now/420)%1,m=P.length;for(var k=0;k<m;k++){var q=P[k],i=q[1]*M.w+q[0];if(!M.seen[i]&&k>2)break;var s=cell2scr(q[0],q[1],.03);ox.globalAlpha=(M.seen[i]?1:.45)*(.65+.35*Math.max(0,Math.cos((k/3-of)*6.283)));ox.fillStyle='#ffc14a';ox.strokeStyle='rgba(8,12,14,.7)';ox.lineWidth=1.5;ox.beginPath();ox.ellipse(s[0],s[1],9*Math.max(.75,z),4.8*Math.max(.75,z),0,0,7);ox.fill();ox.stroke()}ox.globalAlpha=1}
+function paint(now){HIT=null;if(V.cine||UI.busy()||T.mode=='c'||!el('res').hidden)return;var g=target();if(!g)return;var p=g.p,W=innerWidth,Hh=innerHeight,z=V.cam.z,P=g.ex?way(p):null;
  // пока до цели есть дверь, указываем на дверь: по прямой через стену не пройти
- var wp=null;if(g.path&&P&&!(M.vis[p.y*M.w+p.x]&&P.length<9))for(k=1;k<P.length;k++)if(doorAt(P[k][0],P[k][1])){wp=P[k];break}
+ var wp=null;if(g.path&&P&&!(M.vis[p.y*M.w+p.x]&&P.length<9))for(var k=1;k<P.length;k++)if(doorAt(P[k][0],P[k][1])){wp=P[k];break}
  var c=wp?cell2scr(wp[0],wp[1],0):cell2scr(p.cx,p.cy,0),h=cell2scr(H.fx,H.fy,.8),l=MOB?74:70,r=W-(MOB?74:W>1100?250:90),t=MOB?(W>Hh?96:138):140,b=Hh-(MOB?(W>Hh?92:176):120),sz=MOB?15:17,n=P?P.length:0,tb=el('toasts');
  // пока висит сообщение, стрелка держится под ним
  if(tb.firstChild){var tr=tb.getBoundingClientRect();if(tr.height)t=Math.max(t,Math.min(b-70,tr.bottom+16))}
