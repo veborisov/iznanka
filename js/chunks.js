@@ -50,7 +50,7 @@ function chBuild(c,seed){var Q=chMap(c,seed),r=Q.r,g=Q.g,W=Q.W,H=Q.H,S=Q.S,x,y,i
   else if(ch=='o')putK(x,y,[P(S[0]),{}]);else if(ch=='O')putK(x,y,[P(out?['tree','tree2']:S[2]),{}]);
   else if(ch=='b')putK(x,y,['barrel',dev('boom',{boom:1})]);else if(ch=='x')putK(x,y,['tv',dev('radio')]);
   else if(ch=='Z'){if(gl)putK(x,y,['metalcrate',{load:1}]);else if(r()<.5)putK(x,y,[P(S[0]),{}])}
-  else if(ch=='w'||ch=='t'){var h=mapc[y][x+1]==ch,v=(mapc[y+1]||[])[x]==ch;if(h)mapc[y][x+1]=' ';else if(v)mapc[y+1][x]=' ';else continue;if(gl&&ch=='w'&&!Q.lev&&q.o){Q.lev=1;putK(x,y,['generator',dev('grav'),v?1:0]);continue}putK(x,y,ch=='t'?['shelf',dev('tip'),v?1:0]:[P(S[1]),{},v?1:0])}}
+  else if(ch=='w'||ch=='t'){var h=mapc[y][x+1]==ch,v=(mapc[y+1]||[])[x]==ch;if(h)mapc[y][x+1]=' ';else if(v)mapc[y+1][x]=' ';else continue;if(gl&&ch=='w'&&!Q.lev&&q.o){Q.lev=1;putK(x,y,['generator',dev('grav'),v?1:0]);continue}putK(x,y,ch=='t'?(/flat|yard/.test(c.theme)?['table2',{},v?1:0]:['shelf',dev('tip'),v?1:0]):[P(S[1]),{},v?1:0])}}
  if(!goalP)return null;var sc=K[Q.start],sx=sc.x+5,sy=sc.y+9;for(;sy>sc.y+5&&'.,:_=+'.indexOf(g[sy][sx])<0;)sy--;
  var V0={fl:{'=':/factory|xlate|flat/.test(c.theme)?'f_asphalt':'f_paving'},map:g.map(function(q){return q.join('')}),decor:60,sc:sc,start:function(M){if(M.rule=='light')loads().forEach(function(p){p.fly=1;cellSet(p.x,p.y,0)})},r:1,opts:function(M){return[{t:'уйти, никого не разбудив',rw:40+20*(c.lvl||1),keep:1,done:function(){return !M.woke}}]},
   rooms:K.map(function(q,i){return[q.x,q.y,q.x+10,q.y+10,q.o?'open':'hall',i==Q.start?'start':i==Q.goal?'goal':undefined,q.o?1:0]}),open:1,wall2:c.theme=='yard'?'w_brick':undefined,hw:'w_brick'};
