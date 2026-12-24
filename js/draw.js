@@ -52,7 +52,7 @@ function draw(now){
  for(y=0;y<HH;y++)for(x=0;x<W;x++){i=y*W+x;if(!M.o[i]&&!M.wl[i]&&!M.wins[i]&&!doorAt(x,y))continue;var low=0,mx=M.wl[i]=='w_panel'&&M.th===THEME.yard?4.6:2.3;
   if(M.seen[i])for(q=0;q<3&&!low;q++){var X=x-(q!=1?1:0),Y=y-(q!=0?1:0);if(X<0||Y<0)continue;var j=Y*W+X;if(!M.wl[j]&&!M.o[j]&&M.f[j]&&M.vis[j]&&M.f[j]!='void')low=1}
   if(!low&&M.seen[i]&&x>=H.x-1&&y>=H.y-1&&(x-H.x)+(y-H.y)<6&&Math.abs((x-H.x)-(y-H.y))<4&&(x>H.x||y>H.y))low=1;
-  if(M.lv&&!M.lv.tall&&(y==M.h-1||x==M.w-1))low=1;var tg=low?.32:mx;M.hh[i]=inst?tg:M.hh[i]+(tg-M.hh[i])*(1-Math.exp(-dt*8))}
+  if(M.lv&&!M.lv.tall&&(y==M.h-1||x==M.w-1))low=1;var tg=low?.32:mx;if(M.gatew&&M.gatew[i])tg=2.05;M.hh[i]=inst?tg:M.hh[i]+(tg-M.hh[i])*(1-Math.exp(-dt*8))}
  M.doors.forEach(function(d){d.t+=(d.open-d.t)*(inst?1:1-Math.exp(-dt*10))});
  // камера
  var c=V.cam;if(!c.free&&!c.lock){var hp=isoH(c.fol?c.fol.fx:H.fx,c.fol?c.fol.fy:H.fy,.7);c.tx=hp[0];c.ty=hp[1]}var ks=1-Math.exp(-dt*(c.free?14:5));c.x+=(c.tx-c.x)*ks;c.y+=(c.ty-c.y)*ks;
@@ -134,7 +134,7 @@ function box(x0,y0,x1,y1,z0,z1,ly,Ly,Lx,a,sk,fl,Lt,fy,fx,uo){var A;
  if(fy){var p=iso(x0,y1,z1),q=iso(x1,y1,z1),p2=iso(x0,y1,z0),q2=iso(x1,y1,z0);R.quad([p[0],p[1],q[0],q[1],q2[0],q2[1],p2[0],p2[1]],[x0/2.4,v0,x1/2.4,v0,x1/2.4,v1,x0/2.4,v1],8,ly,Ly,a,sk,fl)}
  if(fx){p=iso(x1,y1,z1);q=iso(x1,y0,z1);p2=iso(x1,y1,z0);q2=iso(x1,y0,z0);R.quad([p[0],p[1],q[0],q[1],q2[0],q2[1],p2[0],p2[1]],[y1/2.4,v0,y0/2.4,v0,y0/2.4,v1,y1/2.4,v1],8,ly,Lx,a,sk,fl)}
  if(Lt){p=iso(x0,y0,z1);q=iso(x1,y0,z1);q2=iso(x1,y1,z1);p2=iso(x0,y1,z1);R.poly([p[0],p[1],q[0],q[1],q2[0],q2[1],p2[0],p2[1]],fl>.5?[1,1,1]:Lt,a,sk)}}
-function isW(x,y){return M.in(x,y)&&(M.wl[y*M.w+x]||doorAt(x,y))}
+function isW(x,y){return M.in(x,y)&&(M.wl[y*M.w+x]||doorAt(x,y)||M.gatex===y*M.w+x)}
 var _q=[0,0,0];
 function fl2(x,y,k,x2,y2,x3,y3){ // свет грани с плавным переходом к соседям
  function g(a,b){var i;if(!M.in(a,b)||M.wl[i=b*M.w+a]&&!M.wins[i])return null;return[M.cl[i*3],M.cl[i*3+1],M.cl[i*3+2]]}

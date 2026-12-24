@@ -108,7 +108,7 @@ function genTry(c,seed){var r=Rng(seed),th=THEME[c.theme],W=c.size||36,H=c.size|
  M.goalRoom=far[0];M.far=far;
  function free(q,md){for(var t=0;t<50;t++){var x=q.x0+(r()*(q.x1-q.x0+1)|0),y=q.y0+(r()*(q.y1-q.y0+1)|0),i=M.i(x,y);if(!M.b[i]&&!M.keep[i]&&D[i]>(md||0)&&!M.occ(x,y))return[x,y]}return null}
  M.free=free;M.D=D;M.spot=function(k,md){var n=far.length;for(var m=md;m>=0;m-=2)for(var t=0;t<n;t++){var p=free(far[(k+t)%n],m);if(p&&!(window.unitAt&&M.units.some(function(u){return u.x==p[0]&&u.y==p[1]&&!u.dead})))return p}return null};
- M.put('doorexit',M.start.x,M.start.y-1>0&&!M.b[M.i(M.start.x,M.start.y-1)]?M.start.y-1:M.start.y,0,{flat:1,exit:1,id:'start'});M.lights.push({x:M.start.x,y:M.start.y-1,c:[.72,.66,.55],r:5,z:1});
+ var at=M.exitAt(),ex=M.put('doorexit',at.x,at.y,0,{flat:1,exit:1,id:'start'});M.gateAt(ex);M.lights.push({x:at.x,y:at.y,c:[.72,.66,.55],r:5,z:1});
  if(c.goal){var gp=c.id=='t0'?'table':(c.id=='c3'?'core':(c.id=='c2'?'safe':'chest')),p=far[0].p;var bl=M.b[M.i(p[0],p[1])];if(bl)return null;M.goal=M.put(gp,p[0],p[1],0,{goal:c.goal,hl:1});M.lights.push({x:p[0],y:p[1],c:[1.1,.8,.4],r:3.5,z:.8})}
  // ретрансляторы
  var rn=c.relays==null?1:c.relays,step=Math.max(1,(far.length-1)/(rn+1));for(var k=1;k<=rn;k++){var q=far[Math.min(far.length-1,Math.round(k*step))],p2=free(q,4);if(!p2){q=far[k]||far[0];p2=free(q,2);if(!p2)return null}M.relays.push(M.put('relay_off',p2[0],p2[1],0,{relay:1}))}
@@ -128,6 +128,12 @@ function genTry(c,seed){var r=Rng(seed),th=THEME[c.theme],W=c.size||36,H=c.size|
  for(k=0;k<far.length;k++){var fq=far[k],op=false;for(var fy=fq.y0;fy<=fq.y1&&!op;fy++)for(var fx=fq.x0;fx<=fq.x1;fx++)if(D[M.i(fx,fy)]>=0){op=true;break}if(!op)return null}if(c.id=='fin'&&!free(far[0],3))return null;
  M.props.filter(function(q){if(!q.loot)return false;for(var a=-1;a<=q.w;a++)for(var b=-1;b<=q.d;b++)if(M.in(q.x+a,q.y+b)&&D[M.i(q.x+a,q.y+b)]>=0)return false;return true}).forEach(function(q){q.loot=0;q.safe=0});
  M.units.forEach(function(u){for(var t=0;t<30&&!(D[M.i(u.x,u.y)]>=0);t++){var q=free(pick(r,far),8);if(q){u.x=q[0];u.y=q[1]}}});M.units=M.units.filter(function(u){return D[M.i(u.x,u.y)]>=0});return M}
+// выход не стоит посреди пустого места: за спиной героя, калиткой в своём куске стенки
+GMap.prototype.exitAt=function(){var s=this.start,i=this.i(s.x,s.y-1);return this.f[i]&&this.f[i]!='void'&&!this.b[i]&&!this.wl[i]&&!this.doorAt(s.x,s.y-1)&&!this.occ(s.x,s.y-1)?{x:s.x,y:s.y-1}:{x:s.x,y:s.y}};
+GMap.prototype.gateAt=function(e){var M=this,y=e.y;if(e.y==M.start.y)return;var r=M.rooms[M.room[M.i(e.x,y)]],t=r&&r.type!='yard'?M.th.in||M.th.wall:'w_brick';M.gatew={};M.gatex=M.i(e.x,y);
+ var count=function(){return M.bfs(M.start.x,M.start.y).filter(function(d){return d>=0}).length};
+ [-1,1].forEach(function(s){for(var k=1;k<=2;k++){var x=e.x+s*k,i=M.i(x,y);if(!M.in(x,y)||!M.f[i]||M.f[i]=='void'||M.b[i]||M.wl[i]||M.doorAt(x,y)||M.units.some(function(u){return u.x==x&&u.y==y}))break;
+  var n=count(),old=[M.b[i],M.o[i],M.c[i]];M.setW(x,y,t);M.gatew[i]=1;if(count()<n-1){delete M.gatew[i];M.wl[i]=null;M.b[i]=old[0];M.o[i]=old[1];M.c[i]=old[2];break}}})};
 GMap.prototype.inRoom=function(x,y){return this.rooms.some(function(q){return x>=q.x0-1&&x<=q.x1+1&&y>=q.y0-1&&y<=q.y1+1})};
 GMap.prototype.occ=function(x,y){return this.units.some(function(u){return u.x==x&&u.y==y})};
 // дом: коммуналка на одном этаже

@@ -19,7 +19,8 @@ function lvBuild(c,seed){var V0=LV[c.lv||c.id],A=V0.map,H0=A.length,W=A.reduce(f
  (V0.rooms||[]).forEach(function(q){var R={x0:q[0],y0:q[1],x1:q[2],y1:q[3],type:q[4]||'x'};if(q[5])R[q[5]]=1;R.i=M.rooms.length;M.rooms.push(R);if(!q[6])for(var y=R.y0;y<=R.y1;y++)for(var x=R.x0;x<=R.x1;x++)M.room[M.i(x,y)]=R.i});
  var K=V0.key||{},late=[];M.at={};
  todo.forEach(function(t){var ch=t[0],x=t[1],y=t[2],k=K[ch];if(ch=='@'){M.start={x:x,y:y};return}
-  if(ch=='+'){var ax=M.wl[M.i(x-1,y)]&&M.wl[M.i(x+1,y)]?'x':'y';M.door(x,y,ax,{});return}
+  if(ch=='+'){// двойная дверь: соседняя створка тоже считается стеной, иначе обе встают поперёк проёма
+   var sd=function(X){return '#%&+'.indexOf((A[y]||'')[X]||'?')>=0},ax=sd(x-1)&&sd(x+1)?'x':'y';M.door(x,y,ax,{});return}
   if(!k){lvErr('нет знака '+ch);return}(M.at[ch]=M.at[ch]||[]).push([x,y]);
   if(typeof k=='function')return late.push([k,x,y]);
   if(k.u){M.units.push(Object.assign({k:k.u,x:x,y:y},k,{u:undefined}));return}
@@ -32,13 +33,14 @@ function lvBuild(c,seed){var V0=LV[c.lv||c.id],A=V0.map,H0=A.length,W=A.reduce(f
  M.far=far;M.goalRoom=M.rooms.filter(function(q){return q.goal})[0]||far[0];
  M.free=function(q,md){for(var t=0;t<60;t++){var x=q.x0+(r()*(q.x1-q.x0+1)|0),y=q.y0+(r()*(q.y1-q.y0+1)|0),i=M.i(x,y);if(!M.b[i]&&!M.keep[i]&&D[i]>(md||0)&&!M.occ(x,y)&&!(M.hz&&M.hz[i]))return[x,y]}return null};
  M.spot=function(k,md){var n=far.length;for(var m=md;m>=0;m-=2)for(var t=0;t<n;t++){var p=M.free(far[(k+t)%n],m);if(p&&!(window.unitAt&&M.units.some(function(u){return u.x==p[0]&&u.y==p[1]&&!u.dead})))return p}return null};
- var ex=M.put('doorexit',M.start.x+(V0.ex?V0.ex[0]:0),M.start.y+(V0.ex?V0.ex[1]:0),0,{flat:1,exit:1,id:'start'});M.lights.push({x:ex.x,y:ex.y,c:[.72,.66,.55],r:5,z:1});
+ var at=M.exitAt(),ex=M.put('doorexit',at.x,at.y,0,{flat:1,exit:1,id:'start'});M.lights.push({x:ex.x,y:ex.y,c:[.72,.66,.55],r:5,z:1});
  late.forEach(function(q){q[0](M,q[1],q[2],r)});
  M.props.forEach(function(q){if(SEARCH[q.n]&&!q.goal&&!q.loot&&!q.dev&&!q.tip&&q.srch==null&&r()<.4*SEARCH[q.n])q.srch=1});
  (V0.lights||[]).forEach(function(l){M.lights.push({x:l[0],y:l[1],c:l[2]||[.9,.75,.5],r:l[3]||4,z:l[4]||1.6})});
  var ord=[];for(i=0;i<W*H0;i++)if(M.f[i]&&M.f[i]!='void'){x=i%W;y=i/W|0;ord.push([Math.hypot(x-M.start.x,y-M.start.y)+Math.sin(x*.8)*2+Math.cos(y*.9+x*.3)*2+r()*1.5,i])}ord.sort(function(a,b){return b[0]-a[0]});M.ord=ord.map(function(o){return o[1]});
  decorLv(M,r);if(V0.init)V0.init(M,r,c);
  M.props.forEach(function(q){if(q.gate||q.load)for(var a=0;a<q.w;a++)for(var b=0;b<q.d;b++){var j=M.i(q.x+a,q.y+b);M.b[j]=0;M.c[j]=0;M.o[j]=0}});
+ M.gateAt(ex);
  D=M.D=M.bfs(M.start.x,M.start.y);M.props.forEach(function(q){if(!(q.goal||q.relay||q.loot||q.dev))return;if(q.hide||q.sec)return;for(var a=-1;a<=q.w;a++)for(var b=-1;b<=q.d;b++)if(M.in(q.x+a,q.y+b)&&D[M.i(q.x+a,q.y+b)]>=0)return;lvErr('не подойти к '+q.n+' '+q.x+','+q.y)});
  M.units.forEach(function(u){if(D[M.i(u.x,u.y)]<0)lvErr('враг в стене '+u.k+' '+u.x+','+u.y);(u.pat||[]).forEach(function(p){if(D[M.i(p[0],p[1])]<0)lvErr('обход в стене '+p)})});
  if(V0.reveal)for(i=0;i<W*H0;i++)if(M.f[i]&&M.room[i]<0||M.wl[i])M.seen[i]=1;
