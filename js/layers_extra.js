@@ -33,9 +33,9 @@ var NEW={
  x_shift:{n:'Дробовик «Переработка»',k:'w',sp:'shotgun',ic:'shotgun',dmg:[19,28],ap:5,acc:82,mod:[12,-6,-36],mag:6,ammo:'ammo_s',noise:15,crit:9,kb:2,supp:1,snd:'shotgun',price:480,d:'Шесть патронов и толчок на две клетки. Сверхурочные не оплачиваются.'},
  x_cutter:{n:'Канцелярский нож',k:'w',sp:'knife',ic:'knife',melee:1,dmg:[10,15],ap:3,acc:88,noise:1,crit:24,bleed:3,price:390,d:'Режет по линии сгиба. Линия сгиба есть у всех.'},
  x_needle:{n:'Винтовка «Игла»',k:'w',sp:'rifle',ic:'rifle',dmg:[21,30],ap:6,acc:84,mod:[-14,6,10],mag:4,ammo:'ammo_r',noise:12,crit:20,pierce:1,snd:'rifle',price:560,d:'Шьёт насквозь: броня не помогает. Тише «Линейки».'},
- x_coat:{n:'Пальто нулевого отдела',k:'a',ic:'suit',arm:5,lk:'hero2',tm:1,price:700,d:'Броня 5, не шумит, слой замечает вас позже: +15 % времени. Сшито из шести слоёв.'},
+ x_coat:{n:'Пальто нулевого отдела',k:'a',ic:'suit',arm:5,lk:'hero2',tm:1,price:700,d:'Броня 5, не шумит, враги замечают вас с меньшего расстояния. Сшито из шести слоёв.'},
  x_tea:{n:'Термос с чаем',k:'c',ic:'stim',use:'heal',v:14,ap:1,price:28,d:'Лечит 14 здоровья за 1 ОД и прогоняет холод.'},
- x_reel:{n:'Большая катушка',k:'c',ic:'coil',use:'coil',v:50,ap:3,price:140,d:'Возвращает слою 50 тактов.'},
+ x_reel:{n:'Большая катушка',k:'c',ic:'coil',use:'coil',v:50,ap:3,price:140,d:'Большая тишина: все враги слоя, кроме хозяев, вас забывают.'},
  l_ticket:{n:'Проездной без срока',k:'l',ic:'l_photo',layer:1,price:70,d:'Действителен до станции, которой нет.'},
  l_stamp:{n:'Печать «Копия неверна»',k:'l',ic:'l_ink',layer:1,price:105,d:'Ставит себя сама, если отвернуться.'},
  l_gear:{n:'Шестерня вчерашних часов',k:'l',ic:'l_watch',layer:1,price:120,d:'Крутится с опозданием на сутки.'},
@@ -91,7 +91,7 @@ var LAY=[
  {id:'x_shift1',n:'Вчерашняя смена',theme:'xlate',rule:'late',l:4,bg:'b/factory',goal:'q_x4',time:285,en:['x_yest','x_shifter','x_yest','skrepka','x_shifter','x_master'],boss:'x_master',drop:'x_shift',imp:'x_delay',need:8,txt:'Цех работает с опозданием на ход. Забрать пропуск Мастера смены.'}
 ];
 function done(l){return G.flags['xl_'+l.id]||0}
-function pw(){return Math.min(5,Math.max({c2:1,c2b:1,c3:2,c3b:2,c4:3,c4b:3,fin:4,end:4}[G.step]||0,(G.stats.ok||0)/3|0))}
+function pw(){return Math.min(5,Math.max({c2:1,c2b:1,c3:2,c3b:2,c4:3,c4b:3,fin:4,end:4}[G.step]||(/^(d|end)/.test(G.step)?4:0),(G.stats.ok||0)/3|0))}
 function mk(l){var n=done(l),c={id:l.id,xl:l,o:{k:'goal'},n:l.n,theme:l.theme,rule:l.rule,lvl:Math.min(6,Math.max(l.l,pw())+(n?1:0)),bg:l.bg,time:l.time,size:l.size,en:l.en.slice(),guard:l.boss,relays:2,loot:9,goal:l.goal,pay:150+l.l*45,txt:l.txt,after:after};
  if(n){c.goal=LOOT[(G.runs*7+n)%LOOT.length];c.pay=110+c.lvl*45;c.txt='Слой собрался заново, злее прежнего. Скупщик ждёт вещь: '+IT[c.goal].n.toLowerCase()+'.'}return c}
 function offer(){if(!G||G.runs<2||/^(t0|c1)$/.test(G.step))return null;var ok=G.stats.ok||0,A=LAY.filter(function(l){return !done(l)&&ok>=l.need});
@@ -150,7 +150,8 @@ var ov0=ovl;ovl=function(now){ov0(now);if(V.cine||!M||M.base||!ox)return;var W=M
 // ---------- «Замри»
 function frozen(){return on('freeze')&&T.mode=='c'&&T.round>0&&T.round%3==0}
 var ut0=UI.turn;UI.turn=function(o){ut0(o);if(o&&frozen()&&!T.inter)UI.ban('Замри!','bad')};
-var st0=stepTo;stepTo=async function(u,p,run){var x=u.x,y=u.y;await st0(u,p,run);if(!M||M.base||T.over||u.dead)return;
+var st0=stepTo;stepTo=async function(u,p,run){var x=u.x,y=u.y;await st0(u,p,run);stepped(u,x,y)};
+window.stepped=function(u,x,y){if(!M||M.base||T.over||u.dead)return;
  if(frozen()&&!u.npc&&!(u.e&&u.e.obey)){part(u.x,u.y,.2,{vz:2,l:.4,s:4,c:[.6,.9,1.3],k:1});SND.play('buzz',.5);hurt(u,u===H?4:5,null,{sh:1,why:'shock'})}
  if(M.rule=='thin'&&!u.ally&&!(u.e&&u.e.lite))wear(x,y)};
 // ---------- «Тонкая бумага»
@@ -194,6 +195,7 @@ var at0=attack;attack=async function(a,t,o){
  var hp=t.hp,it=a===H?curW():null,am=it?it.am:0;await at0(a,t,o);if(T.over||!M||M.base)return;
  if(it&&it.am<am&&impOn('x_carbon')&&chance(33)){it.am=am;flt(H,'копирка','#cdb6ff');UI.hud()}
  if(a.team&&t.hp<hp&&!t.dead){if(a.e&&HIT[a.e.hit])HIT[a.e.hit](t);if(t===H&&a.wd.melee&&!a.dead&&impOn('x_thread'))hurt(a,Math.max(1,(hp-t.hp)*.4),H,{sh:1})}};
+afterHit=function(a,t,d){if(on('late')&&T.mode=='c'&&t===H)mark(t.x,t.y,d*.5,d*.5,a);if(d>0&&!t.dead){if(a.e&&HIT[a.e.hit])HIT[a.e.hit](t);if(t===H&&a.wd.melee&&!a.dead&&impOn('x_thread'))hurt(a,Math.max(1,d*.4),H,{sh:1})}};
 var hc0=hitCh;hitCh=function(a,t,o){var r=hc0(a,t,o);if(t===H&&a.team&&impOn('x_trace')){r.p=Math.max(4,r.p-10);r.n.push(['«Калька»',-10])}return r};
 // ---------- начало хода боя
 var lt0=layerTurn;layerTurn=async function(){await lt0();if(T.over)return;

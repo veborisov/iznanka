@@ -116,3 +116,7 @@ var R=(function(){
     gl.bindVertexArray(vao);gl.drawArrays(gl.TRIANGLES,0,3)};
   T.sx=0;T.sy=0;return T})();
 function iso(x,y,z){return [(x-y)*TW,(x+y)*TH-(z||0)*ZK]}
+// то же, но с высотой клетки (крыши, лестницы, помосты)
+function hzF(x,y){if(typeof M=='undefined'||!M||!M.hz)return 0;var a=Math.floor(x),b=Math.floor(y),u=x-a,v=y-b;function g(p,q){return p<0||q<0||p>=M.w||q>=M.h?0:M.hz[q*M.w+p]}if(u<.01&&v<.01)return g(a,b);return (g(a,b)*(1-u)+g(a+1,b)*u)*(1-v)+(g(a,b+1)*(1-u)+g(a+1,b+1)*u)*v}
+function isoH(x,y,z){return iso(x,y,(z||0)+hzF(x,y))}
+function isoC(x,y,z){return iso(x,y,(z||0)+(typeof M!='undefined'&&M&&M.hz?hzF(Math.round(x),Math.round(y)):0))}

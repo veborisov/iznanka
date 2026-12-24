@@ -43,7 +43,7 @@ GMap.prototype={i:function(x,y){return y*this.w+x},in:function(x,y){return x>=0&
  fits:function(n,x,y,fl){var p=ATL.props[n],w=fl?p[7]:p[6],d=fl?p[6]:p[7];for(var a=0;a<w;a++)for(var b=0;b<d;b++){if(!this.in(x+a,y+b))return 0;var i=this.i(x+a,y+b);if(this.b[i]||this.wl[i]||!this.f[i]||this.keep[i]||this.f[i]=='void')return 0}return 1},
  put:function(n,x,y,fl,o){var p=ATL.props[n],w=fl?p[7]:p[6],d=fl?p[6]:p[7],h=p[8],q={n:n,x:x,y:y,w:w,d:d,h:h,fl:!!fl,cx:x+(w-1)/2,cy:y+(d-1)/2};for(var k in o||{})q[k]=o[k];if(!q.flat)for(var a=0;a<w;a++)for(var b=0;b<d;b++){var i=this.i(x+a,y+b);this.b[i]=1;this.c[i]=h;if(h==2&&w*d>1&&n!='schemeboard'&&n!='press')this.o[i]=1}
   this.props.push(q);var L=LAMP[n];if(L&&!(this.nolight&&n!='relay_on'&&n!='core'))this.lights.push({x:q.cx,y:q.cy,c:L[0],r:L[1],z:L[2],p:q,fk:(n=='tv'||n=='lamppost')?1:0});return q},
- rem:function(q){for(var a=0;a<q.w;a++)for(var b=0;b<q.d;b++){var i=this.i(q.x+a,q.y+b);this.b[i]=0;this.c[i]=0;this.o[i]=0}this.props.splice(this.props.indexOf(q),1);this.lights=this.lights.filter(function(l){return l.p!==q})},
+ rem:function(q){if(this.props.indexOf(q)<0)return;for(var a=0;a<q.w;a++)for(var b=0;b<q.d;b++){var i=this.i(q.x+a,q.y+b);this.b[i]=0;this.c[i]=0;this.o[i]=0}this.props.splice(this.props.indexOf(q),1);this.lights=this.lights.filter(function(l){return l.p!==q})},
  bfs:function(sx,sy){var D=new Int16Array(this.w*this.h).fill(-1),Q=[[sx,sy]];D[this.i(sx,sy)]=0;for(var k=0;k<Q.length;k++){var c=Q[k],d=D[this.i(c[0],c[1])];for(var a=0;a<4;a++){var x=c[0]+[1,-1,0,0][a],y=c[1]+[0,0,1,-1][a];if(!this.in(x,y))continue;var i=this.i(x,y);if(D[i]>=0||this.b[i]||!this.f[i]||this.f[i]=='void')continue;D[i]=d+1;Q.push([x,y])}}return D}};
 function pick(r,a){return a[r()*a.length|0]}
 function furnish(M,rm,r,dens){var L=ROOM[rm.type]||[],x0=rm.x0,y0=rm.y0,x1=rm.x1,y1=rm.y1,area=(x1-x0+1)*(y1-y0+1),n=0,max=Math.max(2,area*(dens||.21));
@@ -154,7 +154,7 @@ function genBase(){var W=26,H=17,th=THEME.flat,M=new GMap(W,H,th),x,y;M.base=1;M
  P('workbench',9,1,0,{act:'bench',lb:'Верстак: ремонт'});P('server',12,1);P('server',13,1);P('desk',14,1);P('shelf',9,3,1);P('crate',16,5);P('metalcrate',15,5);P('officechair',14,2);P('floorlamp',16,1);
  P('shelf',18,1,0);P('shelf',20,1,0);P('locker',22,1,0);P('table2',20,3,0,{act:'shop',lb:'Прилавок'});P('crates',24,4);P('barrel',18,5);P('floorlamp',24,1);P('metalcrate',24,5);
  P('fridge',1,11);P('stove',2,11);P('sink',4,11);P('table2',4,13);P('chair',4,14);P('chair',5,12);P('sofa',7,11,1);P('tv',8,15);P('plant',8,13);P('radiator',1,14,1);P('floorlamp',1,15);
- P('enlarger',10,11,0,{act:'fix',lb:'Увеличитель: закрепить вещи'});P('books',14,11);P('cabinet',16,11);P('tapes',10,15);P('shelf',10,13,1);P('archive',15,15);
+ P('enlarger',10,11,0,{act:'fix',lb:'Увеличитель: проявить вещи'});P('books',14,11);P('cabinet',16,11);P('tapes',10,15);P('shelf',10,13,1);P('archive',15,15);
  P('desk',20,12,0,{act:'imp',lb:'Терминал «Ортоса»: импланты'});P('server',18,11);P('gurney',22,14);P('reel',24,11);P('cooler',18,15);P('cabinet',23,11);
  P('doorexit',1,8,1,{flat:1,act:'board',lb:'Дверь 47: вылазки',d47:1});P('lamppost',24,9);M.props.forEach(function(q){if(q.n=='lamppost')q.hide=1});M.rem(M.props.filter(function(q){return q.hide})[0]);
  P('radiator',11,7);P('boxes',24,7);P('bench',15,7);P('plant',19,7);P('trash',24,9);

@@ -2,7 +2,7 @@
 // Побочные линии, записки и живые реплики. Подключать ПОСЛЕ main.js (сам цепляется к игре, см. docs/roles/TEXT.md).
 // {мужской|женский} — по полу героя, разворачивается функцией X.
 (function(){
-var SG=['t0','c1','c1b','c2','c2b','c3','c3b','c4','c4b','fin','end'];
+var SG=['t0','c1','c1b','c2','c2b','c3','c3b','c4','c4b','fin','end','d1','d1b','d2','d2b','d3','d3b','d4','d4b','d5','d5b','dfin','end2'];
 function reached(s){return SG.indexOf(G.step)>=SG.indexOf(s)}
 function rnd1(a){return a[Math.random()*a.length|0]}
 function log(t){jr(X(t))}
@@ -60,7 +60,7 @@ var Q=[
   give('frag',2);give('coil',1);F('ritaClosed',1);log('Рита забрала зажигалку и перестала считать дни без Матвея. Говорит, спать легла без света.')}},
 
 {id:'x_asya1',who:'asya',after:'c3',
- con:{n:'Дипломный проект',theme:'archive',rule:'lie',time:240,bg:'b/archive',lvl:2,pay:150,goal:'x_draft',relays:2,loot:6,fakes:3,en:['nabrosok','skrepka','klyaksa','skrepka','collector','nabrosok'],txt:'Вынести тубус с дипломными чертежами Аси из аудитории, которой нет.'},
+ con:{n:'Дипломный проект',theme:'archive',rule:'lie',time:300,bg:'b/archive',lvl:2,pay:150,goal:'x_draft',relays:2,loot:6,fakes:3,en:['nabrosok','skrepka','klyaksa','skrepka','collector','nabrosok'],txt:'Вынести тубус с дипломными чертежами Аси из аудитории, которой нет.'},
  offer:async function(){
   await say('asya','Не смейся. Мне нужен мой диплом. Не корочка — чертежи. Я их сдала научруку и больше не видела.');
   await say('asya','Научрук теперь в совете директоров «Ортоса», у него дача и очень тёплое выражение лица.');
@@ -105,7 +105,7 @@ var Q=[
   give('ammo_p',30);give('flash',1);log('Марта получила запас на полгода. Лука Ильич обещает научиться варить такой же.')}},
 
 {id:'x_marta2',who:'marta',prev:'x_marta1',after:'c4b',
- con:{n:'Личное дело К-1135',theme:'archive',rule:'dark',time:260,bg:'b/archive',lvl:4,pay:260,goal:'x_file',relays:2,loot:7,guard:'demin',en:['collector','skrepka','collector','klyaksa','demin','korrektor'],txt:'Забрать личное дело Марты из закрытого фонда. Сторожит её бывший сержант.'},
+ con:{n:'Личное дело К-1135',theme:'archive',rule:'dark',time:330,bg:'b/archive',lvl:4,pay:260,goal:'x_file',relays:2,loot:7,guard:'demin',weak:.8,en:['collector','skrepka','klyaksa','demin','korrektor'],txt:'Забрать личное дело Марты из закрытого фонда. Сторожит её бывший сержант.'},
  offer:async function(){
   await say('marta','Я не помню, кто у меня был до тридцать пятого. Мать, муж, собака — ничего. Есть личное дело. Мой номер тысяча сто тридцать пять.');
   await say('marta','Фонд сторожит сержант Дёмин. Я его учила стрелять. К сожалению, хорошо.');
@@ -122,7 +122,7 @@ var Q=[
   give('vest',1);F('martaDaughter',a?1:2);log('У Марты Кройц есть дочь Аня. Марта собирается к ней и впервые не знает устава.')}},
 
 {id:'x_vera',who:'vera',after:'fin',
- con:{n:'Шестьдесят одна строка',theme:'hospital',rule:'lie',time:260,bg:'b/memory',lvl:4,pay:300,goal:'x_reports',relays:2,loot:7,fakes:4,guard:'redaktor',en:['nabrosok','korrektor','collector','klyaksa','redaktor','skrepka'],txt:'Вынести отчёты о проходчиках, пока Редактор не вычеркнул из них имена.'},
+ con:{n:'Шестьдесят одна строка',theme:'hospital',rule:'lie',time:320,bg:'b/memory',lvl:4,pay:300,goal:'x_reports',relays:2,loot:7,fakes:4,guard:'redaktor',en:['nabrosok','korrektor','collector','klyaksa','redaktor','skrepka'],txt:'Вынести отчёты о проходчиках, пока Редактор не вычеркнул из них имена.'},
  offer:async function(){
   await say('vera','Шестьдесят один человек. Столько раз я писала «не сообщать». Черновики отчётов остались в Изнанке, и кто-то вычёркивает там фамилии.');
   await say('vera','Вычеркнутых потом не помнят соседи. Я проверяла на двух. Вернее, мне сказали, что проверяла, — сама не помню.');
@@ -214,7 +214,7 @@ var NOTES=[
  'Последний лист блокнота: «Стирается с краёв. Я посередине. Пока посередине».'
 ];
 function note(){if(!M||M.base||M.c0.id=='t0'||Math.random()>.18)return;var seen=G.flags.notes||(G.flags.notes=[]),free=[];
- NOTES.forEach(function(t,i){if(seen.indexOf(i)<0)free.push(i)});if(!free.length)return;var i=rnd1(free);seen.push(i);
+ NOTES.forEach(function(t,i){if(seen.indexOf(i)<0&&(i<20||G.flags.ch2))free.push(i)});if(!free.length)return;var i=rnd1(free);seen.push(i);
  G.log.push([G.day,NOTES[i]]);L('Записка: '+NOTES[i],'dim');UI.toast('Найдена записка (J)','dim')}
 var search0=searchFor;searchFor=function(){note();return search0.apply(this,arguments)};
 var loot0=lootFor;lootFor=function(p){note();return loot0.apply(this,arguments)};
@@ -249,6 +249,7 @@ var IDLE={
  rita:['Кто опять не вымыл кружку?','Коса мешает. Отрежу. Завтра.','Тихо слишком. Включите чайник.','Матрас продавлен ровно под меня.'],
  marta:['Четырнадцать ноль-ноль.','Где тут подают рапорт на суп?','Ванна короткая. Жить можно.','Не в ногу хожу. Приятно.']
 };
+window.CX={NOTES:NOTES,SHOUT:SHOUT,HURT:HURT,IDLE:IDLE,addQ:function(q){BYID[q.id]=q;var c=q.con;c.id=q.id;c.who=q.who;c.side=1;c.story=0;CON[q.id]=c;STORY.start[q.id]=q.start;STORY.goal[q.id]=q.goal||null;Q.push(q)}};
 setInterval(function(){if(!G||!M||!M.base||document.hidden||UI.busy()||T.dlg||Math.random()>.5)return;
  var a=M.units.filter(function(u){return u.npc&&IDLE[u.k]});if(!a.length)return;var u=rnd1(a);bubble(u,rnd1(IDLE[u.k]))},9000);
 })();

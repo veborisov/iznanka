@@ -7,7 +7,8 @@ function seenP(p){return !!M.seen[p.y*M.w+p.x]}
 function crow(p){return Math.hypot(p.x-H.x,p.y-H.y)}
 // {p:цель, t:подпись, ex:1 — точно, 0 — только сторона света}
 function target(){if(!M||!H||M.base||T.over)return null;var c=M.c0,L=[];
- if(okRun()){M.props.forEach(function(p){if(p.exit&&!p.warp&&!p.gone)L.push(p)});M.relays.forEach(function(p){if(p.on)L.push(p)});L.sort(function(a,b){return crow(a)-crow(b)});return L[0]?{p:L[0],t:'Выход',ex:1,path:1}:null}
+ if(okRun()){M.props.forEach(function(p){if(p.exit&&!p.warp&&!p.gone)L.push(p)});M.relays.forEach(function(p){if(p.on)L.push(p)});L.sort(function(a,b){return crow(a)-crow(b)});if(L[0]&&M.ab){var tp=abNext(L[0]);if(tp!==L[0])return{p:tp,t:'Плёнка: открыть дорогу',ex:1,path:1}}return L[0]?{p:L[0],t:'Выход',ex:1,path:1}:null}
+ if(M.steps){var st=step();return st&&st.p?{p:st.p,t:st.go||st.t,ex:1,path:st.path}:null}
  if(lied())return null;
  if(c.goal&&M.goal&&!M.goal.done){if(c.id=='t0')return{p:M.goal,t:'Оставить посылку',ex:1,path:1};L.push({p:M.goal,t:IT[c.goal].n,ex:seenP(M.goal)||!!G.perks.p3})}
  if(c.needRelay&&M.relays.filter(function(p){return p.on}).length<c.needRelay)M.relays.forEach(function(p){if(!p.on)L.push({p:p,t:'Ретранслятор',ex:seenP(p)})});
@@ -25,10 +26,10 @@ function paint(now){HIT=null;if(V.cine||UI.busy()||T.mode=='c'||!el('res').hidde
  // пока висит сообщение, стрелка держится под ним
  if(tb.firstChild){var tr=tb.getBoundingClientRect();if(tr.height)t=Math.max(t,Math.min(b-70,tr.bottom+16))}
  var top=c[1]-(wp?120:p.exit?95:70)*z,inn=c[0]>l-30&&c[0]<r+30&&top-30>t-50&&c[1]<b+20;
- if(g.ex&&inn){var near=n<1,by=Math.min(c[1]-8,Math.max(top-12,(MOB?(W>Hh?88:108):100)+53))-Math.abs(Math.sin(now/330))*9;arrow(c[0],by,Math.PI/2,15);if(!V.hov||g.path){var t1=near&&g.path?g.t:g.t+(n?' · '+steps(n):'');ox.font='700 '+sz+'px Narrow';var w1=ox.measureText(t1).width/2+15,a=plate(t1,Math.max(w1,Math.min(W-w1-(MOB?48:4),c[0])),by-31,sz);HIT={x:a[0]-8,y:a[1]-8,w:a[2]+16,h:c[1]-a[1],p:p,g:g}}return}
+ if(g.ex&&inn){var near=n<1,by=Math.min(c[1]-8,Math.max(top-12,(MOB?(W>Hh?88:108):100)+53))-Math.abs(Math.sin(now/330))*9;arrow(c[0],by,Math.PI/2,15);if(!V.hov||g.path){var t1=near&&g.path?g.t:g.t+(n?' · '+steps(n):'');ox.font='700 '+sz+'px Narrow';var w1=ox.measureText(t1).width/2+15,a=plate(t1,Math.max(w1,Math.min(W-w1-(MOB?48:W>1100&&by<340?244:4),c[0])),by-31,sz);HIT={x:a[0]-8,y:a[1]-8,w:a[2]+16,h:c[1]-a[1],p:p,g:g}}return}
  var an=Math.atan2(c[1]-h[1],c[0]-h[0]);if(!g.ex)an=Math.round(an/(Math.PI/4))*Math.PI/4;
  var dx=Math.cos(an),dy=Math.sin(an),ox0=Math.max(l,Math.min(r,h[0])),oy0=Math.max(t,Math.min(b,h[1])),kx=dx>0?(r-ox0)/dx:dx<0?(l-ox0)/dx:1e9,ky=dy>0?(b-oy0)/dy:dy<0?(t-oy0)/dy:1e9,kk=Math.max(0,Math.min(Math.abs(dx)<1e-6?1e9:kx,Math.abs(dy)<1e-6?1e9:ky)),x=ox0+dx*kk,y=oy0+dy*kk,wob=Math.sin(now/260)*4;
- var tx=g.t+(g.ex?(n?' · '+steps(n):''):': в той стороне');ox.font='700 '+sz+'px Narrow';var hw=ox.measureText(tx).width/2+12,px=Math.max(hw+6,Math.min(W-hw-(MOB?60:10),x-dx*(hw*.4+20))),py=y-dy*30;if(Math.abs(dy)<.5)py=y+31;
+ var tx=g.t+(g.ex?(n?' · '+steps(n):''):': в той стороне');ox.font='700 '+sz+'px Narrow';var hw=ox.measureText(tx).width/2+12,px=Math.max(hw+6,Math.min(W-hw-(MOB?60:W>1100?(y<340?244:12):10),x-dx*(hw*.4+20))),py=y-dy*30;if(Math.abs(dy)<.5)py=y+31;
  arrow(x+dx*wob,y+dy*wob,an,MOB?17:20);var e=plate(tx,px,py,sz);if(g.ex&&g.path)HIT={x:Math.min(e[0],x-24),y:Math.min(e[1],y-24),w:Math.max(e[0]+e[2],x+24)-Math.min(e[0],x-24),h:Math.max(e[1]+e[3],y+24)-Math.min(e[1],y-24),p:p,g:g}}
 var ov0=ovl;ovl=function(now){ov0(now);if(M&&H&&!M.base&&T.max){paint(now);if(M.c0.id=='t0'&&M.goal&&!M.goal.done&&M.vis[M.goal.y*M.w+M.goal.x]&&!T.busy&&!UI.busy()&&crow(M.goal)<9)tip()}};
 var tipd=0;function tip(){if(G.tut.parcel||performance.now()-tipd<900)return;tipd=performance.now();UI.tut('parcel')}
@@ -42,9 +43,9 @@ var SRC={floor:'стёртый пол',bleed:'кровотечение',event:'�
 var hu0=hurt;hurt=function(t,n,a,o){if(t!==H||t.dead||T.over||M.base)return hu0(t,n,a,o);var k=o&&o.why||(a===H?'boom':a&&a.n?'u:'+un(a):'boom'),h=t.hp,d=T.dm=T.dm||{};T.dlast=k;d[k]=(d[k]||0)+.01;try{return hu0(t,n,a,o)}finally{d[k]+=Math.max(0,h-Math.max(0,t.hp))}};
 var sr0=startRun;startRun=function(){if(!T.starting){T.dm=null;T.dlast=null}return sr0.apply(this,arguments)};
 function name(k){return k.indexOf('u:')==0?k.slice(2):SRC[k]||'слой'}
-UI.whyDead=function(){if(!H||!H.dead)return 'Время слоя кончилось раньше, чем вы дошли до выхода. Каждый шаг и каждый ход боя тратят такты, их остаток показывает полоса вверху. Когда она желтеет, пора к двери.';
+UI.whyDead=function(){if(!H||!H.dead)return '';
  var k=T.dlast,d=T.dm||{},s,m=Object.keys(d).sort(function(a,b){return d[b]-d[a]})[0];if(!k)return 'Здоровье кончилось.';
- if(k=='floor')s='Вы стояли на стёртом полу. Белый пол отнимает 6 здоровья за каждый такт, поэтому с него надо сразу уходить.';else if(k=='bleed')s='Вы истекли кровью. Аптечка на поясе останавливает кровотечение.';else if(k.indexOf('u:')==0)s='Вас убил враг: '+name(k)+'.';else s='Последний удар нанёс '+name(k)+'.';
+ if(k=='floor')s='Вы стояли на стёртом полу. В бою с белого пола лучше уйти.';else if(k=='bleed')s='Вы истекли кровью. Аптечка на поясе останавливает кровотечение.';else if(k.indexOf('u:')==0)s='Вас убил враг: '+name(k)+'.';else s='Последний удар нанёс '+name(k)+'.';
  if(m&&m!=k)s+=' Больше всего здоровья отнял другой источник: '+name(m)+' (−'+Math.round(d[m])+').';else if(k.indexOf('u:')==0)s+=' Он отнял '+Math.round(d[k])+' здоровья.';
  if(k.indexOf('u:')==0)s+=' Держитесь за укрытием и лечитесь аптечкой, пока здоровья больше трети.';return s};
 var rs=UI.result;UI.result=function(ok,why){var t=!ok&&G&&M&&M.c0?UI.whyDead():'',r=rs.apply(this,arguments);if(t&&!FAST){var h=document.querySelector('#res .rc h1');if(h){var p=document.createElement('p');p.className='why';p.textContent=X(t);h.after(p)}}return r};

@@ -2,7 +2,7 @@
 // Случайные встречи в слоях: одна-две за вылазку, с выбором и последствиями. Подключать после main.js
 (function(){
 CH.vahter={n:'Вахтёр',p:'x/vahter'};CH.nurse={n:'Медсестра',p:'x/nurse'};CH.zoya={n:'Зоя Павловна',p:'x/zoya'};CH.disp={n:'Диспетчер, линия 9',p:'x/dispatcher'};
-function tm(n){if(n>0){T.time+=n;T.max=Math.max(T.max,T.time);flt(H,'+'+n+' тактов','#f0c060',1)}else tick(-n)}
+function tm(n){if(n>0)hush(1);else tick(1)}
 function heal(n){H.hp=Math.min(H.max,H.hp+n);flt(H,'+'+n,'#7fd0a0',1);SND.play('heal')}
 function money(n){if(n<0&&G.money<-n)return false;G.money+=n;SND.play('coin');UI.toast((n>0?'+':'−')+Math.abs(n)+' ₽',n>0?'good':'dim');return true}
 function reveal(r){for(var y=0;y<M.h;y++)for(var x=0;x<M.w;x++)if(dist({x:x,y:y},H)<r&&M.f[y*M.w+x])M.seen[y*M.w+x]=1;relight(1)}
@@ -21,7 +21,7 @@ vahter1:{at:'lukich',pn:1,th:['archive','factory','metro'],f:async function(u){
  else{await say('vahter','Нарушитель! На этаже нарушитель!');wake(16);gainXp(20)}bye(u)}},
 vahter2:{at:'lukich',pn:1,th:['yard','metro','flat'],f:async function(u){
  await say('vahter','Стой. Ты дверь за собой {закрыл|закрыла}?');await me('Их тут сорок. Какую?');await say('vahter','Вот и я не помню. Обхожу, дёргаю ручки. Семь лет дёргаю. Одна должна быть открыта, а то люди домой не попадут.');
- var a=await ask(['Пройти с ним обход (15 тактов)','Сказать, что все уже дома','Спросить, кого он видел на обходе']);
+ var a=await ask(['Пройти с ним обход','Сказать, что все уже дома','Спросить, кого он видел на обходе']);
  if(a==0){tm(-15);await say('vahter','…Тридцать девятая. Сороковая. Всё. Спасибо. Возьми, это из шкафа забытых вещей, хозяин не придёт.');got(pick(Math.random,['l_key','l_watch','l_bulb','l_book']));gainXp(25)}
  else if(a==1){await say('vahter','Все?..');await say(null,'Он садится на пол, вытягивает ноги и впервые за семь лет выключает фонарь.');gainXp(40)}
  else{await say('vahter','А вот этих. Без лиц которые. Я им здороваюсь, они не отвечают. Невежливо.');foes().forEach(function(e){M.seen[e.y*M.w+e.x]=1;flt(e,'!','#f07860',1)});reveal(18)}bye(u)}},
@@ -39,8 +39,8 @@ nurse2:{at:'vera',pn:1,th:['hospital'],f:async function(u){
  else{await say('nurse','Никто никогда не ждёт. А вы ждёте. Идите, я запишу вам лишнюю четверть часа.');tm(15);gainXp(30)}bye(u)}},
 zoya1:{th:['flat','yard'],f:async function(){
  await say(null,'За нарисованной дверью звякает ложка. В щель смотрит глаз, потом вся Зоя Павловна.');await say('zoya','{Молодой человек|Девушка}, у вас сахара нет? У меня тут чай семь лет стынет.');
- var a=await ask([{t:'Отдать стимулятор: там одна глюкоза',off:!count('stim')},'Присесть на минутку (12 тактов)','Извините, я на работе']);
- if(a==0){takeItem('stim',1);await say('zoya','Ой, бодрит! Возьми пузырёк, Лука с третьего оставил, карточки закреплять. А мне закреплять нечего, я и так в памяти.');got('fixage',2)}
+ var a=await ask([{t:'Отдать стимулятор: там одна глюкоза',off:!count('stim')},'Присесть на минутку','Извините, я на работе']);
+ if(a==0){takeItem('stim',1);await say('zoya','Ой, бодрит! Возьми пузырёк, Лука с третьего оставил, карточки проявлять. А мне проявлять нечего, я и так в памяти.');got('fixage',2)}
  else if(a==1){tm(-12);await say('zoya','Ты не дуй, он холодный. Просто подержи. Люди от чашки в руках успокаиваются, я заметила.');heal(Math.round(H.max*.45));gainXp(15)}
  else await say('zoya','Все на работе. А потом удивляются, что дома никого.')}},
 zoya2:{th:['flat','yard'],f:async function(){
@@ -50,14 +50,14 @@ zoya2:{th:['flat','yard'],f:async function(){
  else{await say('zoya','Вот. Наконец-то {мужчина|женщина} в доме. Держи, у мужа в ящике лежало, он грозы боялся.');got('flash',2)}}},
 disp1:{f:async function(){
  await say(null,'Рация на поясе щёлкает. Она выключена.');await say('disp','Линия девять, «Ортос». Проходчик, вижу вашу дверь, но не вижу вас. Подтвердите, что вы есть.');
- var a=await ask(['Есть. Поддержите слой (+30 тактов, +40 ₽ в долг)','Меня нет','А вы сами-то где сидите?']);
- if(a==0){G.debt+=40;tm(30);await say('disp','Держу. Сорок рублей за минуту вечности, тариф «Базовый». Хорошего выхода.')}
+ var a=await ask(['Есть. Сделайте, чтобы стало тише','Меня нет','А вы сами-то где сидите?']);
+ if(a==0){tm(30);await say('disp','Держу. Минута тишины, тариф «Базовый». Хорошей прогулки.')}
  else if(a==1){await say('disp','Принято: «нет». Не поверите, самый частый ответ.');gainXp(12)}
  else{await say('disp','В зале без окон. Нас тут двенадцать, все говорят, никто не оборачивается. Я однажды обернулась…');await say(null,'Щелчок. На рации горит лампочка, хотя батареи в ней нет.');got('battery',6);gainXp(20)}}},
 disp2:{f:async function(){
  await say('disp','Проходчик, линия девять, не для записи. Тут на вашем долге галочку забыли. Могу стереть кусочек. Или могу не стирать.');
  var a=await ask([{t:'Сотрите. (долг −80 ₽, слой услышит вызов)',off:G.debt<=0},'Почему вы мне помогаете?','Это проверка?']);
- if(a==0){G.debt=Math.max(0,G.debt-80);SND.play('eraser');await say('disp','Готово. Ой. Сигнал громкий получился. Бегите.');wake(14)}
+ if(a==0){G.debt=Math.max(0,G.debt-80);SND.play('eraser');await say('disp','Готово. Ой. Сигнал громкий получился. Лучше отойдите.');wake(14)}
  else if(a==1){await say('disp','Мой брат тоже ходил. На его линии теперь только гудок. Я иногда звоню, гудок хороший, ровный.');gainXp(30);tm(10)}
  else{await say('disp','Конечно, проверка. Всё проверка. Вы прошли, распишитесь в воздухе.');money(25)}}},
 sketch:{at:'nabrosok',pn:1,f:async function(u){

@@ -28,13 +28,14 @@ addEventListener('resize',resize);
 var ltF=0,hvK='';
 function loop(now){requestAnimationFrame(loop);if(document.hidden)return;var ms=now-ltF;ltF=now;if(M&&ms<200){slow=slow*.98+ms*.02;if(slow>30&&dprK>.6&&!FAST){dprK*=.8;slow=16;fast=0;resize()}else if(dprK<1&&slow<18.5&&T.mode!='c'){if(++fast>600){fast=-1800;dprK=Math.min(1,dprK*1.25);resize()}}else if(fast>0)fast=0}
  if(!M||!H||!el('title').hidden)return;
- var g=V.glT?1-(now-V.glT)/900:0;R.glitch=Math.max(0,g);if(!M.base&&T.max&&!T.over){var f=T.time/T.max;if(f<.25)R.glitch=Math.max(R.glitch,(.25-f)*.6*(Math.sin(now/700)>.55?1:.15))}
+ var g=V.glT?1-(now-V.glT)/900:0;R.glitch=Math.max(0,g);
  R.flash=V.flashT?Math.max(0,1-(now-V.flashT)/500):0;R.sat=H.hp<H.max*.3?.55:1;
- if(KEYS.size&&!UI.busy()){var d=14/V.cam.z,cx=0,cy=0;if(KEYS.has('ArrowLeft')||KEYS.has('KeyA'))cx-=d;if(KEYS.has('ArrowRight')||KEYS.has('KeyD'))cx+=d;if(KEYS.has('ArrowUp')||KEYS.has('KeyW'))cy-=d;if(KEYS.has('ArrowDown')||KEYS.has('KeyS'))cy+=d;if(cx||cy){V.cam.free=1;V.cam.tx+=cx;V.cam.ty+=cy}}
- if(T.mode=='x'&&T.stepCd>0&&(T.cdT==null||T.time<T.cdT-6)){T.stepCd--;T.cdT=T.time;UI.hud()}
+ if(KEYS.size&&!UI.busy()&&T.mode=='c'){var d=14/V.cam.z,cx=0,cy=0;if(KEYS.has('ArrowLeft')||KEYS.has('KeyA'))cx-=d;if(KEYS.has('ArrowRight')||KEYS.has('KeyD'))cx+=d;if(KEYS.has('ArrowUp')||KEYS.has('KeyW'))cy-=d;if(KEYS.has('ArrowDown')||KEYS.has('KeyS'))cy+=d;if(cx||cy){V.cam.free=1;V.cam.tx+=cx;V.cam.ty+=cy}}
+ if(T.mode=='x'&&T.stepCd>0&&(T.cdT==null||T.clk>T.cdT+6)){T.stepCd--;T.cdT=T.clk;UI.hud()}
+ if(!FAST){FREE.frame(ms/1000);FREE.button(now)}
  if(!window.NODRAW){hover();draw(now)}if(!M.base&&!T.busy&&!T.over)watch()}
 // сюжетные встречи по расстоянию
-function watch(){if(T.mode=='c'||UI.busy())return;for(var i=0;i<M.units.length;i++){var u=M.units[i];if(u.meetF&&!u.dead&&u.seen&&dist(u,H)<=u.meetR){var f=u.meetF;u.meetF=null;u.mark=0;H.mv=0;f(u);return}}(M.spots||[]).forEach(function(s,i){if(M.vis[s.y*M.w+s.x]&&dist(s,H)<=2){M.spots.splice(i,1);H.mv=0;s.f(null)}})}
+function watch(){if(T.mode=='c'||UI.busy())return;for(var i=0;i<M.units.length;i++){var u=M.units[i];if(u.meetF&&!u.dead&&u.seen&&dist(u,H)<=u.meetR){var f=u.meetF;u.meetF=null;u.mark=0;FREE.stop();f(u);return}}(M.spots||[]).forEach(function(s,i){if(M.vis[s.y*M.w+s.x]&&dist(s,H)<=2){M.spots.splice(i,1);FREE.stop();s.f(null)}})}
 // ---------- мышь
 var MS={x:-1,y:-1,in:0},KEYS=new Set(),drag=null;
 function can(p){if(p.gone||p.done||p.hide)return false;return M.base?!!p.act:!!(p.goal||p.loot||p.srch||p.relay||p.exit&&!p.warp)}
@@ -57,30 +58,27 @@ function pickAt(sx,sy,exact){var m=MOB?15:5,c=scr2cell(sx,sy),k,r,h,L=[],here=fu
  if(!flr)for(k=0;k<L.length;k++)if(L[k].d&&quadIn(doorQuad(L[k].d,1),c.wx,c.wy))return out(L[k]);return null}
 function pickProp(sx,sy){var a=pickAt(sx,sy);return a&&a.p||null}
 function dirtyHover(){hvK=''}
-// дальняя дорога: в обход, через несколько дверей, в невиданное или по стёртому полу. Одного нажатия на неё мало
-function detour(P){if(!P||!P.length||M.base||T.mode=='c')return '';var n=P.length,z=P[n-1],D=Math.max(Math.abs(z[0]-H.x),Math.abs(z[1]-H.y)),un=0,dr=0,er=0;P.forEach(function(p,k){var i=p[1]*M.w+p[0];if(!M.seen[i])un++;if(k<n-1&&doorAt(p[0],p[1]))dr++;if(M.er[i])er++});
- if(er&&!M.er[H.y*M.w+H.x])return 'По стёртому полу';if(un>1)return 'Через неразведанное';if(n>5&&n>1.6*D+3)return 'Путь в обход';if(dr>1)return 'Через другие комнаты';return n>17?'Далеко':''}
-function samePend(k,o){return !!k&&(k===o||Array.isArray(k)&&Array.isArray(o)&&Math.abs(k[0]-o[0])<2&&Math.abs(k[1]-o[1])<2)}
-// true — путь только показан, идти рано: ждём второго нажатия. o — клетка [x,y] или вещь/человек
-function askWay(P,o){var w=V.noask?'':detour(P),n=performance.now(),s=V.pend;V.pend=null;if(!w||s&&samePend(s.k,o)&&n-s.t<9000)return false;
- var a=P.length,t=a+' '+pl(a,'шаг','шага','шагов');V.pend={k:o,P:P.map(function(q){return[q[0],q[1],0]}),t:n,w:w,s:t};hvK='';if(UI.pend)UI.pend(o);else{UI.toast(w+': '+t+'. Щёлкните ещё раз, чтобы идти');SND.play('ui',.5)}return true}
+// вне боя герой идёт по первому нажатию, без переспросов
+function askWay(){return false}
 // отклик в точке нажатия
 function tapFx(x,y){if(!M||UI.busy())return;var c=scr2cell(x,y);V.tap={x:c.wx,y:c.wy,s:performance.now()}}
 
 function hover(){var live=MS.in&&!UI.busy()&&!T.busy&&!drag&&(T.mode!='c'||HT)&&!T.over;if(!live){V.hover=null;V.hovU=null;V.hov=null;V.hovD=null;V.path=null;V.hit=null;V.aoe=null;hvK='';return}
- var c=scr2cell(MS.x,MS.y),u=pickUnit(MS.x,MS.y);if(u===H||u&&u.ally)u=null;var at=u&&(u.team||u.npc)?null:pickAt(MS.x,MS.y),p=at&&at.p||null,dr=!V.aim&&at&&at.d||null;if(dr)c={x:dr.x,y:dr.y};var key=[c.x,c.y,dr?1:0,u&&u.id,p&&M.props.indexOf(p),H.x,H.y,H.ap|0,H.crouch,T.mode,G.eq.cur,V.aim&&(V.aim.id||'s')].join();if(key==hvK)return;hvK=key;
+ var c=scr2cell(MS.x,MS.y),u=pickUnit(MS.x,MS.y);if(u===H||u&&u.ally)u=null;var at=u&&(u.team||u.npc)?null:pickAt(MS.x,MS.y),p=at&&at.p||null,dr=!V.aim&&at&&at.d||null;if(dr)c={x:dr.x,y:dr.y};var key=[c.x,c.y,dr?1:0,u&&u.id,p&&M.props.indexOf(p),H.x,H.y,H.ap|0,H.crouch,T.mode,G.eq.cur,u&&u.hp,V.aim&&(V.aim.id||'s')].join();if(key==hvK)return;hvK=key;
  V.hover={x:c.x,y:c.y};if(V.pend&&performance.now()-V.pend.t>9000)V.pend=null;V.hovU=u;V.hov=p;V.hovD=dr;V.path=null;V.hit=null;V.aoe=null;var cost=0,cur='default';
  if(p)p.lb0=lbl(p);
  if(V.aim){cur='crosshair';if(V.aim.step)V.aoe={x:c.x,y:c.y,r:0,ok:Math.max(Math.abs(c.x-H.x),Math.abs(c.y-H.y))<=5&&M.in(c.x,c.y)&&pass(H,c.x,c.y)};else{var t=IT[V.aim.id];V.aoe=t.use=='patch'?{x:c.x,y:c.y,r:0,ok:Math.max(Math.abs(c.x-H.x),Math.abs(c.y-H.y))==1}:{x:c.x,y:c.y,r:2+(G.perks.t3?1:0),ok:dist(H,c)<=(M.rule=='light'?11:8)&&M.in(c.x,c.y)&&line(H.x,H.y,c.x,c.y)}}}
- else if(u&&u.team&&!u.npc){cur='crosshair';var w=wdef(H),h=hitCh(H,u),d=dmgRange(H,u);cost=apCost(H);if(reach(H,u))V.hit={p:h.p,t:d[0]+'–'+d[1]+(T.mode=='c'?' · '+cost+' ОД':'')+(!w.melee&&coverOf(H,u)?coverOf(H,u)>1?' · за стеной':' · в укрытии':'')};else{V.hit={p:h.p,t:w.melee?'подойти и ударить':'нет линии огня'};if(!w.melee)V.hit.p=0}}
+ else if(u&&u.team&&!u.npc){cur='crosshair';var w=wdef(H),h=hitCh(H,u),d=dmgRange(H,u);cost=apCost(H);if(reach(H,u))V.hit={p:h.p,d:volley(H,u),no:'не достать',t:(T.mode=='c'?cost+' ОД':'удар')+(!w.melee&&coverOf(H,u)?coverOf(H,u)>1?' · за стеной':' · в укрытии':'')};else{V.hit={p:h.p,d:w.melee?volley(H,u):0,no:'—',t:w.melee?'подойти и ударить':'нет линии огня'};if(!w.melee)V.hit.p=0}}
  else if(p||u){cur='pointer';if(V.pend&&V.pend.k===(p||u))V.path=V.pend.P}
  else if(M.in(c.x,c.y)&&M.seen[c.y*M.w+c.x]){var F=flood(H,T.mode=='c'?H.ap+(H.free||0)+6:600),P=pathTo(F,c.x,c.y);V.blk=null;if(!P&&T.mode!='c'){var pb=pathBlk(flood(H,600,0,1),c.x,c.y);if(pb&&pb.u){P=pb.p;V.blk=pb.u}}if(P&&P.length&&!unitAt(c.x,c.y)){P.forEach(function(q){q[2]=Math.max(0,F.d[q[1]*M.w+q[0]]-(T.mode=='c'?H.free||0:0))});V.path=P;cost=P[P.length-1][2];cur='pointer'}}
  el('gl').style.cursor=cur;var pv=T.mode=='c'?Math.min(Math.floor(H.ap),Math.ceil(cost)):0;if(pv!=T.pv){T.pv=pv;UI.hud()}}
 el('gl').addEventListener('mousemove',function(e){MS.x=e.clientX;MS.y=e.clientY;MS.in=1;if(drag){var z=V.cam.z;V.cam.free=1;V.cam.tx=drag.cx-(e.clientX-drag.x)/z;V.cam.ty=drag.cy-(e.clientY-drag.y)/z}});
 el('gl').addEventListener('mouseleave',function(){MS.in=0});
-el('gl').addEventListener('mousedown',function(e){SND.un();MS.x=e.clientX;MS.y=e.clientY;MS.in=1;if(e.button==1){drag={x:e.clientX,y:e.clientY,cx:V.cam.x,cy:V.cam.y};e.preventDefault();return}if(!M||UI.busy())return;if(e.button==2)rclick();else if(e.button==0){tapFx(e.clientX,e.clientY);click()}});
+el('gl').addEventListener('mousedown',function(e){SND.un();MS.x=e.clientX;MS.y=e.clientY;MS.in=1;if(e.button==1){drag={x:e.clientX,y:e.clientY,cx:V.cam.x,cy:V.cam.y};e.preventDefault();return}if(!M||UI.busy())return;if(e.button==2)rclick();else if(e.button==0){tapFx(e.clientX,e.clientY);click();FREE.press()}});
 addEventListener('mouseup',function(e){if(e.button==1)drag=null});addEventListener('contextmenu',function(e){e.preventDefault()});
 el('gl').addEventListener('wheel',function(e){V.cam.z=Math.max(.55,Math.min(1.9,V.cam.z*(e.deltaY>0?.9:1.11)));dirtyHover()},{passive:true});
+// кого толкнём: под курсором, иначе ближайший вплотную
+function shoveAim(){if(canShove(V.hovU))return V.hovU;return foes().filter(function(u){return canShove(u)&&(u.seen||u.al)}).sort(function(a,b){return(b.plan?1:0)-(a.plan?1:0)||(shoveTo(b).k!='go')-(shoveTo(a).k!='go')})[0]||null}
 function rclick(){if(V.aim){V.aim=null;V.aoe=null;dirtyHover();return}hvK='';hover();var u=V.hovU;if(u&&u.team&&!u.npc&&heroCan())UI.open('parts',u)}
 function click(){el('ban').className='';if(T.busy){if(T.mode!='c'&&H.mv)T.stop=1;return}if(T.mode=='c'&&!HT)return;if(!MOB&&!V.aim&&UI.gTap&&UI.gTap(MS.x,MS.y))return;hvK='';hover();var c=V.hover;if(!c)return;
  if(V.aim){var a=V.aim;if(a.step)impStep(c.x,c.y);else throwAt(c.x,c.y);dirtyHover();return}
@@ -97,89 +95,93 @@ async function goTalk(u){if(u.evu){var ef=u.meetF;if(!ef||T.mode=='c')return;if(
 async function use(p){if(!await approach(p)||T.over||!can(p))return;H.dir=dirOf(Math.sign(Math.round(p.cx-H.x))||0,Math.sign(Math.round(p.cy-H.y))||(p.cx==H.x?1:0))||H.dir;
  if(M.base)return useBase(p);
  if(p.exit)return leave(0);if(p.relay)return p.on?leave(1):relayOn(p);
- var c=T.mode=='c',n=p.goal?3:p.safe?4:2;await act(c?Math.min(4,n):0,async function(){play(H,'use');SND.play(p.safe?'drawer':p.goal?'cloth':'drawer',.7);await wait(p.safe?700:420);if(!c)tick(n);if(T.over)return;
+ var c=T.mode=='c',n=p.goal?3:p.safe?4:2;await act(c?Math.min(4,n):0,async function(){play(H,'use');SND.play(p.safe?'drawer':p.goal?'cloth':'drawer',.7);await wait(p.safe?460:240);if(!c)tick(n);if(T.over)return;
   if(p.goal){p.done=1;p.hl=0;SND.play('goal');if(M.c0.id=='t0'){takeItem('l_parcel');G.inv=G.inv.filter(function(i){return i.id!='l_parcel'})}else{addItem(newItem(p.goal));if(p.n=='chest')p.n='chest_open';flt(H,'+ '+IT[p.goal].n,'#f0c060',1);L('Найдено: '+IT[p.goal].n+'.','good')}return}
   if(p.safe&&!G.perks.t1)noise(p.x,p.y,7,'сейф');
-  if(!p.items)p.items=p.loot?lootFor(p):searchFor();var left=[],got=[];p.items.forEach(function(i){if(typeof i=='number'){G.money+=i;got.push(i+' ₽');SND.play('coin',.5);return}if(IT[i.id].k=='w'){var k=G.eq.w.indexOf(null);if(k>=0){G.eq.w[k]=i;got.push(IT[i.id].n);needHero().then(heroSprite);return}}if(addItem(i))got.push(IT[i.id].n+(i.q>1?' ×'+i.q:''));else left.push(i)});p.items=left;
-  if(got.length){flt(H,'+ '+X(got[0])+(got.length>1?' и ещё '+(got.length-1):''),'#f0c060');L('Найдено: '+X(got.join(', '))+'.','good');SND.play('pick')}if(left.length){UI.toast('Рюкзак полон (I)','bad');return}if(!got.length)L('Пусто.','dim');p.done=1;p.hl=0;if(p.n=='chest')p.n='chest_open'});
+  if(!p.items)p.items=p.loot?lootFor(p):searchFor();var left=[],got=[],gi=[];p.items.forEach(function(i){if(window.GEAR){if(GEAR.auto(i)){got.push(IT[i.id].n);gi.push([i,1]);return}}if(typeof i=='number'){G.money+=i;got.push(i+' ₽');SND.play('coin',.5);return}if(IT[i.id].k=='w'){var k=G.eq.w.indexOf(null);if(k>=0){G.eq.w[k]=i;got.push(IT[i.id].n);gi.push([i,1]);needHero().then(heroSprite);return}}if(addItem(i)){got.push(IT[i.id].n+(i.q>1?' ×'+i.q:''));gi.push([i,0])}else left.push(i)});p.items=left;
+  if(got.length){if(UI.picks)UI.picks(gi,got);L('Найдено: '+X(got.join(', '))+'.','good');SND.play('pick')}if(left.length){UI.toast('Рюкзак полон (I)','bad');return}if(!got.length)L('Пусто.','dim');p.done=1;p.hl=0;if(p.n=='chest')p.n='chest_open'});
  UI.hud();dirtyHover();if(p.goal&&p.done&&!T.over&&!p.told){p.told=1;T.busy++;try{var f=STORY.goal[M.c0.id];if(f)await f();else L('Заказ у вас. Возвращайтесь к двери.','good')}finally{T.busy--}detect();if(T.want&&T.mode!='c')startCombat();refreshRange();UI.hud()}else if(T.want&&T.mode!='c'&&!T.over)startCombat()}
 function ammoFor(){var a=[];G.eq.w.concat(G.inv).forEach(function(i){if(i&&IT[i.id].ammo)a.push(IT[i.id].ammo)});return a.length?pick(Math.random,a):'ammo_p'}
 var AQ={ammo_p:[6,14],ammo_s:[3,6],ammo_r:[3,6],battery:[2,4]};
-function lootFor(p){if(M.c0.id=='t0')return[newItem('pistol'),newItem('ammo_p',18),newItem('medkit',1)];var r=[newItem(pick(Math.random,LOOT))],a=ammoFor(),t=p.loot+(p.safe?1:0)+(M.c0.lvl>2?1:0);r.push(newItem(a,ri(AQ[a][0],AQ[a][1])));if(chance(55))r.push(newItem('parts',ri(2,5)));if(chance(30+t*12))r.push(newItem(pick(Math.random,['medkit','stim','flash','frag','coil','patch','fixage'])));if(t>1&&chance(55))r.push(newItem(pick(Math.random,LOOT)));if(t>2&&chance(22))r.push(newItem(pick(Math.random,['blade','smg','shotgun','rifle','taser','baton','eraser']),1,{dur:ri(55,95)}));if(p.safe)r.push(ri(20,55));return r}
-function searchFor(){if(chance(22))return[];var r=[],a=ammoFor();if(chance(50))r.push(newItem('parts',ri(1,4)));else if(chance(55))r.push(newItem(a,ri(2,Math.ceil(AQ[a][1]/2))));else if(chance(35))r.push(newItem(pick(Math.random,['medkit','stim','patch'])));else r.push(ri(5,22));return r}
+function lootFor(p){if(M.c0.id=='t0')return[newItem('pistol'),newItem('ammo_p',18),newItem('medkit',1)];var r=[newItem(pick(Math.random,LOOT))],a=ammoFor(),t=p.loot+(p.safe?1:0)+(M.c0.lvl>2?1:0);r.push(newItem(a,ri(AQ[a][0],AQ[a][1])));if(chance(55))r.push(newItem('parts',ri(2,5)));if(chance(30+t*12))r.push(newItem(pick(Math.random,['medkit','stim','flash','frag','coil','patch','fixage'])));if(t>1&&chance(55))r.push(newItem(pick(Math.random,LOOT)));if(t>2&&chance(22))r.push(newItem(pick(Math.random,['blade','smg','shotgun','rifle','taser','baton','eraser']),1,{dur:ri(55,95)}));if(p.safe)r.push(ri(20,55));if(M.rule=='hunger'){r.push(newItem(pick(Math.random,LOOT)));if(chance(40))r.push(newItem(pick(Math.random,['medkit','fixage','parts']),1))}return r}
+function searchFor(){if(chance(22-gx('luck')*.6))return[];var r=[],a=ammoFor();if(chance(50))r.push(newItem('parts',ri(1,4)));else if(chance(55))r.push(newItem(a,ri(2,Math.ceil(AQ[a][1]/2))));else if(chance(35))r.push(newItem(pick(Math.random,['medkit','stim','patch'])));else r.push(ri(5,22));return r}
 function relayOn(p){return act(T.mode=='c'?4:0,async function(){play(H,'use');await wait(500);if(T.mode!='c')tick(3);if(T.over)return;p.on=1;p.n='relay_on';p.hl=0;M.lights.push({x:p.cx,y:p.cy,c:LAMP.relay_on[0],r:LAMP.relay_on[1],z:1.3,p:p,fk:1});M.sl=null;SND.play('relay');V.fx.push({k:'ring',x:p.x,y:p.y,z:.6,s:performance.now(),d:1100,r:700,c:[1.2,.7,.2]});
   for(var y=0;y<M.h;y++)for(var x=0;x<M.w;x++)if(Math.hypot(x-p.x,y-p.y)<13&&M.f[y*M.w+x])M.seen[y*M.w+x]=1;
-  var add=(G.perks.t5?15:0)+(F('file')=='asya'?15:0);if(add){T.time=Math.min(T.max,T.time+add);flt(H,'+'+add+' тактов','#f0c060',1)}if(G.perks.t5)H.hp=Math.min(H.max,H.hp+12);
+  var add=12+(G.perks.t5?18:0)+(F('file')=='asya'?12:0);H.hp=Math.min(H.max,H.hp+add);H.bleed=0;flt(H,'+'+add,'#a8e0a0',1);if(G.perks.t5)M.props.forEach(function(q){if((q.loot||q.goal)&&!q.done)M.seen[q.y*M.w+q.x]=1});
   if(M.rule=='lie'&&!M.truth){M.truth=1;V.glT=performance.now();M.units.forEach(function(u){if(u.fake&&!u.dead){u.dead=1;u.gone=1;if(u.seen)fxPaper(u.x,u.y,14)}});if(M.warps)M.props=M.props.filter(function(q){return !q.warp});M.warps=null;L('Ретранслятор показал правду: ложные враги и двери рассыпались.','good')}
   gainXp(15);noise(p.x,p.y,6,'ретранслятор');relight(1);UI.tut('relay')}).then(function(){UI.hud();dirtyHover();if(T.want&&T.mode!='c'&&!T.over)startCombat()})}
 // ---------- вылазка
-function boardList(){var s=G.step,L=[];if(s=='t0')return[CON.t0];if(/^c\d$/.test(s)&&G.flags[s+'talk'])L.push(CON[s]);if(s=='fin'&&G.flags.finTalk)L.push(CON.fin);if(G.runs>0||s!='c1'){if(!G.offers)mkOffers();L=L.concat(G.offers.map(mkCon))}return L}
-function mkOffers(){var th=Object.keys(RNDN).sort(function(){return Math.random()-.5}),ru=['noise','dark','light','lie','none','wind','hunger','rise'].sort(function(){return Math.random()-.5}),b=Math.min(5,Math.max({t0:0,c1:0,c1b:0,c2:1,c2b:1,c3:2,c3b:2,c4:3,c4b:3}[G.step]||(G.step=='fin'||G.step=='end'?4:0),(G.stats.ok||0)/3|0));G.offers=[0,1].map(function(i){return{t:th[i],r:ru[i],n:ri(0,2),l:i?Math.max(1,Math.min(5,b+1)):Math.max(1,b-1),k:pick(Math.random,['goal','kills','relay']),g:pick(Math.random,LOOT),s:ri(1,1e8)}})}
-function mkCon(o){var e=['nabrosok','skrepka','nabrosok','klyaksa','nabrosok','skrepka','klyaksa'].slice(0,4+(o.l>2?2:1));if(o.l>1)e.push(o.t=='archive'||o.t=='hospital'?'korrektor':'marauder');if(o.l>2)e.push(o.t=='factory'?'lastik':'collector');if(o.l>3)e.push('korrektor','lastik');
- var c={id:'r',o:o,n:RNDN[o.t][o.n],theme:o.t,rule:o.r,lvl:o.l,time:o.r=='lie'?230:210,bg:THEMEBG[o.t],pay:80+o.l*45,en:e,relays:2,loot:7,fakes:o.r=='lie'?4:0,seed:o.s};
+function boardList(){var s=G.step,L=[];if(s=='t0')return[CON.t0];if(/^c\d$/.test(s)&&G.flags[s+'talk'])L.push(CON[s]);if(s=='fin'&&G.flags.finTalk)L.push(CON.fin);if(/^d\d$/.test(s)&&G.flags[s+'talk'])L.push(CON[s]);if(s=='dfin'&&G.flags.dfTalk)L.push(CON.dfin);if(G.runs>0||s!='c1'){if(!G.offers)mkOffers();L=L.concat(G.offers.map(mkCon))}return L}
+function mkOffers(){var th=Object.keys(RNDN).sort(function(){return Math.random()-.5}),ru=['noise','dark','light','lie','none','wind','hunger','rise'].sort(function(){return Math.random()-.5}),b=Math.min(5,Math.max({t0:0,c1:0,c1b:0,c2:1,c2b:1,c3:2,c3b:2,c4:3,c4b:3}[G.step]||(/^(fin|end|d)/.test(G.step)?4:0),(G.stats.ok||0)/3|0));G.offers=[0,1].map(function(i){return{t:th[i],r:ru[i],n:ri(0,2),l:i?Math.max(1,Math.min(5,b+1)):Math.max(1,b-1),k:pick(Math.random,['goal','pick','relay']),g:pick(Math.random,LOOT),s:ri(1,1e8)}})}
+function mkCon(o){var e=['nabrosok','skrepka','nabrosok','klyaksa','nabrosok','skrepka','klyaksa'].slice(0,o.l<3?2:3);if(o.l>1)e.push(o.t=='archive'||o.t=='hospital'?'korrektor':'marauder');if(o.l>4)e.push(o.t=='factory'?'lastik':'collector');
+ var c={id:'r',o:o,n:RNDN[o.t][o.n],theme:o.t,rule:o.r,lvl:o.l,time:(o.t=='flat'?210:o.l>2?300:230)+(o.r=='lie'?20:0),bg:THEMEBG[o.t],pay:80+o.l*45,en:e,relays:2,loot:7,fakes:o.r=='lie'?4:0,seed:o.s};
  // первый уровень мягче: новичок приходит без умений (docs/BALANCE.md, «Первый бой»)
- if(o.l==1){c.en=e=e.slice(0,4);c.weak=.75;if(o.t=='hospital'||o.t=='archive')c.time+=40}
- if(o.k=='goal'){c.goal=o.g;c.txt='Скупщик ждёт вещь: '+IT[o.g].n.toLowerCase()+'.'}else if(o.k=='kills'){c.kills=o.l==1?3:Math.min(4+(o.l>2?1:0),e.length);c.txt='Зачистка. Стереть '+c.kills+' врагов и вернуться.'}else{c.needRelay=2;c.txt='Поставить на связь два ретранслятора.'}return c}
-function reset(){Object.assign(T,{mode:'x',busy:0,time:0,max:1,round:0,phase:'',stop:0,free:0,killAp:0,second:0,over:0,want:0,er:0,kills:0,carry:0,saved:0,inter:0,stepCd:0,cdT:null,bd:0,pv:0,dlg:0,'w0.5':0,'w0.25':0,'w0.1':0});HT=null;UI.order&&UI.order();V.fx=[];V.parts=[];V.fl=[];V.bub=[];V.aim=null;V.aoe=null;V.range=null;V.path=null;V.hov=V.hovU=V.hovD=V.hover=V.tg=V.dst=V.tap=null;V.glT=0;V.flashT=0;V.trauma=0;V.cam.free=0;V.cam.lock=0;document.body.classList.remove('fight','off')}
+ if(o.l==1){c.en=e=e.slice(0,2);c.weak=.75;if(o.t=='hospital'||o.t=='archive')c.time+=40}
+ if(o.k=='goal'){c.goal=o.g;c.txt='Скупщик ждёт вещь: '+IT[o.g].n.toLowerCase()+'.'}else if(o.k=='pick'||o.k=='kills'){c.pick=o.l==1?4:o.l<4?5:6;c.txt='Собрать '+c.pick+' негативов: Лука Ильич клеит из них карту города.'}else{c.needRelay=2;c.txt='Поставить на связь два ретранслятора.'}return c}
+function reset(){Object.assign(T,{mode:'x',busy:0,time:1,max:1,clk:0,round:0,phase:'',stop:0,free:0,killAp:0,second:0,over:0,want:0,er:0,kills:0,carry:0,saved:0,inter:0,stepCd:0,cdT:null,bd:0,pv:0,dlg:0,'w0.5':0,'w0.25':0,'w0.1':0});HT=null;UI.order&&UI.order();V.fx=[];V.parts=[];V.fl=[];V.bub=[];V.aim=null;V.aoe=null;V.range=null;V.path=null;V.hov=V.hovU=V.hovD=V.hover=V.tg=V.dst=V.tap=null;V.glT=0;V.flashT=0;V.trauma=0;V.cam.free=0;V.cam.lock=0;document.body.classList.remove('fight','off')}
 async function startRun(c){if(T.starting)return;T.starting=1;try{return await startRun0(c)}catch(e){(window.ERR=window.ERR||[]).push('startRun '+(e&&e.stack||e));UI.cardOff();T.busy=0;UI.toast('Слой не открылся. Попробуйте ещё раз','bad');if(c.id=='t0')toTitle();else await toBase(1);await UI.fade(0)}finally{T.starting=0}}
 async function startRun0(c){SND.play('door47');V.glT=performance.now();await UI.fade(1,1);UI.card(c);await UI.fade(0,1);var t0=performance.now(),Q;
- var seed=c.seed||(Math.random()*1e9|0);Q=genMap(c,seed);var sf=c.story&&G.sf&&G.sf[c.id]||0;
+ var seed=c.seed||(Math.random()*1e9|0);Q=genMap(c,seed);var sf=0;
  for(var z=0;z<sf&&z<3;z++){var zi=-1;Q.units.forEach(function(u,i){if(!u.guard&&!u.fake)zi=i});if(zi>=0&&Q.units.length>3)Q.units.splice(zi,1)}
- var ks=Q.units.map(function(u){return EN[u.k].at}),wants=['props'].concat(heroAtl(),ks);if(F('rita')||c.id=='c2')wants.push('rita');if(c.id=='c3'||c.id=='c4'||G.debt>DEBT_MAX)wants.push('collector');if(c.id=='c4')wants.push('marta');if(c.id=='fin')wants.push(G.sex=='f'?'first_f':'first');if(c.id=='t0')wants.push('nabrosok');var ec=G.echo&&!c.story;var evL=evFor(c);evL.forEach(function(k){if(EVENTS[k].at)wants.push(EVENTS[k].at)});if(ec)wants.push((G.sex=='f'?'v_':'w_')+'pistol');
+ var ks=Q.units.map(function(u){return EN[u.k].at}),wants=['props'].concat(heroAtl(),ks);if(F('rita')||c.id=='c2')wants.push('rita');if(c.id=='c3'||c.id=='c4')wants.push('collector');if(c.id=='c4')wants.push('marta');if(c.id=='fin')wants.push(G.sex=='f'?'first_f':'first');if(c.wants)wants=wants.concat(c.wants);if(c.id=='t0')wants.push('nabrosok');var evL=evFor(c);evL.forEach(function(k){if(EVENTS[k].at)wants.push(EVENTS[k].at)});
  await atlases(wants,1);reset();M=Q;initMapArrays();var P=M.units;M.units=[];H=mkHero(M.start.x,M.start.y);H.hp=Math.max(12,Math.min(H.max,G.hp));M.units.push(H);heroSprite();T.sf=sf;
- P.forEach(function(p){var u=mkUnit(p.k,p.x,p.y);u.al=0;u.guard=p.guard;if(c.weak)u.hp=u.max=Math.round(u.max*c.weak);if(p.fake){u.fake=1;u.hp=u.max=1}else if(c.id=='r'&&chance(4+c.lvl*7)||(c.id=='c3'||c.id=='c4'||c.id=='fin')&&!u.guard&&chance(12))affix(u,pick(Math.random,Object.keys(AFF)));ease(u);M.units.push(u)});
- T.max=T.time=Math.round((c.time+Math.min(60,Math.max(0,sf-1)*20))*(G.perks.p2?1.2:1)*(G.eq.a&&IT[G.eq.a.id].tm&&G.eq.a.dur>0?1.15:1));
+ P.forEach(function(p){var u=mkUnit(p.k,p.x,p.y);u.al=0;u.guard=p.guard;['pat','sleep','dir','boss','tag','hold','ver'].forEach(function(q){if(p[q]!=null)u[q]=p[q]});if(u.sleep)u.crouch=1;if(c.weak)u.hp=u.max=Math.round(u.max*c.weak);if(p.fake){u.fake=1;u.hp=u.max=1}else if(c.id=='r'&&chance(6+c.lvl*8)||(c.id=='c3'||c.id=='c4'||c.id=='fin')&&!u.guard&&chance(12))affix(u,pick(Math.random,Object.keys(AFF)));ease(u);M.units.push(u)});
+ T.max=T.time=1;T.clk=0;
  M.warps=null;M.props.forEach(function(p){if(p.warp){M.warps=M.warps||{};M.warps[p.y*M.w+p.x]=p.warp}});
- if(F('rita')&&c.id!='c2'&&c.id!='fin'){var fr=beside();if(fr){var r=mkUnit('rita',fr[0],fr[1]);r.team=0;r.ally=1;r.al=1;M.units.push(r)}}
+ if(F('rita')&&c.id!='c2'&&c.id!='fin'&&(!F('ch2')||CH2.state.ritaHome())){var fr=beside();if(fr){var r=mkUnit('rita',fr[0],fr[1]);r.team=0;r.ally=1;r.al=1;M.units.push(r)}}
  if(c.id=='c2'&&M.ritaAt&&!F('rita')){r=mkUnit('rita',M.ritaAt[0],M.ritaAt[1]);r.team=0;r.npc=1;r.meetR=6;r.meetF=ritaJoin;M.units.push(r)}else if(c.id=='c2'&&F('rita')){fr=beside();r=mkUnit('rita',fr[0],fr[1]);r.team=0;r.ally=1;M.units.push(r)}
  if(c.id=='fin'){var q=M.free(M.goalRoom,3)||M.goalRoom.p,bo=mkUnit('first',q[0],q[1]);ease(bo);bo.npc=1;bo.al=0;bo.meetR=9;bo.meetF=function(u){u.npc=0;if(!F('bossMet'))return bossScene(u);say('first','Опять ты. Ну входи.').then(function(){alert(u);u.al=1;startCombat()})};M.units.push(bo)}T.bossDown=bossDown;
- if(ec){q=M.spot(1,6);if(q){var e=mkUnit('echo',q[0],q[1]);e.al=0;e.items=G.echo;e.onDie=function(){G.echo=null;jr('Эхо стёрто. Вещи снова мои.')};M.units.push(e);T.echo=1}}
- if(G.debt>DEBT_MAX&&c.id!='fin'){for(var i=0;i<(G.debt>800?2:1);i++){q=M.spot(M.far.length>>1,8);if(q){e=mkUnit('collector',q[0],q[1]);e.al=0;M.units.push(e)}}T.coll=1}else T.coll=0;
+ T.coll=0;M.units.forEach(function(u){u.hx=u.x;u.hy=u.y;u.hd=u.dir;u.hs=u.sleep});
  if(c.id=='t0'){G.inv=[newItem('l_parcel')]}
  evPlace(evL);
- T.inv0=G.inv.length;H.dir=4;M.fresh=1;relight(1);camTo(H,1);V.last=performance.now();G.log0=0;
- var need=FAST?0:1700-(performance.now()-t0);if(need>0)await wait(need);await UI.fade(1,1);UI.cardOff();SND.music(c.id=='fin'?'final':'layer');SND.loop({wind_loop:c.theme=='yard'?.28:.12});el('log').innerHTML='';UI.hud();await UI.fade(0,1);T.starting=0;
- L(c.n+'. '+RULE[c.rule].n+'.','dim');if(T.coll)UI.toast('Долг выше '+DEBT_MAX+' ₽: в слое взыскатели','bad');if(ec&&T.echo)UI.toast('Где-то здесь бродит ваше Эхо','bad');T.echo=0;
+ if(M.lv&&M.lv.start)M.lv.start(M);if(window.placeFinds)placeFinds();T.inv0=G.inv.length;H.dir=4;M.fresh=1;relight(1);camTo(H,1);V.last=performance.now();G.log0=0;
+ var need=FAST?0:1700-(performance.now()-t0);if(need>0)await wait(need);await UI.fade(1,1);UI.cardOff();SND.music(/fin$/.test(c.id)?'final':'layer');SND.loop({wind_loop:c.theme=='yard'?.28:.12});el('log').innerHTML='';UI.hud();await UI.fade(0,1);T.starting=0;
+ L(c.n+'. '+RULE[c.rule].n+'.','dim');
  T.busy++;try{var f=STORY.start[c.id];if(f&&!F('st_'+c.id)){F('st_'+c.id,1);await f()}else if(c.id=='r')UI.tut({noise:'noise',light:'jump',lie:'lie',wind:'wind',hunger:'hunger',rise:'rise'}[c.rule]||'move')}finally{T.busy--}UI.hud();window.INRUN=1}
 // напарница встаёт сбоку на экране, а не за спиной
 function beside(){var L=[[1,-1],[-1,1],[1,0],[0,1],[2,-1],[-1,2]];for(var i=0;i<L.length;i++){var x=H.x+L[i][0],y=H.y+L[i][1];if(M.in(x,y)&&pass(H,x,y)&&!unitAt(x,y)&&!doorAt(x,y)&&M.D[M.i(x,y)]>=0&&M.D[M.i(x,y)]<6)return[x,y]}return freeNear(H.x,H.y,2)}
 // провал в сюжетном слое помнится: враги там слабее на 12 % за попытку, до −48 %
 function ease(u){if(T.sf&&u.max>1)u.hp=u.max=Math.max(1,Math.round(u.max*(1-.12*Math.min(4,T.sf))));return u}
-function okRun(){var c=M.c0;if(c.id=='fin')return false;if(c.goal&&!(M.goal&&M.goal.done))return false;if(c.needRelay&&M.relays.filter(function(p){return p.on}).length<c.needRelay)return false;if(c.kills&&(T.kills||0)<c.kills)return false;return true}
+function okRun(){var c=M.c0;if(c.id=='fin'||c.id=='dfin')return false;if(c.goal&&!(M.goal&&M.goal.done))return false;if(c.needRelay&&M.relays.filter(function(p){return p.on}).length<c.needRelay)return false;if(c.kills&&(T.kills||0)<c.kills)return false;if(c.pick&&(T.picked||0)<c.pick)return false;return true}
 async function leave(rel){if(!heroCan())return;if(T.mode=='c'&&foes().some(function(u){return u.al&&adj(u,H)})){UI.toast('Враг вплотную: дверь не открыть','bad');return}
- var ok=okRun(),id=M.c0.id;if(!ok){if(id=='t0'){UI.toast('Сначала оставьте посылку','bad');return}T.busy++;await say(null,'Заказ не выполнен. Если уйти сейчас, найденное останется у вас, но слой закроется.');var a=await ask(['Остаться','Уйти без заказа']);T.busy--;if(a==0){refreshRange();return}}
+ var ok=okRun(),id=M.c0.id;if(!ok){if(id=='t0'){UI.toast('Сначала оставьте посылку','bad');return}T.busy++;await say(null,'Заказ не выполнен. Если уйти сейчас, найденное останется у вас, заказ подождёт.');var a=await ask(['Остаться','Уйти без заказа']);T.busy--;if(a==0){refreshRange();return}}
  if(ok&&id=='c2'&&!F('rita')){var ru=M.units.filter(function(u){return u.k=='rita'})[0];if(!ru){ru=mkUnit('rita',H.x,H.y);ru.team=0;M.units.push(ru)}var rp=freeNear(H.x,H.y,2);if(rp){ru.x=ru.fx=rp[0];ru.y=ru.fy=rp[1]}ru.meetF=null;ru.seen=1;face(ru,H);face(H,ru);await ritaJoin(ru)}
  T.over=1;T.busy++;SND.play('door');V.glT=performance.now();if(HT){var r=HT;HT=null;r()}G.hp=Math.max(1,Math.round(H.hp));var c=M.c0,rows=[],n0=G.stats.runs;
  if(!ok)G.inv=G.inv.filter(function(i){return IT[i.id].k!='q'});
  if(c.story){if(ok&&id!='t0'){G.done[id]=1;G.step=id+'b'}rows.push(['Заказ',ok?'выполнен':'не выполнен'])}
  else if(ok){if(c.goal)takeItem(c.goal);G.money+=c.pay;rows.push(['Заказ выполнен','+'+c.pay+' ₽'])}else rows.push(['Заказ','не выполнен']);
- rows.push(['Стёрто врагов',T.kills||0]);if(T.time>0)rows.push(['Осталось тактов',Math.ceil(T.time)]);
+ if(ok&&M.opts)M.opts.forEach(function(q){if(q.done()){G.money+=q.rw||0;rows.push([X(q.t[0].toUpperCase()+q.t.slice(1)),'+'+q.rw+' ₽'])}});rows.push(['Стёрто врагов',T.kills||0]);if(T.kills===0)rows[rows.length-1]=['Никого не тронули','тихая вылазка'];
  if(ok){G.stats.ok=(G.stats.ok||0)+1;var xp=c.story?40:20+c.lvl*8;gainXp(xp);rows.push(['Опыт','+'+xp])}
  if(id!='t0')week(rows);G.hp=Math.min(hpMax(),Math.max(G.hp,1)+Math.round(hpMax()*.25));
  if(id!='t0')save('',1);await UI.fade(1,1);if(id=='t0'){return first()}UI.fade(0,1);await UI.result(true,ok?'Вылазка удалась':'Вы вернулись',rows);toBase()}
 async function first(){M=null;document.body.classList.add('off');G.hp=hpMax();G.stats.runs++;G.step='c1';G.flags.homeTalk=1;save();await UI.fade(0,1);await home1()}
 // первый разговор дома; если его прервали, «Продолжить» начинает его заново
 async function home1(){await toBase(1);await homeFirst();marks();UI.hud()}
-// таяние и недельная плата
-function week(rows){G.stats.runs++;G.day++;var gone=[],m=0;function mt(i){if(!i||!i.melt||i.fixd||i.r==G.runs)return true;i.dur-=ri(25,35)*(G.perks.p5?.5:1);m++;if(i.dur<=0){gone.push(IT[i.id].n);return false}return true}
- G.inv=G.inv.filter(mt);G.stash=G.stash.filter(mt);G.eq.w=G.eq.w.map(function(i){return mt(i)?i:null});if(gone.length){rows.push(['Растаяло',X(gone.join(', '))]);jr('Растаяло без закрепления: '+gone.join(', ')+'.')}else if(m)rows.push(['Тают без закрепления',m+' шт.']);
- G.runs++;G.offers=null;if(G.runs%2==0){var fee=40;for(var k in G.imps)if(G.imps[k])fee+=IMP[k].fee;var p=Math.min(G.money,fee);G.money-=p;G.debt=Math.max(G.debt,Math.min(900,G.debt+fee-p));rows.push(['Плата «Ортосу» за неделю','−'+fee+' ₽'+(p<fee?' (в долг '+(fee-p)+')':'')])}
- G.impOff=G.debt>DEBT_MAX?1:0;if(G.impOff)rows.push(['Долг выше '+DEBT_MAX+' ₽','импланты отключены'])}
+// день прошёл: новые двери на доске; ничего не тает и не дорожает
+function week(rows){G.stats.runs++;G.day++;G.runs++;G.offers=null}
 // соседи не дадут пропасть: минимум патронов, аптечка и целый нож
-function aid(rows){var g=[],a=0;G.eq.w.forEach(function(i){if(!i)return;var t=IT[i.id];if(i.dur<45&&!i.melt){i.dur=45;g.push('починен '+t.n)}if(t.ammo)a=t.ammo});
+function aid(rows){var g=[],a=0;G.eq.w.forEach(function(i){if(!i)return;var t=IT[i.id];i.dur=100;if(t.ammo)a=t.ammo});
  if(G.money<60){var an={ammo_p:24,ammo_s:10,ammo_r:10,battery:8}[a]||0;if(a&&count(a)<an){addItem(a,an-count(a));g.push('патроны')}if(!count('medkit')){addItem('medkit',2);g.push('аптечки ×2')}G.money=60;g.push('скинулись до 60 ₽')}else{var a1={ammo_p:12,ammo_s:6,ammo_r:5,battery:4}[a]||0;if(a&&count(a)<a1){addItem(a,a1-count(a));g.push('патроны')}if(!count('medkit')){addItem('medkit',1);g.push('аптечка')}}if(g.length)rows.push(['Соседи помогли',g.join(', ')])}
-async function fail(why){if(T.over)return;T.over=1;T.busy++;var c=M.c0;SND.play('eraser');V.glT=performance.now();if(why=='dead'){H.dead=1;H.dt=performance.now()}else fxPaper(H.x,H.y,60);await wait(1500);if(HT){var r=HT;HT=null;r()}
- await UI.fade(1,1);if(c.id=='t0'){var la=G.last;T.got=null;await UI.fade(0,1);await UI.result(false,why=='dead'?'Вас вынесли':'Слой стёрся',[['Посылка',M.goal&&M.goal.done?'доставлена':'осталась у вас'],['Вещи','все при вас'],['Дальше','история продолжается дома']]);G.last=la;await UI.fade(1,1);return first()}
- var keep=[],lost=[];G.inv.forEach(function(i){if(IT[i.id].k=='q')return;(i.melt&&i.fixd?keep:lost).push(i)});G.inv=keep;G.stats.fails++;var rows=[];if(lost.length){G.echo=lost;rows.push(['Осталось в слое с вашим Эхом',lost.length+' '+pl(lost.length,'вещь','вещи','вещей')])}if(T.coll){var cut=Math.min(G.debt,250);G.debt-=cut;rows.push(['Взыскатели описали снаряжение слоя','долг −'+cut+' ₽'])}else{G.debt+=60;rows.push(['Эвакуация «Ортоса»','долг +60 ₽'])}if(c.story){G.sf=G.sf||{};G.sf[c.id]=(G.sf[c.id]||0)+1;if(G.sf[c.id]>0)rows.push(['Слой запомнил вас','враги слабее, времени больше'])}week(rows);aid(rows);G.hp=Math.round(hpMax()*.6);
- jr(why=='dead'?'Меня вынесли из слоя «'+c.n+'». Часть вещей осталась там.':'Слой «'+c.n+'» стёрся вместе с моим рюкзаком.');save('',1);await UI.fade(0,1);await UI.result(false,why=='dead'?'Вас вынесли':'Слой стёрся',rows);toBase()}
+// упасть не страшно: герой приходит в себя у двери, всё найденное при нём, враги расходятся по местам
+async function fail(why){if(T.over)return;T.over=1;T.busy++;var MM=M;
+ if(why!='dead'){if(HT){var r0=HT;HT=null;r0()}G.hp=Math.max(1,Math.round(H.hp));G.stats.fails++;var rw=[['Вещи','все при вас']];week(rw);aid(rw);save('',1);await UI.fade(1,1);UI.fade(0,1);await UI.result(false,'Вы вернулись',rw);return toBase()}
+ H.dead=1;H.dt=performance.now();SND.play('page');if(HT){var r=HT;HT=null;r()}await wait(1300);await UI.fade(1,1);await Promise.race([Promise.resolve(T.cp),new Promise(function(ok){setTimeout(ok,FAST?50:4000)})]);if(M!==MM)return;
+ wakeUp();UI.fade(0,1);await wait(500);T.busy=0;UI.toast('Вы пришли в себя у двери. Всё найденное при вас');if(!G.tut.wake){G.tut.wake=1;L('Слой отпускает. Те, кого вы ранили, слабее, чем были.','dim')}UI.hud()}
+function wakeUp(){T.faint=(T.faint||0)+1;G.stats.fails++;T.over=0;T.mode='x';T.want=0;T.phase='';T.act=null;T.inter=0;T.carry=0;V.range=null;V.path=null;V.aim=null;UI.combat&&UI.combat(0);SND.mood&&SND.mood(0);
+ var s=M.start;['bleed','supp','arms','legs','stun','crouch','ow','free','z','mv'].forEach(function(k){H[k]=0});H.dead=0;H.dt=0;H.an='idle';H.hp=Math.round(H.max*.6);var bu=unitAt(s.x,s.y);H.x=H.fx=-9;H.y=H.fy=-9;var p=!bu&&pass(H,s.x,s.y)?[s.x,s.y]:freeNear(s.x,s.y,4)||[s.x,s.y];H.x=H.fx=p[0];H.y=H.fy=p[1];
+ M.units.forEach(function(u){if(u===H||u.dead||u.npc)return;if(u.team){u.al=0;u.sus=0;u.plan=null;u.pp=null;u.inv=null;u.open=0;u.stun=0;u.lost=0;u.bleed=0;if(u.hs){u.sleep=1;u.crouch=1}
+   var far=u.hx!=null&&(!unitAt(u.hx,u.hy)||unitAt(u.hx,u.hy)===u)&&pass(u,u.hx,u.hy);if(far){u.x=u.fx=u.hx;u.y=u.fy=u.hy;if(u.hd!=null)u.dir=u.hd}else if(dist(u,H)<9){var q=M.spot(M.far.length>>1,8);if(q){u.x=u.fx=q[0];u.y=u.fy=q[1]}}
+   if(u.e.boss)u.hp=Math.max(u.hp,Math.round(u.max*.5));else if(u.max>1){u.max=Math.max(1,Math.round(u.max*.88));u.hp=Math.min(u.max,Math.max(u.hp,Math.round(u.max*.6)))}u.wd=Object.assign({},u.wd,{dmg:u.wd.dmg.map(function(d){return Math.max(1,Math.round(d*.92))})})}
+  else if(u.ally){u.down=0;u.dead=0;u.hp=Math.max(u.hp,Math.round(u.max*.6));var a=freeNear(H.x,H.y,3);if(a){u.x=u.fx=a[0];u.y=u.fy=a[1]}}});
+ M.fresh=1;relight(1);camTo(H,1);if(window.FREE)FREE.stop()}
 function pl(n,a,b,c){n=n%100;if(n>10&&n<20)return c;n%=10;return n==1?a:n>1&&n<5?b:c}
 // ---------- дом
 function marks(){var m=markOf();M.units.forEach(function(u){if(u.npc)u.mark=u.k==m?1:0})}
 async function toBase(q){await UI.fade(1);var Q=genBase(),L=['props'].concat(heroAtl());Object.keys(NPCS).forEach(function(k){if(npcHere(k))L.push(NPCS[k].at)});if(L.indexOf('vera')<0)L.push('vera');await atlases(L,1);reset();M=Q;initMapArrays();H=mkHero(M.start.x,M.start.y);M.units=[H];heroSprite();H.dir=1;
  Object.keys(NPCS).forEach(function(k,i){if(!npcHere(k)&&!(k=='vera'&&G.step=='t0'))return;var n=NPCS[k];M.units.push({id:900+i,k:k,npc:1,e:{},at:n.at,job:n.job,sc:1,x:n.x,y:n.y,fx:n.x,fy:n.y,z:0,dir:n.d==null?0:n.d,hp:1,max:1,an:'idle',at0:0,ft:i*1.7,n:CH[k].n,al:1,team:0,seen:1})});
- marks();M.fresh=1;relight(1);camTo(H,1);el('log').innerHTML='';SND.music('base');SND.loop({room_loop:.2});if(!q)save();UI.title(false);UI.hud();window.INRUN=0;await UI.fade(0);if(!q){if(G.imps&&G.debt>300&&G.debt<=DEBT_MAX)UI.toast('Долг '+G.debt+' ₽. После '+DEBT_MAX+' импланты отключат','bad')}}
+ marks();M.fresh=1;relight(1);camTo(H,1);el('log').innerHTML='';SND.music('base');SND.loop({room_loop:.2});if(!q)save();UI.title(false);UI.hud();window.INRUN=0;await UI.fade(0);}
 async function useBase(p){var a=p.act;if(a=='board'){if(!boardList().length){await say('me','Дверь 47. Сначала надо понять, что вообще происходит. {Старик с фотоаппаратом|Старик с фотоаппаратом} выглядит разговорчивым.');return}UI.open('board');return}
- if(a=='sleep'){if(G.hp>=hpMax()){UI.toast('Вы и так полны сил');return}if(T.busy)return;var c=Math.min(20,G.money);T.busy++;try{await UI.fade(1);G.hp=H.hp=hpMax();H.max=hpMax();G.money-=c;G.debt+=20-c;G.day++;save();await wait(500);await UI.fade(0)}finally{T.busy=Math.max(0,T.busy-1)}UI.toast('Здоровье восстановлено. Ужин — 20 ₽','good');UI.hud();return}
+ if(a=='sleep'){if(G.hp>=hpMax()){UI.toast('Вы и так полны сил');return}if(T.busy)return;T.busy++;try{await UI.fade(1);G.hp=H.hp=hpMax();H.max=hpMax();G.day++;save();await wait(500);await UI.fade(0)}finally{T.busy=Math.max(0,T.busy-1)}UI.toast('Вы выспались','good');UI.hud();return}
  UI.open(a)}
 // ---------- титул
 function toTitle(){if(M&&(!M.base||T.busy||T.dlg)){location.reload();return}T.over=1;HT=null;M=null;document.body.classList.add('off');document.body.classList.remove('fight','base','talk');UI.title(true);SND.music('title');SND.loop({})}
@@ -195,7 +197,7 @@ async function begin(){await UI.fade(1);UI.title(false);SND.music('layer');if(MO
 function key(k){if(k=='Escape'){if(V.aim){V.aim=null;V.aoe=null;return}if(UI.win())UI.close();else if(M&&!UI.busy())UI.open('menu');return}
  if(UI.win()){if({KeyI:'inv',KeyK:'perks',KeyJ:'log',KeyM:'map'}[k]==UI.win())UI.close();return}if(!M||UI.busy())return;
  if(k=='KeyI'){if(!T.busy)UI.open('inv')}else if(k=='KeyK'){if(!T.busy)UI.open('perks')}else if(k=='KeyJ')UI.open('log');else if(k=='KeyM')UI.open('map');else if(M.base)return;
- else if(k=='Space'){if(T.mode=='c')endTurn()}else if(k=='KeyC')crouch().then(after);else if(k=='KeyR'){var r=reload();r&&r.then&&r.then(after)}else if(k=='KeyO'||k=='KeyV')overwatch();
+ else if(k=='Space'){if(T.mode=='c')endTurn();else FREE.act()}else if(k=='KeyE')FREE.act();else if(k=='KeyC')crouch().then(after);else if(k=='KeyR'){var r=reload();r&&r.then&&r.then(after)}else if(k=='KeyO'||k=='KeyV')overwatch();else if(k=='KeyT'){var z=shoveAim();if(z)shove(z).then(after);else UI.toast('Толкать некого: подойдите вплотную','bad')}
  else if(k=='KeyF'){if(!impOn('step'))impStep(0,0);else{V.aim={step:1};UI.toast('Куда шагнуть?');dirtyHover()}}
  else if(k=='KeyB'){var u=V.hovU||foes().filter(function(e){return e.seen&&los(H,e)}).sort(function(a,b){return dist(a,H)-dist(b,H)})[0];if(u&&u.team)heroAttack(u,{burst:1});else UI.toast('Нет цели','bad')}
  else if(/^Digit[12]$/.test(k)){var s=swap(k.slice(5)-1);s&&s.then&&s.then(after)}else if(/^Digit[3-6]$/.test(k)){var h=useItem(G.quick[k.slice(5)-3]);h&&h.then&&h.then(after)}}

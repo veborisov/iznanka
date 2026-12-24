@@ -8,28 +8,30 @@ var B=document.body,SEL=null,PASS=false,q=function(s){return document.querySelec
 var TXT={
  wind:'Стрелка возле названия правила показывает, куда дует. Присядьте, если место хорошее, или встаньте и дайте ветру пронести вас даром.',
  rise:'Тело с лиловым кругом поднимется. Цельтесь в голову: коснитесь врага и выберите «Куда бить». Или заходите со спины.',
- move:'Жёлтая стрелка ведёт к столу, где надо оставить посылку. Нажмите на пол — идти, ведите по пустому месту — осмотреться. Можно вести и от самого героя: отпустите палец, и он пойдёт.',
+ move:'Жёлтая стрелка ведёт к столу, где надо оставить посылку. Ведите пальцем в любом месте экрана — герой бежит туда же. Можно и просто нажать на пол.',
  parcel:'Нажмите на стол. Герой сам подойдёт и оставит посылку.',
- combat:'Бирюзовые клетки — дойдёте и ещё ударите, янтарные — только дойдёте. Первое касание показывает шанс и цену, второе подтверждает.',
+ combat:'Красные клетки — сюда враг ударит, когда вы закончите ход. Уйдите с них: он промахнётся и раскроется, и ваш удар выйдет в полтора раза больнее. Первое касание врага показывает урон и цену, второе бьёт.',
+ shove:'Враг стоит у ямы, на краю крыши или под чужим ударом. Подойдите вплотную и нажмите «Толкнуть»: он упадёт или получит вместо вас.',
+ dev:'Оранжевый значок — вещь, которая сработает в бою: рычаг, бочка, шкаф, щиток, приёмник. Первое касание расскажет, что случится, второе включит.',
  sneak:'Враг вас не видит. Присядьте и подойдите тихо. Удар из приседа по тому, кто не ждёт, не промахивается даже в голову; ножом выходит вдвое больнее.',
  noise:'Все здесь спят. Бег и двери слышно, выстрел поднимет полдвора. Присядьте и бейте со спины.',
  relay:'Работает. Карта вокруг открыта, и через него же можно выйти: коснитесь его ещё раз.',
- after:'Врагов рядом нет, но время идёт. Обыщите шкафы, если успеваете: кнопка с лупой их подсветит. И перезарядите оружие.',
- low:'Здоровья мало. Аптечка лежит на поясе внизу. Если упасть в слое, незакреплённые вещи останутся там вместе с вашим Эхом.'};
+ after:'Рядом никого. Можно не торопиться: слой подождёт. Кнопка с лупой подсветит, что ещё не открыто.',
+ low:'Здоровья мало. Аптечка лежит на поясе внизу. Если станет совсем худо, вы очнётесь у двери со всеми вещами.'};
 for(var k in TXT)UI.TUT[k][1]=TXT[k];
-UI.HELP=[['Касание пола или вещи','идти, открыть, обыскать, поговорить'],['Вести от героя','проложить путь; отпустили — пошёл'],['Касание на ходу, «Стоп»','остановиться'],['Дальний путь','сначала показан, второе касание — идти'],['Касание врага','первое — шанс и цена, второе — удар'],['Касание клетки в бою','первое — путь и цена, второе — идти'],['Долгое касание врага','выбор части тела'],['Долгое касание вещи','описание'],['Вести по пустому месту','сдвинуть камеру'],['Свести два пальца','масштаб'],['Кнопка с прицелом','камера к герою'],['Кнопка с лупой','подсветить всё интересное'],['Меню справа вверху','рюкзак, умения, карта, журнал, события, пауза']];
+UI.HELP=[['Вести пальцем','бежать в ту сторону; чуть-чуть — идти шагом'],['Касание пола или вещи','дойти самому, открыть, обыскать, поговорить'],['Большая кнопка справа','взять или открыть то, что рядом'],['Касание врага','первое — урон и цена, второе — удар'],['Касание клетки в бою','первое — путь и цена, второе — идти'],['Долгое касание врага','выбор части тела'],['Долгое касание вещи','описание'],['Два пальца','сдвинуть камеру и приблизить'],['Вести пальцем в бою','сдвинуть камеру; от героя — проложить путь'],['Кнопка с прицелом','камера к герою'],['Кнопка с лупой','подсветить всё интересное'],['Меню справа вверху','рюкзак, умения, карта, журнал, события, пауза']];
 function clean(s){return typeof s=='string'?s.replace(/ \([A-Z]\)/g,'').replace('Правая кнопка — отмена','Коснитесь клетки').replace('Перезарядка — R','Нажмите «Зарядить»'):s}
 ['toast','log'].forEach(function(n){var f=UI[n];UI[n]=function(m,c){return f(clean(m),c)}});
 for(k in RULE)RULE[k].d=clean(RULE[k].d);for(k in IMP)IMP[k].d=IMP[k].d.replace(/ \(клавиша F\)/,'');
 el('dc').textContent=q('#cine>span').textContent='Коснитесь, чтобы продолжить';
 
 // ---------- кнопки
-var P={crouch:'M12 4a2 2 0 1 0 .1 0M13 9l-4 4 5 2-1 5M9 13l-4 1M14 11l4 2',reload:'M19 12a7 7 0 1 1-2-5M17 3v4h-4',eye:'M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12M12 9.5a2.5 2.5 0 1 0 .1 0',step:'M4 18l6-6-6-6M12 18l6-6-6-6',burst:'M3 7h9M3 12h13M3 17h9M16 7h1M20 12h1M16 17h1',find:'M10 4a6 6 0 1 0 .1 0M15 15l6 6',me:'M12 5a7 7 0 1 0 .1 0M12 1v6M12 17v6M1 12h6M17 12h6',menu:'M4 6h16M4 12h16M4 18h16',belt:'M9 6l6 6-6 6',stop:'M7 7h10v10H7z',full:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5'};
+var P={push:'M3 5v14M7 12h13M15 7l5 5-5 5',crouch:'M12 4a2 2 0 1 0 .1 0M13 9l-4 4 5 2-1 5M9 13l-4 1M14 11l4 2',reload:'M19 12a7 7 0 1 1-2-5M17 3v4h-4',eye:'M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12M12 9.5a2.5 2.5 0 1 0 .1 0',step:'M4 18l6-6-6-6M12 18l6-6-6-6',burst:'M3 7h9M3 12h13M3 17h9M16 7h1M20 12h1M16 17h1',find:'M10 4a6 6 0 1 0 .1 0M15 15l6 6',me:'M12 5a7 7 0 1 0 .1 0M12 1v6M12 17v6M1 12h6M17 12h6',menu:'M4 6h16M4 12h16M4 18h16',belt:'M9 6l6 6-6 6',stop:'M7 7h10v10H7z',full:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5'};
 function svg(n){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+P[n]+'"/></svg>'}
 function mk(id,ico,lb,fn,par){var b=document.createElement('button');b.id=id;b.innerHTML=svg(ico)+(lb?'<small>'+lb+'</small>':'');b.setAttribute('aria-label',lb||id);b.addEventListener('click',function(e){e.stopPropagation();SND.un();SND.play('ui');fn(b)});par.appendChild(b);return b}
 function face0(id,ico,lb){el(id).innerHTML=svg(ico)+'<small>'+lb+'</small>'}
-face0('bcr','crouch','Присесть');face0('brl','reload','Зарядить');face0('bow','eye','Перехват');face0('bst','step','Шаг');el('bend').innerHTML='Конец<br>хода';
-var hud=el('hud'),act=document.createElement('div');act.id='act';hud.appendChild(act);['bst','bow','brl','bcr'].forEach(function(i){act.appendChild(el(i))});
+face0('bcr','crouch','Присесть');face0('brl','reload','Зарядить');face0('bow','eye','Перехват');face0('bst','step','Шаг');face0('bsv','push','Толкнуть');el('bwt').innerHTML='Ждать';el('bend').innerHTML='Конец<br>хода';
+var hud=el('hud'),act=document.createElement('div');act.id='act';hud.appendChild(act);['bst','bsv','bwt','bow','brl','bcr'].forEach(function(i){act.appendChild(el(i))});
 var bb=mk('bbu','burst','Очередь',function(){var u=SEL&&SEL.u;if(u){drop();heroAttack(u,{burst:1})}else key('KeyB')},act);act.insertBefore(bb,act.firstChild);
 mk('bbelt','belt','',function(){B.classList.toggle('nobelt');keep('belt',B.classList.contains('nobelt'))},el('bar'));el('bbelt').setAttribute('aria-label','Свернуть пояс');
 var side=document.createElement('div');side.id='side';hud.appendChild(side);
@@ -51,13 +53,13 @@ el('rule').addEventListener('click',function(){if(M&&!M.base)UI.toast(RULE[M.rul
 
 // ---------- карточка выбранной цели
 var card=document.createElement('div');card.id='tact';card.hidden=true;hud.appendChild(card);var cardK='';
-card.addEventListener('click',function(e){var b=e.target.closest('[data-t]');if(!b)return;SND.play('ui');var a=b.dataset.t,u=SEL&&SEL.u;if(a=='x'){if(V.aim){V.aim=null;V.aoe=null}drop()}else if(a=='go')commit();else if(a=='parts'&&u)UI.open('parts',u)});
+card.addEventListener('click',function(e){var b=e.target.closest('[data-t]');if(!b)return;SND.play('ui');var a=b.dataset.t,u=SEL&&SEL.u;if(a=='x'){if(V.aim){V.aim=null;V.aoe=null}drop()}else if(a=='go')commit();else if(a=='shove'&&u){shove(u).then(function(){refreshRange();dirtyHover();UI.hud()})}else if(a=='parts'&&u)UI.open('parts',u)});
 function drop(){SEL=null;V.pend=null;MS.in=0;hvK=''}
 function btn(a,t,c){return '<button data-t="'+a+'" class="'+(c||'')+'">'+t+'</button>'}
-function upd(){var h='',s=SEL,c=T.mode=='c',go=!!(H&&H.mv&&T.busy&&!c&&!T.over&&M&&!UI.busy());if(bs.hidden==go)bs.hidden=!go;if(!T.busy&&!UI.busy()&&M&&!T.over){
+function upd(){var h='',s=SEL,c=T.mode=='c';if(!T.busy&&!UI.busy()&&M&&!T.over){
   if(V.aim)h='<div><b>'+(V.aim.step?'Шаг':IT[V.aim.id].n)+'</b><span>'+(!s?'Коснитесь клетки':V.aoe&&!V.aoe.ok?'Не достать':'Коснитесь ещё раз')+'</span></div>'+(s&&V.aoe&&V.aoe.ok?btn('go',V.aim.step?'Шагнуть':'Бросить','am'):'')+btn('x','Отмена');
   else if(s&&s.far&&V.pend)h='<div><b>'+V.pend.w+'</b><span>'+V.pend.s+(s.p&&lbl(s.p)?' · '+UI.esc(lbl(s.p)):'')+'</span></div>'+btn('go','Идти','am')+btn('x','×','x');
-  else if(s&&s.u&&V.hit){var no=c&&H.ap<apCost(H),far=!reach(H,s.u);h='<div><b>'+UI.esc(un(s.u))+(V.hit.p?' <i>'+V.hit.p+'%</i>':'')+'</b><span>'+V.hit.t+(no?' · мало ОД':'')+'</span></div>'+btn('go',far&&wdef(H).melee?'Подойти':'Ударить','am'+(no?' off':''))+btn('parts','Куда бить')+btn('x','×','x')}
+  else if(s&&s.u&&V.hit){var no=c&&H.ap<apCost(H),far=!reach(H,s.u);h='<div><b>'+UI.esc(un(s.u))+(V.hit.d?' <i>−'+V.hit.d+'</i>':'')+'</b><span>'+V.hit.t+(no?' · мало ОД':'')+'</span></div>'+btn('go',far&&wdef(H).melee?'Подойти':'Ударить','am'+(no?' off':''))+(canShove(s.u)?btn('shove','Толкнуть'):btn('parts','Куда бить'))+btn('x','×','x')}
   else if(s&&s.p)h='<div><b>'+UI.esc(lbl(s.p)||'Открыть')+'</b></div>'+btn('go','Подойти','am')+btn('x','×','x');
   else if(s&&s.c&&c&&V.path&&V.path.length){var n=Math.ceil(V.path[V.path.length-1][2]);h='<div><b>'+(n?n+' ОД':'Без ОД')+'</b><span>'+(n>H.ap?'дойдёте не до конца':'останется '+Math.max(0,Math.floor(H.ap-n)))+'</span></div>'+btn('go','Идти','am')+btn('x','×','x')}}
  if(h!=cardK){cardK=h;card.innerHTML=h;card.hidden=!h;B.classList.toggle('tact',!!h)}
@@ -101,19 +103,24 @@ function hold(x,y){if(!M||UI.busy()||T.busy)return;if(V.aim){V.aim=null;V.aoe=nu
  if(u&&u.team&&!u.npc){sel({u:u});if(heroCan())UI.open('parts',u);return}SEL=old;
  if(u&&u.n&&u!==H)return UI.toast(u.n);if(p&&lbl(p))return UI.toast(lbl(p));V.hl=1;HL=1}
 var HL=0,pt=new Map(),st=null,hT=0,gl=el('gl'),opt={passive:false};
+var SR=52,sk=document.createElement('div');sk.id='stk';sk.hidden=true;sk.innerHTML='<i></i>';B.appendChild(sk);
+function stick(on,x,y,a,b){sk.hidden=!on;if(!on){FREE.stick(0,0);return}var dx=a-x,dy=b-y,l=Math.hypot(dx,dy),k=l>SR?SR/l:1;sk.style.transform='translate('+x+'px,'+y+'px)';sk.firstChild.style.transform='translate('+dx*k+'px,'+dy*k+'px)';FREE.stick(dx*k/SR,dy*k/SR)}
 function xy(t){return{x:t.clientX,y:t.clientY}}
 function begin2(){var a=[...pt.values()];st={k:'pinch',d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1,z:V.cam.z,wx:((a[0].x+a[1].x)/2-innerWidth/2)/V.cam.z+V.cam.x,wy:((a[0].y+a[1].y)/2-innerHeight/2+(V.oy||0))/V.cam.z+V.cam.y}}
 function setCam(x,y){V.cam.free=1;V.cam.x=V.cam.tx=x;V.cam.y=V.cam.ty=y}
 gl.addEventListener('touchstart',function(e){e.preventDefault();SND.un();clearTimeout(hT);for(var t of e.changedTouches)pt.set(t.identifier,xy(t));
- if(pt.size==1){var p=[...pt.values()][0];st={k:'tap',x:p.x,y:p.y,cx:V.cam.x,cy:V.cam.y,hero:onHero(p)};hT=setTimeout(function(){hT=setTimeout(function(){if(st&&st.k=='tap'){st.k='held';hold(st.x,st.y)}},70)},380)}else if(pt.size==2&&!V.cam.lock){if(st&&st.k=='lead'){MS.in=0;V.path=null}begin2()}},opt);
+ if(pt.size==1){var p=[...pt.values()][0];st={k:'tap',x:p.x,y:p.y,cx:V.cam.x,cy:V.cam.y,hero:T.mode=='c'&&onHero(p)};hT=setTimeout(function(){hT=setTimeout(function(){if(st&&st.k=='tap'){st.k='held';hold(st.x,st.y)}},70)},380)}else if(pt.size==2&&!V.cam.lock){if(st&&st.k=='lead'){MS.in=0;V.path=null}stick(0);begin2()}},opt);
 gl.addEventListener('touchmove',function(e){e.preventDefault();for(var t of e.changedTouches)if(pt.has(t.identifier))pt.set(t.identifier,xy(t));if(!st)return;var a=[...pt.values()],p=a[0];
  if(st.k=='pinch'&&a.length>1){var d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),z=Math.max(.4,Math.min(1.6,st.z*d/st.d)),mx=(a[0].x+a[1].x)/2,my=(a[0].y+a[1].y)/2;V.cam.z=z;setCam(st.wx-(mx-innerWidth/2)/z,st.wy-(my-innerHeight/2+(V.oy||0))/z);return}
  if((st.k=='tap'||st.k=='held')&&st.hero&&Math.hypot(p.x-st.x,p.y-st.y)>11){st.k='lead';clearTimeout(hT);drop();B.classList.remove('nav')}
+ // вне боя палец работает стиком: тянете — герой бежит туда, отпустили — встал
+ if((st.k=='tap'||st.k=='held')&&FREE.on()&&Math.hypot(p.x-st.x,p.y-st.y)>11){st.k='stick';clearTimeout(hT);if(HL){HL=0;V.hl=0}drop();B.classList.remove('nav')}
+ if(st.k=='stick'){if(!FREE.on()){stick(0);st=null;return}var ax=p.x-st.x,ay=p.y-st.y,al=Math.hypot(ax,ay);if(al>SR*1.5){st.x+=ax*(1-SR*1.5/al);st.y+=ay*(1-SR*1.5/al)}stick(1,st.x,st.y,p.x,p.y);return}
  if(st.k=='lead'){st.x=p.x;st.y=p.y;if(!UI.busy()&&!T.busy){MS.x=p.x;MS.y=p.y;MS.in=1}return}
  if(st.k=='tap'&&Math.hypot(p.x-st.x,p.y-st.y)>11){st.k='pan';clearTimeout(hT);st.x=p.x;st.y=p.y;B.classList.remove('nav')}
  if(st.k=='pan'&&!V.cam.lock)setCam(st.cx-(p.x-st.x)/V.cam.z,st.cy-(p.y-st.y)/V.cam.z)},opt);
 function up(e){if(e.cancelable)e.preventDefault();clearTimeout(hT);for(var t of e.changedTouches)pt.delete(t.identifier);if(HL&&!pt.size){HL=0;V.hl=0}var s=st;if(!s)return;
- if(pt.size){if(s.k=='pinch'){var p=[...pt.values()][0];st={k:'pan',x:p.x,y:p.y,cx:V.cam.x,cy:V.cam.y}}return}st=null;if(s.k=='lead'){if(e.type=='touchend')leadEnd(s.x,s.y);else MS.in=0;return}if(s.k=='tap'&&e.type=='touchend'){tapFx(s.x,s.y);tap(s.x,s.y)}}
+ if(pt.size){if(s.k=='pinch'){var p=[...pt.values()][0];st={k:'pan',x:p.x,y:p.y,cx:V.cam.x,cy:V.cam.y}}return}st=null;if(s.k=='stick'){stick(0);return}if(s.k=='lead'){if(e.type=='touchend')leadEnd(s.x,s.y);else MS.in=0;return}if(s.k=='tap'&&e.type=='touchend'){tapFx(s.x,s.y);tap(s.x,s.y)}}
 gl.addEventListener('touchend',up,opt);gl.addEventListener('touchcancel',up,opt);
 // описание вещи по долгому касанию: пояс, рюкзак, лавка
 var eat=0,tT=0,tp=null;
@@ -139,5 +146,5 @@ var shape='';function fit(){var W=innerWidth,Hh=innerHeight,p=Hh>W,n=p?'port':'l
 addEventListener('resize',fit);addEventListener('orientationchange',function(){setTimeout(function(){fit();dispatchEvent(new Event('resize'))},350)});fit();
 // ход загрузки, когда на экране темно
 var ld=document.createElement('div');ld.id='mload';ld.hidden=true;ld.innerHTML='<b>Загрузка</b><u><i></i></u>';B.appendChild(ld);UI.onLoad=function(k){var on=k<1&&el('card').hidden&&el('cine').hidden;ld.hidden=!on;ld.querySelector('i').style.width=Math.max(4,k*100)+'%'};
-document.addEventListener('visibilitychange',function(){if(document.hidden){pt.clear();st=null;clearTimeout(hT);if(G&&M&&M.base&&G.step!='t0')save();SND.pause&&SND.pause()}});
+document.addEventListener('visibilitychange',function(){if(document.hidden){pt.clear();st=null;stick(0);clearTimeout(hT);if(G&&M&&M.base&&G.step!='t0')save();SND.pause&&SND.pause()}});
 })();
