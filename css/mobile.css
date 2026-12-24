@@ -127,3 +127,5 @@ html.touch body{position:fixed;inset:0;font-size:16px}
 .port.touch #bstop:not([hidden]){bottom:calc(122px + var(--sb))}
 .touch .rc .why{font-size:14.5px;margin-bottom:8px;padding:7px 10px}.port.touch #order .nos{white-space:normal;text-align:right;font-size:13px}
 .land.touch #title nav{display:grid;grid-template-columns:1fr 1fr;width:min(400px,56vw)}.land.touch #bcont{grid-column:1/-1}
+/* самый маленький телефон боком: итог целиком на экране, кнопка всегда видна */
+@media(max-height:380px){.land.touch #res{padding-top:4px;padding-bottom:4px}.land.touch .rc{padding:8px 14px;max-height:calc(100dvh - 8px);overflow:auto;box-sizing:border-box}.land.touch .rc h1{font-size:20px;margin:0 0 3px}.land.touch .rr{padding:1px 0;font-size:13.5px}.land.touch .rc .why{font-size:13px;margin:0 0 4px;padding:4px 8px}.land.touch .rc .haul span{width:34px;height:34px}.land.touch .rc button{position:sticky;bottom:0;margin-top:5px;min-height:42px}}
