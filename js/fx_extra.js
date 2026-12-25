@@ -70,9 +70,20 @@ function glide(u,dt,T0){if(u.gx==null||Math.hypot(u.fx-u.gx,u.fy-u.gy)>1.9||M.fr
  if(u.dead||u.gd==null)u.gd=u.dir;else if(u.gd!=u.dir&&T0-(u.gdt||0)>38){u.gdt=T0;u.gd=(u.gd+(((u.dir-u.gd+8)%8)<=4?1:7))%8}
  var o=[u,u.fx,u.fy,u.mv,u.dir,u.hitT,u.stun];u.fx=u.gx;u.fy=u.gy;u.mv=mv;u.dir=u.gd;u.hitT=0;u.sst=u.stun;u.stun=0;return o}
 var _fo=frameOf;frameOf=function(u,t){if(!on())return _fo(u,t);if(u.dead)t=Math.max(t,u.dt||0);else if(!LOOP[u.an]&&u.at0)t=Math.max(t,u.at0);var f=_fo(u,t);if(!u.dead&&NOM[f.an]&&u.gp!=null){var A=ATL[u.at][f.an],L=A[u.dir]||A[0],k=Math.floor(u.gp)%L.length;return{an:f.an,k:k,fr:L[k]}}return f};
-var _draw=draw;draw=function(t){if(!on()||!R.gl)return _draw(t);var T0=now(),dt=Math.min(.1,Math.max(.001,(t-(FX.lt||t-16))/1000)),c=V.cam,q;FX.lt=t;FX.pre=0;
+// телефон в бою: масштаб и сдвиг такие, чтобы герой и видимые враги были в кадре. Ближние важнее, мельче .5 не делаем, ради самого ближнего — до .42. Щипок в бою отменяет это до конца боя, потом масштаб прежний
+var AZ=null;
+function farOff(c){if(AZ){if(!AZ.off&&c.z===AZ.set)c.z=AZ.z;AZ=null}}
+function far(c,hp){var W=innerWidth,Hh=innerHeight,sh=W>Hh;
+ if(!AZ||AZ.M!==M)AZ={M:M,z:c.z,set:c.z,sh:sh,off:0};else if(c.z!==AZ.set){if(AZ.sh==sh)AZ.off=1;AZ.z=AZ.set=c.z;AZ.sh=sh}
+ var mz=Math.min(AZ.z,.5),m1=Math.min(AZ.z,.42),rt=sh?88:30,w=W-30-rt,top=sh?84:150,bot=sh?84:190,h=Hh-top-bot,B=[0,0,0,0],n=0;
+ foes().filter(function(u){return u.seen}).sort(function(a,b){return dist(a,H)-dist(b,H)}).forEach(function(u){var p=isoH(u.fx,u.fy,.7),x=p[0]-hp[0],y=p[1]-hp[1],q=[Math.min(B[0],x),Math.max(B[1],x),Math.min(B[2],y),Math.max(B[3],y)];if(!n||AZ.off||Math.min(w/(q[1]-q[0]||1),h/(q[3]-q[2]||1))>=mz){B=q;n++}});
+ if(!n){if(!AZ.off)c.z=AZ.set=AZ.z;return null}
+ if(!AZ.off){var z=Math.max(m1,Math.min(AZ.z,w/(B[1]-B[0]||1),h/(B[3]-B[2]||1)));z=Math.floor(z*50)/50;if(z>AZ.z-.02)z=AZ.z;c.z=AZ.set=Math.max(m1,z)}
+ function mv(a,b,r1,r2){return a<-r1&&b>r2?(a+b+r1-r2)/2:b>r2?Math.min(b-r2,r1):a<-r1?Math.max(a+r1,-r2):0}
+ var o=V.oy||0;return[mv(B[0],B[1],(W/2-30)/c.z,(W/2-rt)/c.z),mv(B[2],B[3],(Hh/2-top-o)/c.z,(Hh/2-bot+o)/c.z)]}
+var _draw=draw;draw=function(t){if(AZ&&(T.mode!='c'||AZ.M!==M||T.over))farOff(V.cam);if(!on()||!R.gl)return _draw(t);var T0=now(),dt=Math.min(.1,Math.max(.001,(t-(FX.lt||t-16))/1000)),c=V.cam,q;FX.lt=t;FX.pre=0;
  var S=M.units.map(function(u){return glide(u,dt,T0)});if(M.units.indexOf(H)<0)S.push(glide(H,dt,T0));
- if(!c.free&&!c.lock){var hp=isoH((c.fol||H).fx,(c.fol||H).fy,.7);c.tx=hp[0];c.ty=hp[1];if(MOB&&T.mode=='c'&&!c.fol){var ne=foes().filter(function(u){return u.seen}).sort(function(a,b){return dist(a,H)-dist(b,H)})[0];if(ne){var nd=isoH(ne.fx,ne.fy,.7)[0]-hp[0],nm=Math.max(0,(innerWidth/2-45)/c.z);c.tx+=Math.sign(nd)*Math.min(nm,Math.max(0,Math.abs(nd)-nm))}}}
+ if(!c.free&&!c.lock){var hp=isoH((c.fol||H).fx,(c.fol||H).fy,.7);c.tx=hp[0];c.ty=hp[1];if(MOB&&T.mode=='c'&&!c.fol){var bx=far(c,hp);if(bx){c.tx+=bx[0];c.ty+=bx[1]}}}
  else if(c.free&&CM.tx!=null&&KEYS.size&&!drag){c.tx=CM.tx+(c.tx-CM.tx)*dt*60;c.ty=CM.ty+(c.ty-CM.ty)*dt*60}
  if(CM.m!==M||c.x!==CM.x||c.y!==CM.y){CM.x=c.x;CM.y=c.y;CM.vx=CM.vy=0;CM.m=M}
  var Tc=c.free?.14:.27;q=sd(CM.x,CM.vx,c.tx,Tc,dt);CM.x=q[0];CM.vx=q[1];q=sd(CM.y,CM.vy,c.ty,Tc,dt);CM.y=q[0];CM.vy=q[1];

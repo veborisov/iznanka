@@ -38,7 +38,8 @@ function input(){if(T.busy||UI.busy())return null;var x=0,y=0,k=KEYS;
  if(k.has('KeyW')||k.has('ArrowUp')){x--;y--}if(k.has('KeyS')||k.has('ArrowDown')){x++;y++}if(k.has('KeyA')||k.has('ArrowLeft')){x--;y++}if(k.has('KeyD')||k.has('ArrowRight')){x++;y--}
  if(x||y){var n=Math.hypot(x,y);return{x:x/n,y:y/n,k:k.has('ShiftLeft')||k.has('ShiftRight')?.5:1}}
  if(stk){x=stk.x/64+stk.y/32;y=stk.y/32-stk.x/64;n=Math.hypot(x,y);var m=Math.min(1,Math.hypot(stk.x,stk.y));if(n>1e-3&&m>.16)return{x:x/n,y:y/n,k:m<.55?.5:1}}
- if(hold&&MS.in&&performance.now()-hold.t>230&&(!hold.o||Math.hypot(MS.x-hold.x,MS.y-hold.y)>26)){hold.o=0;hold.on=1;var c=scr2cell(MS.x,MS.y);x=c.wx-H.fx;y=c.wy-H.fy;n=Math.hypot(x,y);if(n>.45)return{x:x/n,y:y/n,k:n<1.4?.5:1};return{x:0,y:0,k:0}}
+ // кнопка ещё зажата, но герой уже идёт по щелчку: вести за курсором, только если курсор сдвинули. Иначе долгое нажатие обрывало путь
+ if(hold&&MS.in&&performance.now()-hold.t>230&&(!hold.o&&!P||Math.hypot(MS.x-hold.x,MS.y-hold.y)>26)){hold.o=0;hold.on=1;var c=scr2cell(MS.x,MS.y);x=c.wx-H.fx;y=c.wy-H.fy;n=Math.hypot(x,y);if(n>.45)return{x:x/n,y:y/n,k:n<1.4?.5:1};return{x:0,y:0,k:0}}
  return null}
 function speed(){var s=H.crouch?2.7:RUN;if(M.rule=='light')s*=1.08;if(M.pud&&M.pud[H.y*M.w+H.x])s*=.72;if(H.legs>0)s*=.7;return window.gearSpeed?s*gearSpeed():s}
 function steer(dt){ // вдоль дороги, срезая углы там, где видно насквозь
@@ -81,5 +82,5 @@ var rs0=reset;reset=function(){P=null;hop=null;vx=vy=acc=edge=still=0;hold=null;
 addEventListener('mouseup',function(e){if(e.button==0){var h=hold;hold=null;if(h&&h.on&&!P){vx*=.6;vy*=.6}}});addEventListener('blur',function(){hold=null;stk=null});
 return{frame:frame,stop:stop,button:button,act:act1,on:on,near:near1,
  stick:function(x,y){stk=x||y?{x:x,y:y}:null},
- press:function(){if(!on()||UI.busy())return;hold={t:performance.now(),x:MS.x,y:MS.y,o:V.hovU||V.hov||V.hovD?1:0}},
+ press:function(far){if(!on()||UI.busy())return;hold={t:performance.now(),x:MS.x,y:MS.y,o:far||V.hovU||V.hov||V.hovD?1:0}},
  moving:function(){return !!(P||hop||Math.hypot(vx,vy)>.1)},path:function(){return P&&P.p.slice(P.i)}}})();
