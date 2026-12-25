@@ -19,7 +19,7 @@ function add(o){o.s=now();V.fx.push(o)}
 function glow(x,y,r,c,d){FX.glow.push({x:x,y:y,r:r,c:c,d:d,s:now()})}
 function wind(){return M.rule=='wind'&&M.wdir?M.wdir:[.25,-.12]}
 function smoke(x,y,z,r,d,a,c){var w=wind();add({k:'smk',x:x,y:y,z:z,r:r,d:d,a:a,c:c||[.62,.6,.56],vx:w[0]*.5+rnd(-.12,.12),vy:w[1]*.5+rnd(-.12,.12)})}
-function wk(a){return a===H?(curW()||{id:'fists'}).id:a.e&&(a.e.wp||a.e.snd)||'pistol'}
+function wk(a){return a===H?(curW()?/^k_/.test(curW().id)?IT[curW().id].sp:curW().id:'fists'):a.e&&(a.e.wp||a.e.snd)||'pistol'}
 
 // ---------- звук: слои поверх записи — низ, щелчок, хвост, механика. Свой контекст, громкость из настроек
 var ac=null,am=null,nb={};
@@ -144,7 +144,7 @@ var _dF=dFx;dFx=function(f,t){var k=(now()-f.s)/f.d;if(k>1)k=1;var s,i;
 // ---------- характер оружия: k толчок камеры, r вспышка, g отсвет, sm дым, n дробин, w трассер, st стоп-кадр, rc отброс цели, cs гильза
 var WX={pistol:{k:4,r:20,g:3,sm:1,n:1,w:2.6,st:40,rc:.16,cs:[.95,.72,.28]},smg:{k:2.5,r:17,g:2.6,sm:.6,n:1,w:2.2,st:16,rc:.09,cs:[.95,.72,.28]},shotgun:{k:10,r:32,g:5,sm:3,n:9,w:1.9,st:75,rc:.45,cs:[.78,.18,.12],late:360},rifle:{k:8,r:30,g:4.5,sm:2,n:1,w:3.4,st:75,rc:.30,cs:[.95,.72,.28],late:430},
  taser:{k:4,st:50,rc:.06},eraser:{k:8,st:80,rc:.14},spit:{k:2,st:20,rc:.10},fists:{st:45,rc:.14,r:58,w:12},punch:{st:34,rc:.14,r:58,w:12},knife:{st:44,rc:.10,r:72,w:9},pipe:{st:80,rc:.40,r:94,w:26,hv:1},baton:{st:60,rc:.16,r:82,w:15},blade:{st:60,rc:.16,r:92,w:24},heavy:{st:90,rc:.45,r:104,w:32,hv:1},melee:{st:44,rc:.16,r:74,w:16}};
-function wx(w){return WX[w]||WX.pistol}
+function wx(w){return WX[w]||IT[w]&&WX[IT[w].sp]||WX.pistol}
 // куда улетит пуля: до ближайшей стены за целью
 function ray(b,d,L){for(var s=0,px=Math.round(b.x),py=Math.round(b.y);s<L;s+=.12){var x=b.x+d[0]*s,y=b.y+d[1]*s,cx=Math.round(x),cy=Math.round(y);if(!M.in(cx,cy))return{x:x,y:y};var i=cy*M.w+cx;if(M.wl[i]){var fx=px>cx,fy=py>cy;return{x:fx?cx+.14:x,y:fy&&!fx?cy+.14:y,i:i,f:fx?'x':fy?'y':0}}px=cx;py=cy}return{x:b.x+d[0]*L,y:b.y+d[1]*L}}
 function mark(q,z,k,r){if(!q.f||q.i==null)return;if(FX.mkM!==M){FX.mkM=M;FX.mk={}}var m=FX.mk[q.i]=FX.mk[q.i]||[];if(m.length>13)m.shift();m.push({x:q.x,y:q.y,z:z,k:k,r:r,a:rnd(0,6)})}
@@ -179,7 +179,7 @@ var _die=die;die=function(t,a){var was=t.dead;_die(t,a);if(!on()||was||!t.dead||
  smoke(t.x,t.y,.3,26,900,.3)};
 
 // ---------- ближний бой: дуга клинка и выпад
-var _att=attack;attack=function(a,t,o){if(on()){var w=wdef(a),d=dir(a,t);FX.cur={a:a,t:t,d:d,gun:!w.melee,w:w.id};if(w.melee){var id=a.at=='lastik'?'heavy':WX[w.id]?w.id:a===H?'fists':w.kb?'heavy':'melee',c=WX[id],hv=c.hv;FX.cur.w=id;a.lg={x:d[0],y:d[1],a:Math.min(.6,dist(a,t)*(hv?.22:.18)),s:now()+60,d:460};var p=isoH(d[0],d[1]),an=Math.atan2(p[1],p[0]);
+var _att=attack;attack=function(a,t,o){if(on()){var w=wdef(a),d=dir(a,t);FX.cur={a:a,t:t,d:d,gun:!w.melee,w:w.id};if(w.melee){var id=a.at=='lastik'?'heavy':WX[w.id]?w.id:/^k_/.test(w.id)?w.sp:a===H?'fists':w.kb?'heavy':'melee',c=WX[id],hv=c.hv;FX.cur.w=id;a.lg={x:d[0],y:d[1],a:Math.min(.6,dist(a,t)*(hv?.22:.18)),s:now()+60,d:460};var p=isoH(d[0],d[1]),an=Math.atan2(p[1],p[0]);
   setTimeout(function(){if(!on()||!M)return;add({k:'slash',x:a.x+d[0]*.35,y:a.y+d[1]*.35,d:hv?270:190,r:c.r,w:c.w,an:an,sg:Math.random()<.5?-1:1,c:id=='blade'?[.05,.05,.09]:id=='baton'?[.6,1,1.1]:[1,.97,.88]});if(id=='baton'){glow(t.x,t.y,2.4,[.4,.9,1.2],260);sparks(t.x,t.y,1.1,d,10,[.6,1,1.2])}snd('sw_'+(hv?'hv':'lt'))},140)}}return _att(a,t,o)};
 
 // ---------- взрыв

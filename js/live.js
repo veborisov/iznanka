@@ -33,7 +33,7 @@ var tk0=tick;tick=function(n){tk0(n);if(quiet())return;if(T.mode!='c'&&M.relays&
 var hu0=hurt;hurt=function(t,n,a,o){var was=t.dead;hu0.apply(this,arguments);if(quiet())return;if(a===H&&o&&o.crit)rita('crit',.6);if(!was&&t.dead&&a&&a.k=='rita')rita('mine',.6)};
 var at0=attack;attack=async function(a,t){var h=t.hp,r=await at0.apply(this,arguments);if(a===H&&!t.dead&&t.hp>=h&&t.team)rita('miss',.4);return r};
 // ---------- опись вынесенного
-function tally(){var o={};G.inv.concat(G.eq.w.filter(Boolean)).concat(G.eq.a?[G.eq.a]:[]).forEach(function(i){if(IT[i.id].k!='q')o[i.id]=(o[i.id]||0)+(i.q||1)});return o}
+function tally(){var o=Object.assign({},G.mat);G.inv.concat(G.eq.w.filter(Boolean)).concat(G.eq.a?[G.eq.a]:[]).forEach(function(i){if(IT[i.id].k!='q')o[i.id]=(o[i.id]||0)+(i.q||1)});return o}
 var be0=startRun;startRun=async function(){last=-99;said={};vs={};T.tl0=T.got=null;T.greedy=0;var r=await be0.apply(this,arguments);T.tl0=G&&G.inv?tally():null;return r};
 var lv0=leave;leave=function(){if(M&&!M.base&&T.tl0){var a=tally(),L=[];for(var k in a){var d=a[k]-(T.tl0[k]||0);if(d>0)L.push([k,d])}T.got=L}return lv0.apply(this,arguments)};
 var fl0=fail;fail=function(){if(M&&!M.base)T.got=G.inv.filter(function(i){return IT[i.id].k!='q'&&!(i.melt&&i.fixd)}).map(function(i){return[i.id,i.q||1]});return fl0.apply(this,arguments)};

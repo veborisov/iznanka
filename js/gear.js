@@ -67,7 +67,7 @@ var RN=['','обычная','хорошая','редкая'],RC=['','#93a3a5','#
 // скрытые свойства: [ключ, от, до]
 var PG=[['noise',-20,-10],['sight',-12,-6],['run',5,10],['hp',6,14],['arm',1,1],['cap',1,3],['rdm',5,10],['mdm',6,12],['heal',10,25],['luck',6,14],['free',1,1],['throw',1,2],['money',8,18],['scout',1,2],['acc',3,6],['xp',5,10]],
  PW=[['wdmg',8,16],['wacc',5,10],['wcrit',8,18],['wq',-40,-20]];
-var FN={arm:['Броня'],hp:['Здоровье'],cap:['Места в рюкзаке'],noise:['Шум',1],sight:['Заметность',1],run:['Скорость бега',1],free:['Бесплатные клетки в бою'],ap:['Очки действий'],ap1:['Очки действий в первый ход'],rdm:['Урон стрельбы',1],mdm:['Урон вблизи',1],amb:['Внезапный удар',1],push:['Толчок дальше, клеток'],heal:['Сила аптечек',1],luck:['Удача',1],scout:['Чутьё на тайники'],throw:['Дальность броска'],money:['Деньги',1],acc:['Сила выстрела',1],xp:['Опыт',1],wdmg:['Урон',1],wacc:['Сила выстрела',1],wcrit:['Сильные удары',1],wq:['Шум выстрела',1]},
+var FN={arm:['Броня'],hp:['Здоровье'],cap:['Места в рюкзаке'],noise:['Шум',1],sight:['Заметность',1],run:['Скорость бега',1],free:['Бесплатные клетки в бою'],ap:['Очки действий'],ap1:['Очки действий в первый ход'],rdm:['Урон стрельбы',1],mdm:['Урон вблизи',1],amb:['Внезапный удар',1],push:['Толчок дальше, клеток'],heal:['Сила аптечек',1],luck:['Удача',1],scout:['Чутьё на тайники'],throw:['Дальность броска'],money:['Деньги',1],acc:['Сила выстрела',1],xp:['Опыт',1],wdmg:['Урон',1],wacc:['Мощь',1],wcrit:['Сильные удары',1],wq:['Шум оружия',1]},
  FB={regen:['','Раны понемногу затягиваются','Раны быстро затягиваются сами'],finds:'Находки видно на карте',soft:'Падения и грузы ранят вдвое слабее',lull:'Кто потерял вас из виду, засыпает',dry:'Вода не мешает идти',find:'В каждом тайнике на находку больше'},LOW={noise:1,sight:1,wq:1};
 function fxt(k,v){if(FB[k])return typeof FB[k]=='string'?FB[k]:FB[k][Math.min(v,FB[k].length-1)];var f=FN[k];return f?f[0]+' '+(v>0?'+':'−')+(k=='throw'?Math.abs(v)*2:Math.abs(v))+(f[1]?' %':''):k}
 function good(k,v){return LOW[k]?v<0:v>0}
@@ -86,8 +86,8 @@ function dirty(){S=null;if(typeof H!='undefined'&&H&&!H.dead){var m=hpMax();if(H
 window.gearNoise=function(q){return q*Math.max(.25,1+sum('noise')/100)};window.gearSpeed=function(){return Math.max(.8,1+sum('run')/100)*(M.pud&&M.pud[H.y*M.w+H.x]&&sum('dry')?1.38:1)};
 // оружие с обвесом, свойствами и улучшениями
 var WC=typeof WeakMap!='undefined'?new WeakMap():null;
-function wd(i){var t=IT[i.id];if(!t||!i.m&&!i.up&&!(i.af&&i.fixd))return t;var key=(i.m||'')+(i.up||0)+(i.fixd?1:0),c=WC&&WC.get(i);if(c&&c.key==key)return c.w;var w=Object.create(t),k=1+.07*(i.up||0),m=i.m&&IT[i.m].m||{},a={};if(i.fixd)(i.af||[]).forEach(function(x){a[x[0]]=x[1]});
- k*=1+((m.dmg||0)+(a.wdmg||0))/100;w.dmg=t.dmg.map(function(d){return Math.round(d*k*10)/10});w.acc=t.acc+(m.acc||0)+(a.wacc||0);w.crit=(t.crit||5)+(m.crit||0)+(a.wcrit||0);w.noise=t.noise*(m.noise||1)*(1+(a.wq||0)/100);if(m.kb)w.kb=(t.kb||0)+m.kb;if(m.kheal)w.kheal=m.kheal;if(WC)WC.set(i,{key:key,w:w});return w}
+function wd(i){var t=IT[i.id];if(!t||!i.m&&!i.up&&!(i.af&&i.fixd))return t;var key=(i.m||'')+(i.up||0)+(i.fixd?1:0)+(i.af||''),c=WC&&WC.get(i);if(c&&c.key==key)return c.w;var w=Object.create(t),k=1+.09*(i.up||0),m=i.m&&IT[i.m].m||{},a={};if(i.fixd)(i.af||[]).forEach(function(x){a[x[0]]=x[1]});
+ k*=1+((m.dmg||0)+(a.wdmg||0))/100;w.dmg=t.dmg.map(function(d){return Math.round(d*k*10)/10});w.acc=t.acc+(m.acc||0)+(a.wacc||0);w.crit=(t.crit||5)+(m.crit||0)+(a.wcrit||0);w.noise=t.noise*(m.noise||1)*(1+(a.wq||0)/100);if(m.kb)w.kb=(t.kb||0)+m.kb;if(m.kheal)w.kheal=m.kheal;['bleed','pierce','el'].forEach(function(q){if(m[q])w[q]=m[q]});if(m.stun)w.stun=Math.max(t.stun||0,m.stun);if(WC)WC.set(i,{key:key,w:w});return w}
 // ---------- рождение вещей
 function rnd1(p){var v=ri(p[1],p[2]);return [p[0],v]}
 function props(P,n,skip){var L=P.filter(function(p){return !skip||!skip[p[0]]}),r=[];while(r.length<n&&L.length)r.push(rnd1(L.splice(ri(0,L.length-1),1)[0]));return r}
@@ -126,7 +126,7 @@ function place(){var F=flood(H,900).d,W=M.w,L=[],busy={},t=CT[M.c0.theme];M.find
  function put(k,id,q){var i=spot();if(i>=0)M.finds.push({x:i%W,y:i/W|0,k:k,id:id,q:q||1})}
  if(M.c0.pick)for(var n=0;n<M.c0.pick+2;n++)put('n','n_neg');
  if(t){var C=COL[t].L.filter(function(c){return !(G.col&&G.col[c[0]])});if(C.length)put('c',C[ri(0,C.length-1)][0]);if(C.length>1&&chance(35))put('c',C.filter(function(c){return !M.finds.some(function(f){return f.id==c[0]})})[0][0])}
- for(n=ri(3,5);n--;)chance(40)?put('s','parts',ri(1,3)):chance(45)?put('s',ammoFor(),ri(2,4)):put('s','rub',ri(4,14))}
+ for(n=ri(3,5);n--;)chance(40)?put('s','parts',ri(1,3)):chance(45)?put('s',ammoFor(),ri(2,4)):put('s','rub',ri(4,14));if(window.CRAFT)CRAFT.place(put)}
 window.placeFinds=place;
 window.GEARS=Object.keys(N).filter(function(k){return N[k].k=='g'});
 window.onHeroCell=function(x,y){if(M.base)return;var L=M.finds||[];for(var i=0;i<L.length;i++){var f=L[i];if(f.x!=x||f.y!=y)continue;L.splice(i,1);take(f);break}
@@ -137,9 +137,9 @@ function take(f){V.fx.push({k:'ring',x:f.x,y:f.y,z:.1,s:performance.now(),d:900,
  else if(f.id=='rub'){G.money+=f.q;SND.play('coin',.35);flt(H,'+ '+f.q+' ₽','#e8d3a0')}else if(addItem(f.id,f.q)){SND.play('pick',.6);flt(H,'+ '+IT[f.id].n.toLowerCase()+(f.q>1?' ×'+f.q:''),'#e8d3a0')}else M.finds.push(f);UI.hud&&UI.hud()}
 function card(L,sub){if(UI.pick1)UI.pick1(L,sub)}
 // мягкое сияние находок
-var ov0=ovl;ovl=function(now){if(!M||M.base||!M.finds||V.cine){ov0(now);return}ov0(now);if(!ox)return;M.finds.forEach(function(f){var j=f.y*M.w+f.x;if(!M.vis[j])return;var p=cell2scr(f.x,f.y,.12),z=V.cam.z,a=.55+.35*Math.sin(now/620+f.x*2+f.y),c=f.k=='n'?'120,230,215':f.k=='c'?'255,190,95':'235,225,200',r=(f.k=='s'?13:24)*z*(.9+.1*a);
+var ov0=ovl;ovl=function(now){if(!M||M.base||!M.finds||V.cine){ov0(now);return}ov0(now);if(!ox)return;M.finds.forEach(function(f){var j=f.y*M.w+f.x;if(!M.vis[j])return;var p=cell2scr(f.x,f.y,.12),z=V.cam.z,a=.55+.35*Math.sin(now/620+f.x*2+f.y),c=f.k=='n'?'120,230,215':f.k=='c'?'255,190,95':f.id=='mt_plan'?'140,190,255':'235,225,200',r=(f.k=='s'?13:24)*z*(.9+.1*a);
   ox.save();ox.globalCompositeOperation='lighter';var q=ox.createRadialGradient(p[0],p[1],0,p[0],p[1],r);q.addColorStop(0,'rgba('+c+','+(f.k=='s'?.4:.62)*a+')');q.addColorStop(.35,'rgba('+c+','+.2*a+')');q.addColorStop(1,'rgba('+c+',0)');ox.fillStyle=q;ox.beginPath();ox.ellipse(p[0],p[1],r,r*.62,0,0,7);ox.fill();
   if(f.k!='s')for(var k=0;k<3;k++){var t=(now/2600+k/3+f.x*.13)%1,y=p[1]-t*30*z,x=p[0]+Math.sin(t*5+k*2)*5*z;ox.fillStyle='rgba('+c+','+(1-t)*.6*Math.min(1,t*5)+')';ox.beginPath();ox.arc(x,y,(1.5-t*.7)*z,0,7);ox.fill()}
   ox.restore()})};
-window.GEAR={SL:SL,SLOTS:SLOTS,SETS:SETS,COL:COL,RN:RN,RC:RC,GIDS:GIDS,XIDS:XIDS,DIDS:DIDS,sum:sum,dirty:dirty,wd:wd,mk:mk,rare:rare,auto:auto,wear:wear,off:off,slotFor:slotFor,eqg:eqg,own:own,setN:setN,colN:colN,fxt:fxt,good:good,shown:shown,card:card,place:place,worn:worn};
+window.GEAR={PG:PG,PW:PW,props:props,SL:SL,SLOTS:SLOTS,SETS:SETS,COL:COL,RN:RN,RC:RC,GIDS:GIDS,XIDS:XIDS,DIDS:DIDS,sum:sum,dirty:dirty,wd:wd,mk:mk,rare:rare,auto:auto,wear:wear,off:off,slotFor:slotFor,eqg:eqg,own:own,setN:setN,colN:colN,fxt:fxt,good:good,shown:shown,card:card,place:place,worn:worn};
 })();

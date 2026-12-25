@@ -58,7 +58,7 @@ function draw(now){
  M.doors.forEach(function(d){d.t+=(d.open-d.t)*(inst?1:1-Math.exp(-dt*10))});
  // камера
  var c=V.cam;if(!c.free&&!c.lock){var hp=isoH(c.fol?c.fol.fx:H.fx,c.fol?c.fol.fy:H.fy,.7);c.tx=hp[0];c.ty=hp[1]}var ks=1-Math.exp(-dt*(c.free?14:5));c.x+=(c.tx-c.x)*ks;c.y+=(c.ty-c.y)*ks;
- V.trauma=Math.max(0,V.trauma-dt*1.7);var sh=G.noshake?0:V.trauma*V.trauma*16;R.cam.z=c.z*DPR;R.cam.x=c.x;R.cam.y=c.y+(V.oy||0)/c.z;R.sx=rnd(-sh,sh);R.sy=rnd(-sh,sh);R.time=now/1000;
+ V.trauma=Math.max(0,V.trauma-dt*1.7);var sh=G&&G.noshake?0:V.trauma*V.trauma*16;R.cam.z=c.z*DPR;R.cam.x=c.x;R.cam.y=c.y+(V.oy||0)/c.z;R.sx=rnd(-sh,sh);R.sy=rnd(-sh,sh);R.time=now/1000;
  R.paper=M.th.paper;REAL.frame(now);R.begin(1,[0,0,0]);
  var L=R.cam.x-R.W/2/R.cam.z-140,Rr=R.cam.x+R.W/2/R.cam.z+140,Tp=R.cam.y-R.H/2/R.cam.z-120,Bt=R.cam.y+R.H/2/R.cam.z+400;
  function on(X,Y){return X>L&&X<Rr&&Y>Tp&&Y<Bt}
