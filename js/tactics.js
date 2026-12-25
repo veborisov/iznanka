@@ -76,7 +76,7 @@ async function push(t,v,n,a,dm){if(t.dead||T.over||t.npc)return;if((t.at=='lasti
   if(t.team&&M.er[j]&&!(t.e&&t.e.boss))return fall(t,a)}
  if(t===H||a===H)relight()}
 function bump(t,n,a){if(t.dead)return;if(t===H&&gx('soft'))n=Math.ceil(n/2);hurt(t,n,a);if(!t.dead&&t!==H&&!t.ally){dropPlan(t,'замах сорван')}else if(t===H)H.stun=Math.min(3,(H.stun||0)+1)}
-function fall(t,a){if(t===H||t.ally){hurt(t,12,a,{});var p=freeNear(t.x,t.y,3);if(p&&!T.over){t.x=t.fx=p[0];t.y=t.fy=p[1];relight()}return}L(un(t)+': нет больше. Там не было пола.','good');t.rz=0;t.fadeP=1;hurt(t,999,a,{raw:1});t.gone=1;fxPaper(t.x,t.y,16)}
+function fall(t,a){if(t===H||t.ally){hurt(t,12,a,{});var p=freeNear(t.x,t.y,3);if(p&&!T.over){t.x=t.fx=p[0];t.y=t.fy=p[1];relight()}return}L(un(t)+': больше нет. Там не было пола.','good');t.rz=0;t.fadeP=1;hurt(t,999,a,{raw:1});t.gone=1;fxPaper(t.x,t.y,16)}
 function canShove(t){return t&&t.team&&!t.dead&&!t.npc&&adj(H,t)&&meleeOk(H,t)&&Math.abs(hAt(H.x,H.y)-hAt(t.x,t.y))<.8&&!(t.e.boss||t.at=='lastik'&&M.rule!='light')}
 function shoveTo(t){var v=DIRV[dirTo(H,t)],n=1+(M.rule=='light'?2:0)+(G.perks.m2?1:0)+gx('push'),x=t.x,y=t.y,r={x:x,y:y,k:'go',v:v,n:n};for(var i=0;i<n;i++){var X=x+v[0],Y=y+v[1],j=Y*M.w+X;if(!M.in(X,Y))break;if(M.pit&&M.pit[j]||M.er[j]){r.k='fall';r.x=X;r.y=Y;return r}var o=unitAt(X,Y);if(o||!pass(t,X,Y)||doorAt(X,Y)&&!doorAt(X,Y).open||hAt(X,Y)-hAt(x,y)>.6){r.k='hit';r.o=o;return r}if(hAt(X,Y)-hAt(x,y)<-.6){r.k='drop';r.x=X;r.y=Y;return r}x=X;y=Y;r.x=x;r.y=y}return r}
 async function shove(t){if(!heroCan()||!t||t.dead)return false;if(t.e&&(t.e.boss||t.at=='lastik'&&M.rule!='light')){UI.toast('Не сдвинуть: слишком тяжёлый','bad');SND.play('no');return false}
