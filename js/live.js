@@ -57,7 +57,7 @@ function mkSum(){var k,r=1;for(k in MK)if(G.mk&&G.mk[k])r+=MK[k][2];return r}
 function marked(c){if(!c||c.id!='r'||!G.mk||c.mkd)return c;var d=Object.assign({},c),r=mkSum();if(r==1)return c;d.mkd=1;d.pay=Math.round(c.pay*r/5)*5;if(G.mk.h)d.weak=(c.weak||1)*1.35;if(G.mk.n)d.en=(c.en||[]).concat(['nabrosok',c.lvl>2?'korrektor':'skrepka']);return d}
 var op1=UI.open;UI.open=function(id,a){op1(id,a);if(id!='board'||!UI._bl||!UI._bl.some(function(c){return c.id=='r'}))return;var B=document.querySelector('#wb .cons');if(!B)return;
  var d=document.createElement('div');d.className='marks';d.innerHTML='<b>Пометки на полях</b>'+Object.keys(MK).map(function(k){return '<label><input type="checkbox" data-mk="'+k+'"'+(G.mk&&G.mk[k]?' checked':'')+'><span>'+MK[k][0]+'<i>'+MK[k][1]+', +'+Math.round(MK[k][2]*100)+' % оплаты</i></span></label>'}).join('')+'<small>Действуют на случайные слои</small>';B.parentNode.insertBefore(d,B.nextSibling);
- function show(){document.querySelectorAll('#wb .cc').forEach(function(e,i){var c=UI._bl[i];if(!c||c.id!='r')return;var m=marked(c),em=e.querySelector('em');if(em)em.innerHTML=m.pay+' ₽'})}
+ function show(){document.querySelectorAll('#wb .cc').forEach(function(e,i){var c=UI._bl[i];if(!c||c.id!='r')return;var m=marked(c),em=e.querySelector('em');if(em)em.innerHTML=m.pay+' ₽<span>Отправиться</span>'})}
  d.onchange=function(e){var k=e.target.dataset.mk;if(!k)return;G.mk=G.mk||{};G.mk[k]=e.target.checked?1:0;SND.play('click');save();show()};show()};
 var sr1=startRun;startRun=function(c){return sr1.call(this,marked(c))};
 // ---------- разряд по луже: «Искровик» бьёт всех, кто стоит в той же туши

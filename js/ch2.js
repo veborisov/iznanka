@@ -105,7 +105,7 @@ var tk2=talk;talk=async function(k){if(G.step=='end'&&!on2()&&k=='lukich')return
  if(on2()){if(await CH2.talk(k)){marks();UI.hud();return}if(CH2.lineFor(k)){await CH2.runLine(k);marks();UI.hud();return}}var u=!M.base&&M.units.filter(function(v){return v.k==k&&v.chat})[0];if(u){await u.chat();return}return tk2(k)};
 var tb2=toBase;toBase=async function(){var r=await tb2.apply(this,arguments);if(!G||!M||!M.base)return r;
  if(G.step=='end'&&!on2()&&!F('of2')&&!window.FAST){await offer2();return r}
- if(on2()&&G.step=='d3b'&&!F('m_anya')){F('m_anya',1);T.busy++;try{await CH2.anyaScene()}finally{T.busy--}save()}return r};
+ if(on2()&&G.step=='d3b'&&F('martaDead')&&!F('anya')){T.busy++;try{await CH2.anyaScene()}finally{T.busy--}F('m_anya',1);save()}return r};
 var ok2=okRun;okRun=function(){if(M.c0.escort&&!M.escOk)return false;return ok2()};
 var mo3=mkOffers;mkOffers=function(){mo3();if(on2()){var o=G.offers[Math.random()*2|0],p=Math.random()<.5;o.t=p?'pier':'model';o.r=p?'none':'norep';o.n=ri(0,2)}};
 var mc2=mkCon;mkCon=function(o){var c=mc2(o);if(o.t=='pier')c.en=['promok','marauder','promok','inspector'].slice(0,c.en.length);if(o.t=='model')c.en=['zhilec','shtamp','zhilec','inspector'].slice(0,c.en.length);return c};

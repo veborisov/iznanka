@@ -120,6 +120,9 @@ gl.addEventListener('touchmove',function(e){e.preventDefault();for(var t of e.ch
  if(st.k=='pan'&&!V.cam.lock)setCam(st.cx-(p.x-st.x)/V.cam.z,st.cy-(p.y-st.y)/V.cam.z)},opt);
 function up(e){if(e.cancelable)e.preventDefault();clearTimeout(hT);for(var t of e.changedTouches)pt.delete(t.identifier);if(HL&&!pt.size){HL=0;V.hl=0}var s=st;if(!s)return;
  if(pt.size){if(s.k=='pinch'){var p=[...pt.values()][0];st={k:'pan',x:p.x,y:p.y,cx:V.cam.x,cy:V.cam.y}}return}st=null;if(s.k=='stick'){stick(0);return}if(s.k=='lead'){if(e.type=='touchend')leadEnd(s.x,s.y);else MS.in=0;return}if(s.k=='tap'&&!s.lk&&e.type=='touchend'){tapFx(s.x,s.y);tap(s.x,s.y)}}
+var bs0=null;hud.addEventListener('touchstart',function(e){bs0=e.target.id=='bact'?xy(e.changedTouches[0]):null},{passive:true});
+hud.addEventListener('touchmove',function(e){if(!bs0||e.target.id!='bact')return;var a=xy(e.targetTouches[0]);if(!FREE.on()){if(bs0.on)stick(0);bs0=null;return}if(bs0.on||Math.hypot(a.x-bs0.x,a.y-bs0.y)>11){bs0.on=1;stick(1,bs0.x,bs0.y,a.x,a.y)}},opt);
+['touchend','touchcancel'].forEach(function(n){hud.addEventListener(n,function(e){if(bs0&&bs0.on&&e.target.id=='bact'){stick(0);if(e.cancelable)e.preventDefault()}bs0=null},opt)});
 gl.addEventListener('touchend',up,opt);gl.addEventListener('touchcancel',up,opt);
 // описание вещи по долгому касанию: пояс, рюкзак, лавка
 var eat=0,tT=0,tp=null;
@@ -145,5 +148,5 @@ var shape='';function fit(){var W=innerWidth,Hh=innerHeight,p=Hh>W,n=p?'port':'l
 addEventListener('resize',fit);addEventListener('orientationchange',function(){setTimeout(function(){fit();dispatchEvent(new Event('resize'))},350)});fit();
 // ход загрузки, когда на экране темно
 var ld=document.createElement('div');ld.id='mload';ld.hidden=true;ld.innerHTML='<b>Загрузка</b><u><i></i></u>';B.appendChild(ld);UI.onLoad=function(k){var on=k<1&&el('card').hidden&&el('cine').hidden;ld.hidden=!on;ld.querySelector('i').style.width=Math.max(4,k*100)+'%'};
-document.addEventListener('visibilitychange',function(){if(document.hidden){pt.clear();st=null;stick(0);clearTimeout(hT);if(G&&M&&M.base&&G.step!='t0')save();SND.pause&&SND.pause()}});
+document.addEventListener('visibilitychange',function(){if(document.hidden){pt.clear();st=null;stick(0);clearTimeout(hT);if(G&&M&&M.base&&G.step!='t0'&&!window.TALKING)save();SND.pause&&SND.pause()}});
 })();

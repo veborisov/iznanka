@@ -6,7 +6,11 @@ function box(h){var d=document.getElementById('lost');if(!d){d=document.createEl
 function unbox(){var d=document.getElementById('lost');d&&d.remove()}
 
 // ---------- сохранить, пока не закрыли: на iPhone beforeunload не приходит
-function flush(){if(window.G&&M&&M.base&&G.step!='t0')save()}
+// разговор дома на полпути не пишем: закрыли — начнётся заново, без двойной платы и без потерянной награды
+var tkA=talk;window.TALKING=0;talk=async function(k){var h=M&&M.base;if(h&&!TALKING&&G.step!='t0')save();if(h)TALKING++;try{return await tkA.apply(this,arguments)}finally{if(h)TALKING--}};
+// отметки о выполненном деле ставятся на экране итогов: записать сразу после него
+var rsA=UI.result;UI.result=function(ok){var p=rsA.apply(this,arguments);if(ok&&G&&M&&M.c0&&M.c0.id!='t0')save('',1);return p};
+function flush(){if(window.G&&M&&M.base&&G.step!='t0'&&!TALKING)save()}
 addEventListener('pagehide',flush);document.addEventListener('visibilitychange',function(){if(document.hidden)flush();else{ltF=performance.now();KEYS.clear();drag=null;if(MOB&&M)SND.un();if(window.GLOST&&back)rebuild()}});
 
 // ---------- видеокарта забыла картинки: загрузить их снова, не прерывая вылазку

@@ -38,9 +38,14 @@ W.home=function(){var F0=finds(),pn=partsN();K.win('home','Обустройст�
  var no=G.money<h.rub||pn<(h.parts||0)||F0.length<(h.l||0);return '<div class="row'+(on?' on':'')+'"><div><b>'+h.n+'</b><small>'+esc(h.d)+'</small><small class="cfx">'+esc(fxs(h.fx))+'</small>'+(on?'':'<small class="cst">'+esc(c.join(' · '))+'</small>')+'</div>'+(on?'<span class="dim">готово</span>':b('home:'+k,'Сделать',no,'am'))+'</div>'}).join('')+'</div>','slim')};
 A.home=function(k){var h=HOME[k],F0=finds();if(!h||G.home&&G.home[k]||T.busy||G.money<h.rub||partsN()<(h.parts||0)||F0.length<(h.l||0))return;
  G.money-=h.rub;if(h.parts)partsTake(h.parts);if(h.l)drop1(F0[0]);(G.home||(G.home={}))[k]=1;GE.dirty();build(k)};
+// 200 ₽ за обжитую квартиру и памятка друга: выдаются до реплик, поэтому не теряются
+function wrote(t){return G.log.some(function(l){return l[1]==t})}
+function allDone(){var t='Квартира обжита целиком. Соседи скинулись и вернули мне 200 ₽.';if(hn()<HK.length||G.flags.homeAll&&wrote(t))return 0;G.flags.homeAll=1;G.money+=200;jrn(t);return 1}
+function keepsake(k){var L=LOVE[k],t=CH[k].n+' и я теперь друзья. На память: '+low(IT[L.m].n)+'.';if(hrt(k)<6||wrote(t))return 0;put1(newItem(L.m));jrn(t);return 1}
+function owed(){var r=[];Object.keys(LOVE).forEach(function(k){if(keepsake(k))r.push('Памятка: '+IT[LOVE[k].m].n)});if(allDone())r.push('Соседи вернули 200 ₽ за обжитую квартиру');if(r.length){save();r.forEach(function(t){U.toast(t,'good')})}}
 async function build(k){var h=HOME[k];U.close();T.busy++;try{SND.play('nail',.9);var x=H.x,y=H.y;await toBase(1);T.busy=Math.max(1,T.busy);if(!M.b[y*M.w+x]&&!M.units.some(function(u){return u!==H&&u.x==x&&u.y==y})){H.x=H.fx=x;H.y=H.fy=y;relight(1);camTo(H,1)}
- U.toast(h.n+': готово. '+fxs(h.fx),'good');jrn('В квартире обновка: '+low(h.n)+'.');await say(talker(h.who),talker(h.who)==h.who?h.say:'Хорошо стало. Прямо как у людей.');
- if(hn()==HK.length&&!G.flags.homeAll){G.flags.homeAll=1;await say('lukich','Погоди, не уходи. Я тут сорок лет живу, а только сейчас заметил, что у нас дом.');G.money+=200;jrn('Квартира обжита целиком. Соседи скинулись и вернули мне 200 ₽.')}}finally{T.busy=Math.max(0,T.busy-1)}U.hud();save()}
+ U.toast(h.n+': готово. '+fxs(h.fx),'good');jrn('В квартире обновка: '+low(h.n)+'.');var al=allDone();save();await say(talker(h.who),talker(h.who)==h.who?h.say:'Хорошо стало. Прямо как у людей.');
+ if(al)await say('lukich','Погоди, не уходи. Я тут сорок лет живу, а только сейчас заметил, что у нас дом.')}finally{T.busy=Math.max(0,T.busy-1)}U.hud();save()}
 function jrn(t){G.log.push([G.day,t])}
 function light(M,x,y,c,r,z){M.lights.push({x:x,y:y,c:c,r:r,z:z})}
 var gb0=genBase;genBase=function(){var M=gb0(),h=G&&G.home||{},P=function(n,x,y,f,o){return M.put(n,x,y,f,o)};
@@ -79,8 +84,8 @@ var GK=null;
 W.gift=function(k){if(k)GK=k;var s={},L=finds().filter(function(i){return s[i.id]?0:s[i.id]=1}),kn=(G.gk||{})[GK]||{};K.win('gift','Подарок: '+esc(CH[GK].n),'<div class="gfh">'+port(GK)+'<div>'+hearts(GK)+'<p class="note">Один подарок в день. Любимая вещь радует вдвое сильнее, вкусы придётся угадывать.</p></div></div><div class="list">'+L.map(function(i){var t=IT[i.id],r=kn[i.id];return '<div class="row"><div class="it" data-id="'+i.id+'">'+img(ic(i.id))+'</div><div><b>'+esc(t.n)+'</b><small>'+(r==2?'Любимое':r==1?'Понравилось':r==-1?'Не возьмёт':'Ещё не дарили')+' · продать можно за '+K.sp(i)+' ₽</small></div>'+b('gift:'+i.id,'Подарить',r==-1,'am')+'</div>'}).join('')+'</div>','slim')};
 A.gift=function(id){var i=finds().filter(function(x){return x.id==id})[0];if(!i||!giftOk(GK)||T.busy)return;U.close();present(GK,i)};
 async function present(k,i){var L=LOVE[k],id=i.id,kn=((G.gk||(G.gk={}))[k]||(G.gk[k]={}));T.busy++;try{if(L.no&&L.no[id]){kn[id]=-1;await say(k,L.no[id]);return}
- var lv=L.L.indexOf(id)>=0,h0=hrt(k),n=(G.gn||(G.gn={}))[k]||0;drop1(i);kn[id]=lv?2:1;(G.gd||(G.gd={}))[k]=G.day;(G.fr||(G.fr={}))[k]=Math.min(6,h0+(lv?2:1));SND.play(lv?'find':'cloth');await say(k,lv?L.y[n%L.y.length]:L.o);if(lv)G.gn[k]=n+1;
- if(hrt(k)>=6){await say(k,L.g);put1(newItem(L.m));U.toast('Памятка: '+IT[L.m].n+'. '+fxs(IT[L.m].fx),'lvl');jrn(CH[k].n+' и я теперь друзья. На память: '+low(IT[L.m].n)+'.')}
+ var lv=L.L.indexOf(id)>=0,h0=hrt(k),n=(G.gn||(G.gn={}))[k]||0;drop1(i);kn[id]=lv?2:1;(G.gd||(G.gd={}))[k]=G.day;(G.fr||(G.fr={}))[k]=Math.min(6,h0+(lv?2:1));SND.play(lv?'find':'cloth');if(lv)G.gn[k]=n+1;var ks=keepsake(k);save();await say(k,lv?L.y[n%L.y.length]:L.o);
+ if(ks){await say(k,L.g);U.toast('Памятка: '+IT[L.m].n+'. '+fxs(IT[L.m].fx),'lvl')}
  else U.toast((lv?'Любимая вещь. ':'')+'Дружба: '+String(hrt(k)/2).replace('.',',')+' из 3','good')}finally{T.busy=Math.max(0,T.busy-1);save();U.hud()}}
 
 // ---------- фотоаппарат
@@ -125,12 +130,12 @@ function wire(e){
  ['pointerup','pointercancel'].forEach(function(t){e.addEventListener(t,function(v){if(CAMO)CAMO.p.delete(v.pointerId)})});
  e.addEventListener('wheel',function(v){zoom(v.deltaY>0?.92:1.09)},{passive:true});
  e.addEventListener('click',function(v){var c=v.target.closest('[data-c]');if(!c||!CAMO)return;c=c.dataset.c;if(c=='shot')shoot();else if(c=='x')camShut();else if(c=='album'){camShut();U.open('album')}else if(c=='film'){G.film=((G.film||0)+1)%FILM.length;v.target.textContent=FILM[G.film][0];SND.play('ui')}})}
-function shoot(){if(!CAMO||CAMO.b&&performance.now()-CAMO.b<700)return;CAMO.b=performance.now();var L=album();if(L.length>=MAX){U.toast('Альбом полон: уберите лишние снимки','bad');return}
+function shoot(){if(!CAMO||CAMO.b&&performance.now()-CAMO.b<700)return;CAMO.b=performance.now();var L=album();var full=L.length>=MAX;
  var r=vf(),S=scan(),g=el('gl'),k=g.width/innerWidth,c=document.createElement('canvas');c.width=480;c.height=320;var x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(g,r.left*k,r.top*k,r.width*k,r.height*k,0,0,480,320);
  var f=FILM[G.film||0][1];if(f){var D=x.getImageData(0,0,480,320),d=D.data;for(var i=0;i<d.length;i+=4){var o=f(d[i],d[i+1],d[i+2]);d[i]=o[0];d[i+1]=o[1];d[i+2]=o[2]}x.putImageData(D,0,0)}
  var done=open3().filter(function(a){return a.ok(S)}),nm=[];S.u.forEach(function(u){var n=u.npc&&CH[u.k]?X(CH[u.k].n):X(u.n||'');if(n&&nm.indexOf(n)<0)nm.push(n)});
  var P={i:c.toDataURL('image/jpeg',.8),n:X(M.base?'Дом':M.c0.n),d:G.day,c:done[0]?X(done[0].t):nm.slice(0,2).join(', ')||(S.h?X(CH.me.n):'')};
- L.unshift(P);if(!keepAl()){L.shift();U.toast('В браузере кончилось место для снимков','bad');return}
+ if(full){if(!done.length){U.toast('Альбом полон: уберите лишние снимки','bad');return}U.toast('Альбом полон: снимок уйдёт соседу, в альбом не попал','bad')}else{L.unshift(P);if(!keepAl()){L.shift();U.toast('В браузере кончилось место для снимков','bad');return}}
  done.forEach(function(a){ph()[a.id]=1});if(done.length){if(M.base)save();else save('',0)}
  SND.play('shutter',.8);var e=el('cam'),fl=document.createElement('div');fl.className='fl';e.appendChild(fl);var pr=document.createElement('div');pr.className='pr';pr.innerHTML='<img alt="" src="'+P.i+'"><b>'+esc(P.n)+'</b><small>'+(done.length?'Снимок для просьбы: '+esc(CH[done[0].who].n)+'. Покажите дома':esc(P.c))+'</small>';e.appendChild(pr);setTimeout(function(){fl.remove()},500);setTimeout(function(){pr.remove()},done.length?3200:1900);
  var q=open3();if(done.length)document.querySelector('#cam .cq').innerHTML=q.map(function(a){return '<p data-q="'+a.id+'"><b>'+esc(CH[a.who].n)+'</b> просит '+esc(a.t)+'</p>'}).join('')||'<p>Все просьбы сняты.</p>';if(M.base){marks()}}
@@ -145,7 +150,7 @@ var lg0=W.log;W.log=function(){lg0();if(!G.flags.cam)return;var d=document.creat
 U.TUT.cozy=['Квартира ваша','Доска в коридоре подскажет, что здесь можно сделать. Чайник на кухне: одна кружка помогает всю вылазку. Находки из слоёв можно дарить соседям.'];
 async function giveCam(){var f=G.flags;f.cam=1;await say('lukich','Погоди, сосед. На моих карточках ты не выходишь, это мы проверили. А вот наоборот мы не пробовали.');await say(null,'Он снимает с гвоздя «Смену» в потёртом чехле и вешает её вам на шею.');await say('lukich','Снимай ты. Что увидишь, то и снимай. Я туда уже не дойду, а посмотреть хочется. Да и всем хочется, они просто стесняются просить.');
  jrn('Лука Ильич отдал мне «Смену». Соседи просят снимки из слоёв, список в альбоме.');U.toast(MOB?'Фотоаппарат: кнопка справа вверху':'Фотоаппарат: клавиша P','good');btns();save()}
-async function deliver(k){var L=ready(k);for(var n=0;n<L.length;n++){var a=L[n];ph()[a.id]=2;await say(k,a.say);if(a.r[0]=='₽')pay(a.r[1],CH[k].n);else if(a.r[0]=='gear'){var i=GE.mk(anyG(),a.r[1]);i.fixd=1;put1(i);U.toast('Получено: '+IT[i.id].n,'good')}else give(a.r[0],a.r[1])}save()}
+async function deliver(k){var L=ready(k);for(var n=0;n<L.length;n++){var a=L[n];ph()[a.id]=2;if(a.r[0]=='₽')pay(a.r[1],CH[k].n);else if(a.r[0]=='gear'){var i=GE.mk(anyG(),a.r[1]);i.fixd=1;put1(i);U.toast('Получено: '+IT[i.id].n,'good')}else give(a.r[0],a.r[1]);await say(k,a.say)}save()}
 function anyG(){var L=GE.GIDS.concat(GE.XIDS),h={};all().concat(GE.worn()).forEach(function(i){h[i.id]=1});var F=L.filter(function(i){return !h[i]});return pick(Math.random,F.length?F:L)}
 
 // ---------- разговоры
@@ -156,7 +161,7 @@ var tk0=talk;talk=async function(k){if(!M||!M.base||window.FAST)return tk0.apply
  if(!quest&&ready(k).length){await deliver(k);return}
  var r=await tk0.apply(this,arguments);if(quest||!M||!M.base||M.over||!giftOk(k)||!settled())return r;
  if(await ask(['Подарить что-нибудь из слоя','До встречи'])==0){U.open('gift',k)}return r};
-var tb0=toBase;toBase=async function(){if(G&&G.tea&&G.tea.r)G.tea=null;GE.dirty();var r=await tb0.apply(this,arguments);btns();if(M&&M.base&&settled()&&!T.busy&&!window.FAST)U.tut('cozy');return r};
+var tb0=toBase;toBase=async function(){if(G&&G.tea&&G.tea.r)G.tea=null;GE.dirty();var r=await tb0.apply(this,arguments);btns();if(G&&M&&M.base&&!T.busy)owed();if(M&&M.base&&settled()&&!T.busy&&!window.FAST)U.tut('cozy');return r};
 var sr0=startRun;startRun=async function(){if(!T.starting&&G&&G.tea)G.tea.r=1;var r=await sr0.apply(this,arguments);btns();if(G&&G.tea&&G.tea.r&&M&&!M.base)U.toast('Чай с собой: '+low(fxs(TEA[G.tea.k].fx)),'good');return r};
 var bd0=W.board;W.board=function(){bd0();if(!settled())return;var p=document.createElement('p');p.className='note';p.innerHTML=G.tea?'Чай налит: '+esc(low(TEA[G.tea.k].n))+'. '+esc(fxs(TEA[G.tea.k].fx))+'.':'Чай ещё не налит. Чайник на кухне: кружка помогает всю вылазку.';el('wb').appendChild(p)};
 

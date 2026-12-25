@@ -90,7 +90,7 @@ soda:{mk:1,f:async function(){
  else{SND.play('door');if(chance(50)){await say(null,'Автомат обиженно выплёвывает всё, что проглотил за семь лет.');money(ri(30,70))}else await say(null,'Автомат включает сирену. Она записана человеческим голосом: «Ви-у, ви-у».');wake(12)}}}
 };
 window.EVENTS=EV;
-function choose(c){var S=G.evs=G.evs||[],k=Object.keys(EV).filter(function(k){var e=EV[k];return !e.th||e.th.indexOf(c.theme)>=0}),f=k.filter(function(k){return S.indexOf(k)<0});if(!f.length){G.evs=S=S.filter(function(q){return k.indexOf(q)<0});f=k}return pick(Math.random,f)}
+function choose(c){var S=G.evs=G.evs||[],k=Object.keys(EV).filter(function(k){var e=EV[k];return !e.th||e.th.indexOf(c.theme)>=0}),f=k.filter(function(k){return S.indexOf(k)<0});if(!f.length){var z=S.slice(-4);/* круг пройден: последние встречи всё равно не повторяем */G.evs=S=S.filter(function(q){return k.indexOf(q)<0||z.indexOf(q)>=0});f=k.filter(function(q){return z.indexOf(q)<0});if(!f.length)f=k}return pick(Math.random,f)}
 window.evFor=function(c){if(c.story||c.id=='t0')return[];var a=choose(c);G.evs.push(a);var r=[a];if((c.lvl||1)>2){var b=choose(c);if(b!=a){G.evs.push(b);r.push(b)}}return r};
 window.evPlace=function(L){L.forEach(function(k,i){var e=EV[k],n=M.far.length,q=M.spot(Math.min(n-1,Math.floor(n*(i?.25:.6))),4);if(!q)return;
  var run=async function(u){T.busy++;if(u)face(H,u);try{await e.f(u)}finally{T.busy--}UI.hud();relight();dirtyHover();if(T.want&&T.mode!='c'&&!T.over)startCombat()};

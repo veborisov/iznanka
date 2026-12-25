@@ -10,7 +10,7 @@ html.touch body{position:fixed;inset:0;font-size:16px}
 .touch #hud>*{z-index:1}
 .touch #mini,.touch #hud kbd,.touch #con{display:none}
 .touch #bl{left:calc(8px + var(--sl));top:calc(6px + var(--st));bottom:auto;gap:7px;align-items:flex-start}
-.touch #fc{width:46px;height:52px;outline-width:2px;flex:none}.touch #lvl{font-size:11px;padding:0;white-space:nowrap;overflow:hidden}
+.touch #fc{width:46px;height:52px;outline-width:2px;flex:none}.touch #lvl{font-size:12px;padding:0;white-space:nowrap;overflow:hidden}
 .touch .vit,.touch .xp{width:124px}.touch .hp{height:19px}.touch .hp b{font-size:13px;line-height:17px}.touch .xp{height:3px;margin:2px 0}
 .touch #ap{gap:2px;min-height:0}.touch #ap i{width:9px;height:15px}.touch #ap b{font-size:18px;line-height:15px;margin-left:4px}.touch #st{font-size:12px;min-height:0;line-height:1.2}
 .touch #top{top:calc(6px + var(--st));width:min(270px,34vw)}.touch #tm{height:11px}.touch .tr{margin-top:2px;font-size:13px}.touch #rule{font:700 13px Narrow}.touch #rule,.touch #tmv{padding:1px 6px}.touch #tmv{font-size:14px}
@@ -26,7 +26,7 @@ html.touch body{position:fixed;inset:0;font-size:16px}
 .touch #nav{display:none;top:calc(6px + var(--st));right:calc(58px + var(--sr));bottom:auto;width:min(340px,70vw);grid-template-columns:1fr 1fr;gap:6px;background:var(--bg);border:1px solid var(--ln2);padding:8px;z-index:5}.touch.nav #nav{display:grid}
 .touch #nav button{font:700 16px Narrow;height:46px;padding:0 12px;border:1px solid var(--ln);background:var(--bg2);text-shadow:none;transform:none!important}.touch.base #nav [data-k=KeyM]{display:none}
 .touch #bar{left:calc(8px + var(--sl));bottom:calc(6px + var(--sb));transform:none;gap:4px}.touch #bar>i{display:none}
-.touch .slot{width:46px;height:46px;transform:none!important}.touch .slot.wp{width:66px}.touch .slot em{font-size:14px;right:3px;bottom:1px}.touch .slot em small{font-size:10px}.touch .slot:hover{border-color:var(--ln2)}.touch .slot.cur{border-color:var(--am)}
+.touch .slot{width:46px;height:46px;transform:none!important}.touch .slot.wp{width:66px}.touch .slot em{font-size:14px;right:3px;bottom:1px}.touch .slot em small{font-size:12px}.touch .slot:hover{border-color:var(--ln2)}.touch .slot.cur{border-color:var(--am)}
 .touch #bar #bbelt{width:30px}.touch #bbelt svg{transform:rotate(180deg)}.touch.nobelt #bbelt svg{transform:none}.touch.nobelt .qk,.touch.nobelt .slot.wp:not(.cur){display:none}
 .touch #act{right:calc(8px + var(--sr));bottom:calc(6px + var(--sb));display:flex;gap:4px}.touch.base #act{display:none}
 .touch #act button{width:52px;height:46px;background:#0b1114c8;border:1px solid var(--ln2);padding:3px 0 0;text-align:center;color:var(--pa);position:relative}.touch #act svg{width:22px;height:22px;margin:auto}.touch #act small{display:block;font:700 11px/1.2 Narrow;white-space:nowrap}
@@ -116,7 +116,7 @@ html.touch body{position:fixed;inset:0;font-size:16px}
 .port.touch #bar{right:calc(8px + var(--sr));bottom:calc(62px + var(--sb))}.port.touch .slot{flex:1;width:auto;height:50px}.port.touch .slot.wp{flex:1.35;width:auto}.port.touch #bbelt{display:none!important}.port.touch.nobelt .qk,.port.touch.nobelt .slot.wp:not(.cur){display:block}
 .port.touch #act{left:calc(8px + var(--sl));right:calc(8px + var(--sr))}.port.touch #act button{flex:1;width:auto;height:50px}.port.touch.fight #act{right:calc(112px + var(--sr))}.port.touch #bend{bottom:calc(6px + var(--sb));width:98px;padding:4px 6px;height:50px;display:none}.port.touch.fight #bend{display:block}.port.touch #bend{font-size:14px;line-height:1.05;padding:2px 6px}.port.touch #bnum{font-size:11px;margin-top:1px}
 .port.touch #tact{bottom:calc(120px + var(--sb));width:calc(100vw - 16px);flex-wrap:nowrap}.port.touch #tact div{flex:1;min-width:0}.port.touch #tact button{padding:0 11px}
-.port.touch.evlog #log:not(:empty){bottom:calc(182px + var(--sb));width:70vw}.port.touch #toasts{top:calc(128px + var(--st))}.port.touch #tut{top:calc(122px + var(--st));width:min(300px,76vw)}
+.port.touch.evlog #log:not(:empty){bottom:calc(182px + var(--sb));width:70vw}.port.touch #toasts{top:calc(128px + var(--st))}.port.touch.base #toasts{width:calc(100vw - 132px)}body.win.touch #toasts,.touch body.win #toasts{top:auto}.port.touch #tut{top:calc(122px + var(--st));width:min(300px,76vw)}
 /* узкие горизонтальные экраны */
 @media(max-width:800px){.land.touch .slot{width:44px}.land.touch .slot.wp{width:58px}.land.touch #act button{width:48px}.land.touch #bar #bbelt{width:26px}}
 @media(prefers-reduced-motion:reduce){#mload i{transition:none}}
@@ -128,7 +128,7 @@ html.touch body{position:fixed;inset:0;font-size:16px}
 .touch .rc .why{font-size:14.5px;margin-bottom:8px;padding:7px 10px}.port.touch #order .nos{white-space:normal;text-align:right;font-size:13px}
 .land.touch #title nav{display:grid;grid-template-columns:1fr 1fr;width:min(400px,56vw)}.land.touch #bcont{grid-column:1/-1}
 /* самый маленький телефон боком: итог целиком на экране, кнопка всегда видна */
-@media(max-height:380px){.land.touch #res{padding-top:4px;padding-bottom:4px}.land.touch .rc{padding:8px 14px;max-height:calc(100dvh - 8px);overflow:auto;box-sizing:border-box}.land.touch .rc h1{font-size:20px;margin:0 0 3px}.land.touch .rr{padding:1px 0;font-size:13.5px}.land.touch .rc .why{font-size:13px;margin:0 0 4px;padding:4px 8px}.land.touch .rc .haul span{width:34px;height:34px}.land.touch .rc button{position:sticky;bottom:0;margin-top:5px;min-height:42px}}
+@media(max-height:430px){.land.touch #res{padding-top:4px;padding-bottom:4px}.land.touch .rc{padding:8px 14px;max-height:calc(100dvh - 8px);overflow:auto;box-sizing:border-box}.land.touch .rc h1{font-size:20px;margin:0 0 3px}.land.touch .rr{padding:1px 0;font-size:13.5px}.land.touch .rc .why{font-size:13px;margin:0 0 4px;padding:4px 8px}.land.touch .rc .haul span{width:34px;height:34px}.land.touch .rc button{position:sticky;bottom:0;margin-top:5px;min-height:42px}}
 /* ---- экипировка на телефоне */
 .touch .dg .it,.touch .ws .it{width:100%;height:100%;aspect-ratio:auto}.touch .ws{width:52px;height:52px}.touch .it.e span{font-size:13px}.touch .tabs{gap:0;margin-bottom:8px}#wb .tabs button{min-height:40px}.touch #wb .tabs button{padding:6px 8px}.touch .fx,.touch .sl{font-size:14px}.touch .kd,.touch .cmp small{font-size:14px}.touch .dl{font-size:15px}
 .port.touch .cols.inv{grid-template-columns:1fr}.port.touch .dg{grid-template-columns:56px 1fr 56px;grid-template-rows:repeat(4,52px);gap:6px;max-width:300px;margin:0 auto}.port.touch .wr{max-width:300px;margin:8px auto 0}.port.touch .invw.has .fx,.port.touch .invw.has .doll .sl{display:none}
@@ -139,3 +139,9 @@ html.touch body{position:fixed;inset:0;font-size:16px}
 .land.touch .det>div{display:flex;flex-direction:column}.land.touch .det>div>*{order:3}.land.touch .det h3{order:0}.land.touch .det .kd{order:1}.land.touch .det .btns{order:2;margin:6px 0}
 .touch #picks{bottom:calc(205px + var(--sb))}.land.touch #picks{top:auto;bottom:calc(66px + var(--sb));left:8px;transform:none;align-items:flex-start}
 @media(max-width:384px) and (orientation:portrait){.port.touch:not(.base) #right{top:calc(76px + var(--st))}}
+
+.touch #bact span{pointer-events:none}.land.touch #bact{left:auto;right:calc(8px + var(--sr));bottom:calc(60px + var(--sb));transform:none;max-width:38vw}
+@media(max-width:700px){.land.touch #tut{width:38vw}}
+.port.touch #tut{top:auto;bottom:calc(176px + var(--sb))}
+.touch .pkb{opacity:1}.touch .pkb:not(.has):not(.can) img{opacity:.45}
+.touch #bbelt{position:relative}.touch #bbelt::after{content:'';position:absolute;inset:0 -8px 0 0}

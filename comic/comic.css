@@ -57,6 +57,6 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--am);outline-offset:
 .stack .wd .c,.stack .wd .b{position:relative;inset:auto!important;order:0;align-self:flex-start;margin:0 10px -.7em}
 .stack .wd .rt{align-self:flex-end}.stack .wd .lo{order:2;margin:-.7em 10px 4px}
 .stack .wd .c:not(.lo)+.c:not(.lo){margin-top:1em}.stack .wd .lo+.lo{margin-top:.6em}
-#bar #part{white-space:nowrap}html:has(#shut) #nav{visibility:hidden}
+#bar #part,#bar a{white-space:nowrap}html:has(#shut) #nav{visibility:hidden}
 @media(max-height:480px){.lock{padding:8px 24px;gap:5px}.lock svg{width:34px;height:34px}.lock h1{font-size:28px}.lock .go{margin-top:2px}.lock a{padding:9px 22px;min-height:40px}}
 .fw .b,.fw .c{visibility:hidden}

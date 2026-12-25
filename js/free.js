@@ -67,7 +67,8 @@ function clock(dt){if(!M||M.base||T.over||T.mode=='c'||UI.busy()||T.busy&&!P)ret
 // ---------- что под рукой
 function near1(){if(!on()||UI.busy()||T.busy||V.aim)return null;var b=null,m=1e9;function t(o,x,y,a,d){var k=Math.hypot(x-H.fx,y-H.fy)-(DIRV[H.dir][0]*(x-H.fx)+DIRV[H.dir][1]*(y-H.fy))*.15+(d||0);if(a&&k<m){m=k;b=o}}
  M.units.forEach(function(u){if(u===H||u.dead||!u.npc&&!u.ally||!u.seen||u.evu&&!u.meetF)return;if(u.ally&&!u.talk)return;t({u:u,t:u.n||'Поговорить'},u.fx,u.fy,Math.hypot(u.fx-H.fx,u.fy-H.fy)<1.7)});
- M.props.forEach(function(p){if(!can(p)||p.sv<.3&&!M.base)return;t({p:p,t:lbl(p)||'Осмотреть'},p.cx,p.cy,near(p)&&wallOk(p),p.srch?.35:0)});return b}
+ if(!M.base&&!M.away&&Math.hypot(H.x-M.start.x,H.y-M.start.y)>4)M.away=1;
+ M.props.forEach(function(p){if(!can(p)||p.sv<.3&&!M.base||p.exit&&!okRun()&&(!M.away||M.c0.id=='t0'))return;t({p:p,t:lbl(p)||'Осмотреть'},p.cx,p.cy,near(p)&&wallOk(p),p.srch?.35:0)});return b}
 function wallOk(p){var w=p.w||1,d=p.d||1,x=Math.max(p.x,Math.min(p.x+w-1,H.x)),y=Math.max(p.y,Math.min(p.y+d-1,H.y));return Math.abs(x-H.x)+Math.abs(y-H.y)<2||!(M.wl[y*M.w+H.x]&&M.wl[H.y*M.w+x])}
 var bt=null;
 function button(now){if(now-nt<120)return;nt=now;nr=near1();if(!bt){bt=document.createElement('button');bt.id='bact';bt.hidden=true;bt.addEventListener('click',function(e){e.stopPropagation();bt.blur();act1()});el('hud').appendChild(bt)}

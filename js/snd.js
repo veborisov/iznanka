@@ -2,7 +2,7 @@
 // Звук: записи из SFX + немного синтеза, музыка — <audio>
 var SND=(function(){var S={},NA=/[?&]noogg=1/.test(location.search)||!new Audio().canPlayType('audio/ogg; codecs="vorbis"'),ac=null,mg,sg,ag,buf={},loops={},mus={},cur=null,md=0,want=null,pend={},last={};
  function st5(n){return[0,1,2,3,4].map(function(i){return'step_'+n+'_'+i})}
- var ALT={step_hard:st5('hard'),step_soft:st5('soft'),step_wood:st5('wood'),step_metal:st5('metal'),hit_spit:['hit_ink'],die_human:['hit_human'],die_paper:['erase'],die_ink:['hit_ink'],die_metal:['hit_metal'],die_heavy:['hit_heavy'],whiff:['swing'],spit:['hit_ink'],buy:['coin'],close:['drawer'],flash:['pistol'],step_grass:st5('grass'),step_dirt:st5('grass'),step_tile:st5('tile').slice(0,4),step_wet:st5('wet').slice(0,4),drawer:['drawer','cupboard']};
+ var ALT={step_hard:st5('hard'),step_soft:['step_soft_0','step_soft_1','step_soft_3'],step_wood:st5('wood'),step_metal:st5('metal'),hit_spit:['hit_ink'],die_human:['hit_human'],die_paper:['erase'],die_ink:['hit_ink'],die_metal:['hit_metal'],die_heavy:['hit_heavy'],whiff:['swing'],spit:['hit_ink'],buy:['coin'],close:['drawer'],flash:['pistol'],step_grass:st5('grass'),step_dirt:st5('grass'),step_tile:st5('tile').slice(0,4),step_wet:st5('wet').slice(0,4),drawer:['drawer','cupboard']};
  // iPhone до iOS 18.4 не знает ogg: те же звуки в AAC лежат в data/a и snd/a (tools/sfx_a.sh)
  S.dir=NA?'a/':'';
  S.init=function(){if(ac)return;try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}sg=ac.createGain();mg=ac.createDynamicsCompressor();sg.connect(mg);mg.connect(ac.destination);ag=ac.createGain();ag.connect(ac.destination);S.vol();S.more();setInterval(scene,1000)};

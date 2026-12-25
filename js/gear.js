@@ -95,10 +95,10 @@ function mk(id,rr){var i=newItem(id,1),t=IT[id];i.rr=rr||1;if(i.rr>1){i.af=props
 function rare(p){var l=M&&M.c0&&M.c0.lvl||{c1:1,c2:2,c3:3,c4:4,fin:5}[M&&M.c0&&M.c0.id]||2,u=sum('luck'),x=Math.random()*100;return x<5+l*2.5+u*.4+(p&&p.safe?14:0)?3:x<32+l*5+u?2:1}
 var TS={yard:'dv',flat:'ti',xthin:'ti',final:'ti',archive:'ar',xcopy:'ar',factory:'pr',xlate:'pr',metro:'kur',xmetro:'kur',hospital:'ti',xcold:'pr',pier:'ry',model:'ar',ortos:'pr'};
 function has(id){return worn().concat(G.inv,G.stash).some(function(i){return i.id==id})}
-function choose(){var s=TS[M.c0.theme],r=Math.random(),L=r<.22?XIDS:r<.62&&s?GIDS.filter(function(i){return IT[i].set==s}):GIDS,F=L.filter(function(i){return !has(i)});return pick(Math.random,F.length&&Math.random()<.85?F:L)}
+function choose(){var s=TS[M.c0.theme],r=Math.random(),L=r<.22?XIDS:r<.62&&s?GIDS.filter(function(i){return IT[i].set==s}):GIDS,F=L.filter(function(i){return !has(i)});return pick(Math.random,F.length&&Math.random()<.65?F:L)}
 // что добавить в тайник: в первых трёх за вылазку вещь будет обязательно
 function drop(p){var r=[];if(p.gear)[].concat(p.gear).forEach(function(k){if(IT[k])r.push(mk(k,p.rr||2))});M.gd=M.gd||0;M.gn=(M.gn||0)+1;
- if(!r.length&&(p.safe||chance(45+sum('luck')*.4)||M.gn>=3&&!M.gd))r.push(mk(choose(),rare(p)));M.gd+=r.length;if(chance(p.safe?30:10))r.push(newItem(pick(Math.random,DIDS)));if(sum('find'))r.push(chance(30)?mk(choose(),rare(p)):newItem(pick(Math.random,LOOT)));return r}
+ if(!r.length&&(p.safe||chance(34+sum('luck')*.4)||M.gn>=3&&!M.gd))r.push(mk(choose(),rare(p)));M.gd+=r.length;if(chance(p.safe?30:10))r.push(newItem(pick(Math.random,DIDS)));if(sum('find'))r.push(chance(30)?mk(choose(),rare(p)):newItem(pick(Math.random,LOOT)));return r}
 var lf0=lootFor;lootFor=function(p){var r=lf0(p);if(M.c0.id=='t0')return r.concat([mk('g_kur_h',1)]);r=r.concat(drop(p));r.forEach(function(i){if(i&&IT[i.id]&&IT[i.id].k=='w'&&!i.rr){i.rr=rare(p);if(i.rr>1)i.af=props(PW,i.rr-1)}});if(sum('money'))r=r.map(function(i){return typeof i=='number'?Math.round(i*(1+sum('money')/100)):i});return r};
 // пустое место занимается сразу, остальное выбирает игрок
 function slotFor(i){var t=IT[i.id],e=eqg();if(t.k!='g')return null;if(t.sl!='x')return t.sl;return !e.x1?'x1':!e.x2?'x2':'x1'}

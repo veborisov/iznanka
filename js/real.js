@@ -14,7 +14,7 @@ var REAL=(function(){
  function scatter(){cel=[];var B=BAG[T.th]||['papers','trash','rubble'],s=(M.seed||1)%997,yd=T.th=='yard';if(M.base)B=[];
   for(var y=1;y<M.h-1;y++)for(var x=1;x<M.w-1;x++){var i=y*M.w+x;if(!M.f[i]||M.f[i]=='void'||M.wl[i])continue;var w=0;[-1,1,-M.w,M.w].forEach(function(o){if(M.wl[i+o]||M.b[i+o])w++});
    var r=hs(i,s),q=hs(i,s+1),dx=hs(i,s+2)*.7-.35,dy=hs(i,s+3)*.7-.35;
-   if(B.length&&r<(w?.12:.028)&&!M.b[i])cel.push({x:x+dx,y:y+dy,i:i,n:B[Math.floor(q*B.length)],s:SZ[B[Math.floor(q*B.length)]]*(.8+hs(i,s+4)*.4),f:hs(i,s+5)<.5,a:.96});
+   if(B.length&&r<(w?.12:.028)&&!M.b[i]){var n0=0,k0=Math.floor(q*B.length);/* один и тот же рисунок не ближе трёх клеток */for(var t=0;t<B.length&&!n0;t++){var c0=B[(k0+t)%B.length];if(!cel.some(function(o){return o.n==c0&&Math.abs(o.x-x-dx)<3&&Math.abs(o.y-y-dy)<3}))n0=c0}if(n0)cel.push({x:x+dx,y:y+dy,i:i,n:n0,s:SZ[n0]*(.8+hs(i,s+4)*.4),f:hs(i,s+5)<.5,a:.96})}
    else if(!M.base&&r>.90&&M.f[i]!='f_grass'&&M.f[i]!='f_dirt'&&M.f[i]!='f_carpet')cel.push({x:x+dx,y:y+dy,i:i,n:q<.4?'crack1':q<.62?'crack2':'stain1',k:1,s:1+hs(i,s+4)*.9,f:hs(i,s+5)<.5,a:q<.62?.5:.42})}}
  // стык асфальта, земли и травы по углам клеток, рваный край делает шейдер
  T.splat=function(x,y,i,xy,uv,lt,al,sk){if(M.wl[i]&&GR.indexOf(M.f[i])<0)return;if(GR.indexOf(M.f[i])<0)return;for(var g=1;g<3;g++){var a=[0,0,0,0],any=0;for(var q=0;q<4;q++){var cx=x+(q==1||q==2?1:0),cy=y+(q>1?1:0),n=0,m=0;for(var e=0;e<4;e++){var X=cx-(e&1),Y=cy-(e>>1);if(!M.in(X,Y))continue;var f=M.f[Y*M.w+X],k=GR.indexOf(f);if(k<0)continue;n++;if(k>=g)m++}a[q]=n?m/n*al[q]:0;any+=a[q]}if(any>.01)R.quad(xy,uv,11,R.layer(GR[g]),lt,a,sk,M.ev[i])}};

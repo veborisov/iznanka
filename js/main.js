@@ -111,7 +111,7 @@ async function use(p){if(!await approach(p)||T.over||!can(p))return;H.dir=dirOf(
  if(M.base)return useBase(p);
  if(p.exit)return leave(0);if(p.relay)return p.on?leave(1):relayOn(p);
  var c=T.mode=='c',n=p.goal?3:p.safe?4:2;await act(c?Math.min(4,n):0,async function(){play(H,'use');SND.play(p.safe?'drawer':p.goal?'cloth':'drawer',.7);await wait(p.safe?460:240);if(!c)tick(n);if(T.over)return;
-  if(p.goal){p.done=1;p.hl=0;SND.play('goal');if(M.c0.id=='t0'){takeItem('l_parcel');G.inv=G.inv.filter(function(i){return i.id!='l_parcel'})}else{addItem(newItem(p.goal));if(p.n=='chest')p.n='chest_open';flt(H,'+ '+IT[p.goal].n,'#f0c060',1);L('Найдено: '+IT[p.goal].n+'.','good')}return}
+  if(p.goal){p.done=1;p.hl=0;SND.play('goal');if(M.c0.id=='t0'){takeItem('l_parcel');G.inv=G.inv.filter(function(i){return i.id!='l_parcel'})}else{addItem(newItem(p.goal));if(p.n=='chest')p.n='chest_open';flt(H,'+ '+IT[p.goal].n,'#f0c060',1);L('Найдено: '+IT[p.goal].n+'.','good');if(M.relays&&M.relays.length&&M.c0&&!M.c0.story)L('Назад можно и через ретранслятор: включённый тоже выпускает.','dim')}return}
   if(p.safe&&!G.perks.t1)noise(p.x,p.y,7,'сейф');
   if(!p.items)p.items=p.loot?lootFor(p):searchFor();var left=[],got=[],gi=[];p.items.forEach(function(i){if(window.GEAR){if(GEAR.auto(i)){got.push(IT[i.id].n);gi.push([i,1]);return}}if(typeof i=='number'){G.money+=i;got.push(i+' ₽');SND.play('coin',.5);return}if(IT[i.id].k=='w'){var k=G.eq.w.indexOf(null);if(k>=0){G.eq.w[k]=i;got.push(IT[i.id].n);gi.push([i,1]);needHero().then(heroSprite);return}}if(addItem(i)){got.push(IT[i.id].n+(i.q>1?' ×'+i.q:''));gi.push([i,0])}else left.push(i)});p.items=left;
   if(got.length){if(UI.picks)UI.picks(gi,got);L('Найдено: '+X(got.join(', '))+'.','good');SND.play('pick')}if(left.length){UI.toast('Рюкзак полон (I)','bad');return}if(!got.length)L('Пусто.','dim');p.done=1;p.hl=0;if(p.n=='chest')p.n='chest_open'});
@@ -196,7 +196,7 @@ async function useBase(p){var a=p.act;if(a=='board'){if(!boardList().length){awa
  if(a=='sleep'){if(G.hp>=hpMax()){UI.toast('Вы и так полны сил');return}if(T.busy)return;T.busy++;SND.play('bed',.7);try{await UI.fade(1);G.hp=H.hp=hpMax();H.max=hpMax();G.day++;save();await wait(500);await UI.fade(0)}finally{T.busy=Math.max(0,T.busy-1)}UI.toast('Вы выспались','good');UI.hud();return}
  UI.open(a)}
 // ---------- титул
-function toTitle(){if(M&&(!M.base||T.busy||T.dlg)){location.reload();return}T.over=1;HT=null;M=null;document.body.classList.add('off');document.body.classList.remove('fight','base','talk');UI.title(true);SND.music('title');SND.loop({})}
+function toTitle(){if(M&&(!M.base||T.busy||T.dlg)){location.reload();return}if(M&&G&&G.step!='t0')save();T.over=1;HT=null;M=null;document.body.classList.add('off');document.body.classList.remove('fight','base','talk');UI.title(true);SND.music('title');SND.loop({})}
 el('bnew').onclick=function(){SND.un();SND.play('click');UI.lock(350);el('tmain').hidden=true;el('choice').hidden=false;el('wipe').hidden=!load()};el('cback').onclick=function(){UI.lock(350);el('choice').hidden=true;el('tmain').hidden=false};
 el('bset').onclick=function(){SND.un();if(!G)G=newGame();UI.opt=false;UI.open('help')};el('bopt').onclick=function(){SND.un();if(!G)G=newGame();UI.open('menu')};
 var LAUNCH=0;async function once(f){if(LAUNCH)return;LAUNCH=1;try{await f()}finally{LAUNCH=0}}
@@ -218,7 +218,7 @@ addEventListener('keydown',function(e){SND.un();if(e.code=='Tab'){e.preventDefau
 addEventListener('keyup',function(e){KEYS.delete(e.code);if(e.code=='Tab')V.hl=0});addEventListener('blur',function(){KEYS.clear();V.hl=0;drag=null});
 el('dlg').addEventListener('click',function(e){SND.un();var b=e.target.closest('[data-i]');if(b)UI.next(+b.dataset.i);else UI.next()});el('cine').addEventListener('click',function(e){SND.un();if(e.target.id=='cskip')UI.cineSkip();else UI.cineNext()});el('tut').addEventListener('click',function(){el('tut').hidden=true});
 el('hud').addEventListener('click',function(e){var b=e.target.closest('[data-k]');if(b){SND.play('ui');b.blur&&b.blur();key(b.dataset.k);return}var s=e.target.closest('.slot');if(s){var n=+s.id[1];key('Digit'+(s.id[0]=='w'?n+1:n+3))}});
-addEventListener('beforeunload',function(){if(G&&M&&M.base&&G.step!='t0')save()});
+addEventListener('beforeunload',function(){if(G&&M&&M.base&&G.step!='t0'&&!window.TALKING)save()});
 addEventListener('error',function(e){(window.ERR=window.ERR||[]).push(String(e.message)+' '+(e.filename||'').split('/').pop()+':'+e.lineno+':'+e.colno)});addEventListener('unhandledrejection',function(e){(window.ERR=window.ERR||[]).push('promise '+(e.reason&&e.reason.stack||e.reason))});
 boot().catch(function(e){console.error('загрузка: '+e.message)});
 

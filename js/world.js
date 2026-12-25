@@ -41,7 +41,7 @@ var STALE=0,bakT=0,saveBad=0;
 function keep(slot,s){var K=GAME.saveKey,ok=0;if(window.STALE)return 0;if(!slot&&Date.now()-bakT>3e5)try{var o=localStorage.getItem(K);if(good(o)){localStorage.setItem(K+'_b',o);bakT=Date.now()}}catch(e){}
  for(var k=0;k<2&&!ok;k++)try{localStorage.setItem(K+(slot||''),s);ok=localStorage.getItem(K+(slot||''))===s}catch(e){try{localStorage.removeItem(K+'_b')}catch(x){}}
  if(ok)saveBad=0;else if(!slot&&!saveBad){saveBad=1;window.UI&&UI.toast&&UI.toast('Сохранение не записалось: у браузера нет места или закрыта память. Сделайте копию: меню → «Копия сохранения»','bad')}return ok}
-function good(t){try{var s=JSON.parse(t);return s&&s.v==1&&s.eq&&s.flags?s:null}catch(e){return null}}
+function good(t){try{var s=JSON.parse(t);return s&&s.v==1&&s.eq&&Array.isArray(s.eq.w)&&s.flags?s:null}catch(e){return null}}
 function raw(){var K=GAME.saveKey,t=null;try{t=localStorage.getItem(K);if(t!=null&&!good(t)){var b=localStorage.getItem(K+'_b');if(good(b)){console.warn('сохранение испорчено, взято запасное');return b}}}catch(e){}return t}
 function load(){try{var s=JSON.parse(raw());if(s&&s.v==1){if(s.step=='end')finMark();calmSave(s);s.t0=Date.now();return optTo(s)}}catch(e){}return null}
 optLoad();
