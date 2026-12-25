@@ -38,7 +38,7 @@ function by(M,ch,n){var L=M.props.filter(function(p){return p.ch==ch});return L[
 function pats(M,L){L.forEach(function(q){var u=M.units.filter(function(u){return !u.pat&&u.k==q[0]&&!u.sleep}).sort(function(a,b){return Math.hypot(a.x-q[1][0][0],a.y-q[1][0][1])-Math.hypot(b.x-q[1][0][0],b.y-q[1][0][1])})[0];if(u)u.pat=q[1]})}
 
 // ================= ПРОЛОГ: КВАРТИРА =================
-LV.t0={open:1,reveal:1,wall:'w_paper',wall2:'w_paper',decor:36,out:'калитка, через которую вошли',fl:{'.':'f_paving','_':'f_lino'},map:[
+LV.t0={cut:[[28,0,33,14],[0,0,5,11]],open:1,reveal:1,wall:'w_paper',wall2:'w_paper',decor:36,out:'калитка, через которую вошли',fl:{'.':'f_paving','_':'f_lino'},map:[
 '##################################',
 '#,,,,,######################,,,,,#',
 '#,,,,,%===o==%=w====%====c=%,,,,,#',
@@ -74,7 +74,7 @@ LV.t0={open:1,reveal:1,wall:'w_paper',wall2:'w_paper',decor:36,out:'калитк
 
 // ================= ГЛАВА 1: ОБЕСТОЧКА =================
 // Предохранителей меньше, чем щитков: ток открывает решётку и будит тех, кто спал в темноте.
-LV.c2={open:1,reveal:1,wall:'w_archive',wall2:'w_archive',hw:'w_brick',decor:60,out:'дверь на улице, через которую вошли',fl:{'_':'f_asphalt','=':'f_paving'},map:[
+LV.c2={fur:[['cardindex',3,12],['cardindex',6,12],['foldercart',10,10],['ladder',11,6],['foldercart',20,3],['cardindex',31,12],['ladder',41,6],['foldercart',37,7],['readdesk',4,14]],cut:[[0,22,9,30],[34,22,43,30]],open:1,reveal:1,wall:'w_archive',wall2:'w_archive',hw:'w_brick',decor:60,out:'дверь на улице, через которую вошли',fl:{'_':'f_asphalt','=':'f_paving'},map:[
 '############################################',
 '############################################',
 '##..........v.%.^HHHHHwHHHH^.%............##',
@@ -97,16 +97,16 @@ LV.c2={open:1,reveal:1,wall:'w_archive',wall2:'w_archive',hw:'w_brick',decor:60,
 '##...y.%......%,b,,,====,p,,,%HHHLHHHHHHHH##',
 '##.S...%....o.%,,,,,====,,,j,%HfHHHHHHhHHH##',
 '##%%%%%%%%%%%%%%%%%%====%%%%%%%%%%%%%%%%%%##',
-'#,,,,,,,,,,,,,,,,,,,____,,,,,,,,,,,,,,,,,,,#',
+'#,,,,,,,,,,,,,b,,,,,____,,,,,,,,,,,,,,,,,,,#',
 '#,,,,,,,,t,,,,,,,,,,____,,,,,,,,,,,,,,,,T,,#',
 '#,,,T,,,,,,j,,,,l,,,____,,,l,,j,,,,,t,,,,,,#',
 '#__________________________________________#',
 '#__________________________________________#',
 '#__________________________________________#',
-'#,e,,,b,,,,,t,,,,,,,_@__,T,,,,,,O,,,,,t,,M,#',
-'#,,,,,,,,,,,,,,,,,,,____,,,,,,,,,,,,,,,,,,,#',
+'#,,,,,,,,,,,t,e,,,,,_@__,T,,,,,,O,,,,,t,,,,#',
+'#,,,,,,,,,,,,,,,,,,,____,,,,,,,M,,,,,,,,,,,#',
 '############################################'],
- key:{a:['archive'],d:['desk'],v:['cabinet'],o:['boxes'],P:['switch',dev('fusebox',{hl:1})],x:['switch',dev('fusebox',{sec:1})],1:['server',dev('fuse',{zn:'A'})],2:['server',dev('fuse',{zn:'B'})],3:['server',dev('fuse',{zn:'C'})],
+ key:{a:['archive'],d:['readdesk'],v:['cabinet'],o:['boxes'],P:['switch',dev('fusebox',{hl:1})],x:['switch',dev('fusebox',{sec:1})],1:['server',dev('fuse',{zn:'A'})],2:['server',dev('fuse',{zn:'B'})],3:['server',dev('fuse',{zn:'C'})],
   A:['turnstile',{gate:'A'}],B:['turnstile',{gate:'B'}],C:['turnstile',{gate:'C'}],r:['relay_off',{relay:1}],R:['relay_off',{relay:1}],s:['relay_off',{relay:1,sec:1}],Q:['cabinet',{goal:'q_file',hl:1}],
   G:['chest',{loot:2,gear:'g_ar_h',sec:1}],S:['chest',{loot:1,sec:1}],y:['boxes'],g:['bagdrop',{loot:1,gear:'g_ar_f'}],f:['chest',{loot:2}],h:['chair',{rest:'roof'}],w:['armchair',{rest:'archive'}],m:['bagdrop',{loot:1}],
   T:['tree2'],t:['tree'],l:['lamppost'],b:['bench',{rest:'street'}],u:['bagdrop',{loot:1}],j:['trash'],e:['crate',{loot:1}],O:['kiosk',{loot:1}],M:['boxes',{loot:1,gear:'x_fona'}],
@@ -125,7 +125,7 @@ LV.c2={open:1,reveal:1,wall:'w_archive',wall2:'w_archive',hw:'w_brick',decor:60,
 };
 
 // ================= ГЛАВА 1: ЛЁГКИЙ ЦЕХ (открытый грузовой двор) =================
-LV.c3={open:1,reveal:1,wall:'w_factory',wall2:'w_brick',hw:'w_brick',decor:64,out:'ворота, через которые вошли',fl:{'=':'f_concrete','_':'f_asphalt'},map:[
+LV.c3={cut:[[0,0,4,11],[0,26,10,33],[36,29,45,33]],open:1,reveal:1,wall:'w_factory',wall2:'w_brick',hw:'w_brick',decor:64,out:'ворота, через которые вошли',fl:{'=':'f_concrete','_':'f_asphalt'},map:[
 '##############################################',
 '#,,,,,,,,,,__##################______________#',
 '#,,,,,t,,,,__%=============v==%__HHHHHgHHHHH_#',
@@ -156,8 +156,8 @@ LV.c3={open:1,reveal:1,wall:'w_factory',wall2:'w_brick',hw:'w_brick',decor:64,ou
 '#,,,,,,,,,,______V______B______l______,:::::,#',
 '#,,,,,,,,,,_l____________________O____,,,,b,,#',
 '#,,,,,,,T,,___O_______________________,t,,,,,#',
-'#,M,,,,,,,,_______d___________O_______,,,,,T,#',
-'#,,,,t,,,,,____________@___________e__,,,,,,,#',
+'#,,,,,,,,,,_______d___________O_______,,,,,T,#',
+'#,,,,t,,,,,_M__________@___________e__,,,,,,,#',
 '#,,,,,,,,,,___________________________,,,,,,,#',
 '##############################################'],
  key:{t:['tree'],T:['tree2'],l:['lamppost'],c:['concblock'],d:['dumpster'],O:['metalcrate',{load:1}],P:['press'],G:['core',{goal:'q_core',hl:1}],V:['generator',dev('grav')],w:['workbench'],v:['locker'],C:['conveyor'],b:['barrel',dev('boom',{boom:1})],o:['boxes',{loot:1}],i:['safe',{loot:2,safe:1}],
@@ -174,7 +174,7 @@ LV.c3={open:1,reveal:1,wall:'w_factory',wall2:'w_brick',hw:'w_brick',decor:64,ou
 
 // ================= ГЛАВА 1: ЛОЖНАЯ ПАМЯТЬ =================
 // 1 — стена есть только «как было», 2 — только «как записано».
-LV.c4={open:1,reveal:1,wall:'w_hospital',wall2:'w_hospital',wall3:'w_paper',decor:60,out:'аллея, по которой пришли',fl:{'.':'f_paving','_':'f_hosp'},map:[
+LV.c4={fur:[['ivstand',5,2],['monitor',4,2],['screen',5,6],['ivstand',13,2],['screen',12,6],['ivstand',30,2],['wheelchair',29,6],['screen',31,6],['medcab',6,9],['wheelchair',5,12],['monitor',21,2],['medcab',35,9],['optable',37,11],['ivstand',40,12],['medcab',39,17],['optable',38,20],['monitor',37,21]],cut:[[0,25,9,31],[34,25,43,31]],open:1,reveal:1,wall:'w_hospital',wall2:'w_hospital',wall3:'w_paper',decor:60,out:'аллея, по которой пришли',fl:{'.':'f_paving','_':'f_hosp'},map:[
 '############################################',
 '############################################',
 '##_b__b__%_b__b__%_____o__%_b__b__%_G___o_##',
@@ -204,8 +204,8 @@ LV.c4={open:1,reveal:1,wall:'w_hospital',wall2:'w_hospital',wall3:'w_paper',deco
 '#,,,,,t,,,,y,,,,,t,,...,l,,,,,e,,,,,,,,,,,,#',
 '#,,,T,,,,,,,,,,,,,,,...,,,,,,,,,,,,,,,T,,,,#',
 '#,,,,,,,,,........................,,,,,,,,,#',
-'#,j,,,,,t,...........@............,,,,,,,m,#',
-'#,,,,,,,,,,,,,l,,,,,...,,,,,l,,,,,,,t,,,,,,#',
+'#,,,,,,,t,...........@............,,,,,,,,,#',
+'#,,,,,,,,,,,,jl,,,,,...,,,,,l,,m,,,,t,,,,,,#',
 '############################################'],
  key:{1:AB('a'),2:AB('b'),b:['bed'],o:['locker'],g:['gurney'],R:['tapes',dev('tape',{hl:1})],Q:['tapes',dev('tape',{hl:1})],G:['cabinet',{goal:'q_rec',hl:1}],d:['desk'],r:['relay_off',{relay:1}],w:['cooler'],a:['armchair',{rest:'hospital'}],s:['cabinet',{loot:1}],c:['cabinet'],
   M:['chest',{loot:1,gear:'g_ti_h'}],E:['safe',{loot:2,safe:1}],S:['bagdrop',{loot:1,gear:'g_ti_f'}],m:['bagdrop',{loot:1,gear:'x_glass'}],e:['trash',{loot:1}],y:['crate',{loot:1}],B:['bench',{rest:'hospital'}],f:['swing',{rest:'swing'}],T:['tree2'],t:['tree'],l:['lamppost'],j:['trash']},
@@ -220,7 +220,7 @@ LV.c4={open:1,reveal:1,wall:'w_hospital',wall2:'w_hospital',wall3:'w_paper',deco
 };
 
 // ================= ФИНАЛ: КВАРТИРА 47 =================
-LV.fin={open:1,reveal:1,wall:'w_paper',wall2:'w_paper',hw:'w_brick',decor:56,out:'',fl:{'.':'f_paving','_':'f_concrete'},map:[
+LV.fin={cut:[[0,25,7,35],[34,25,41,35]],open:1,reveal:1,wall:'w_paper',wall2:'w_paper',hw:'w_brick',decor:56,out:'',fl:{'.':'f_paving','_':'f_concrete'},map:[
 '##########################################',
 '#,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,#',
 '#,,,,,,,,,,,,,,,,,T,,,,,,,t,,,,,,,,,,,,,,#',
@@ -243,7 +243,7 @@ LV.fin={open:1,reveal:1,wall:'w_paper',wall2:'w_paper',hw:'w_brick',decor:56,out
 '#,,,,,,,,,,,..................,,,,,,,,,,,#',
 '#,,,T,,,,,,,,,,,,,,,..,,,,,,,,,,,t,,,,,,,#',
 '#,,,,,,,,,l,,,,,,,,,..,,,,,,,,,l,,,,,t,,,#',
-'#,,,,,,t,,,,,,,,,,,,..,,,,,,,,,,,,,,,,,,,#',
+'#,,m,,,t,,,,,,,,,,,,..,,,,,,,,,,,,,,,e,,,#',
 '#,,,,,,,,,,,,,,,,,,,..,,,,,,,,,,,,,,,,,,,#',
 '#,,,,,,,%%%%%%%%%%%%++%%%%%%%%%%%%,,,,,,,#',
 '#,,,,,,,%_o_____%=v====v=%_____e_%,,,,,,,#',
@@ -251,8 +251,8 @@ LV.fin={open:1,reveal:1,wall:'w_paper',wall2:'w_paper',hw:'w_brick',decor:56,out
 '#,,T,,,,%_______+========+_______%,,,,,,,#',
 '#,,,,,,,%m______%=u======%_n_____%,,,,,,,#',
 '#,,,,,,,%%%%+%%%%%%%++%%%%%%%%%%%%,,,,,,,#',
-'#,,,,,,,%========================%,,,e,,,#',
-'#,,,,m,,%======z===========o=====%,,,,,,,#',
+'#,,,,,,,%========================%,,,,,,,#',
+'#,,,,,,,%======z===========o=====%,,,,,,,#',
 '#,,,,,,,%==a=====================%,,,,,,,#',
 '#,,t,,,,%===========@=========q==%,,T,,,,#',
 '#,,,,,,,%========================%,,,,,,,#',

@@ -37,6 +37,8 @@ PT Sans, Russo One, Neucha. Лицензия SIL Open Font License 1.1
 Картинки игры, вещи, сцены и лица второй главы: Z-Image Turbo
 (Alibaba, Apache 2.0). Одежда на кукле: Qwen-Image-Edit 2511
 (Alibaba, Apache 2.0).
+Мебель больницы, архива и копировального зала: свои модели в Blender,
+фактура дорисована Qwen-Image-Edit 2511 (Alibaba, Apache 2.0).
 Музыка: ACE-Step 1.5 (MIT).
 Комикс, обе части (папка comic): панели нарисованы моделью Qwen Image 2.1
 (Alibaba, лицензия Qwen Research License, только некоммерческое

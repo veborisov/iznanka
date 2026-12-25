@@ -9,7 +9,7 @@ var IT={
  pistol:{n:'Пистолет ПК-9 «Сойка»',k:'w',sp:'pistol',dmg:[8,12],ap:4,acc:76,mod:[0,0,-18],mag:8,ammo:'ammo_p',noise:11,crit:8,snd:'pistol',price:120,d:'Честная работа на любой дистанции до средней.'},
  smg:{n:'Пистолет-пулемёт «Швейка»',k:'w',sp:'smg',dmg:[5,8],ap:4,acc:68,mod:[4,-6,-28],mag:24,ammo:'ammo_p',burst:4,bap:6,noise:13,crit:5,snd:'smg',price:260,d:'Очередь прижимает цель к полу: она теряет ОД и бьёт слабее.'},
  shotgun:{n:'Дробовик «Засов»',k:'w',sp:'shotgun',dmg:[17,26],ap:5,acc:80,mod:[12,-14,-45],mag:4,ammo:'ammo_s',noise:16,crit:8,kb:1,supp:1,fall:1,snd:'shotgun',price:240,d:'Вблизи решает любой спор. Вдали пугает.'},
- rifle:{n:'Винтовка «Линейка»',k:'w',sp:'rifle',dmg:[19,27],ap:6,acc:78,mod:[-18,4,8],mag:5,ammo:'ammo_r',noise:17,crit:16,snd:'rifle',price:380,d:'Прямая линия между вами и проблемой.'},
+ rifle:{n:'Винтовка «Линейка»',k:'w',sp:'rifle',dmg:[21,30],ap:6,acc:78,mod:[-18,6,14],mag:5,ammo:'ammo_r',noise:17,crit:16,snd:'rifle',price:380,d:'Прямая линия между вами и проблемой.'},
  taser:{n:'Искровик',k:'w',sp:'taser',dmg:[9,14],ap:4,acc:80,mod:[6,-4,-60],mag:5,ammo:'battery',noise:7,crit:5,stun:3,el:1,snd:'taser',price:230,d:'Отнимает у цели 3 ОД. В обесточенном слое не работает.'},
  eraser:{n:'Стиратель',k:'w',sp:'eraser',dmg:[22,33],ap:5,acc:82,mod:[0,0,-25],mag:3,ammo:'battery',noise:6,crit:10,pierce:1,tick:4,layer:1,snd:'eraser',price:520,d:'Вещь Изнанки. Не замечает броню. Почти не слышен.'},
  jacket:{n:'Куртка курьера',k:'a',arm:1,lk:'hero',price:40,d:'Броня 1. Карманов больше, чем совести у заказчиков.'},

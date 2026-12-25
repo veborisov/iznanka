@@ -3,9 +3,15 @@
 //  # внешняя стена  % внутренняя стена  & треснувшая (ломается взрывом)  + дверь
 //  . пол темы  , трава (тихо)  : земля  _ бетон  = второй пол темы  ~ битое стекло (громко)
 //  ^ полступени  H крыша или помост  L гремучий лист на высоте  ! провал  пробел — пусто
+//  cut:[[x0,y0,x1,y1],…] в уровне вырезает углы: там пусто, по новому краю встаёт внешняя стена
 //  @ вход. Остальные буквы — из key уровня: ['вещь',{свойства}], {u:'враг',…}, либо функция(M,x,y)
 var LV={};
-function lvBuild(c,seed){var V0=LV[c.lv||c.id],A=V0.map,H0=A.length,W=A.reduce(function(m,s){return Math.max(m,s.length)},0),th=Object.assign({},THEME[c.theme]),r=Rng(seed),M=new GMap(W,H0,THEME[c.theme]),todo=[],x,y,i,ch;
+function lvCut(V,err){var A=V.map;if(!V.cut)return A;var g=A.map(function(s){return s.split('')}),H=g.length;V.cut.forEach(function(c){for(var y=c[1];y<=c[3]&&y<H;y++)for(var x=c[0];x<=c[2]&&x<g[y].length;x++){if('#,.:_= '.indexOf(g[y][x])<0&&!/^(tree|tree2|lamppost)$/.test((V.key[g[y][x]]||[])[0]))err('вырезано '+g[y][x]+' '+x+','+y);g[y][x]=' '}});
+ var B=g.map(function(q){return q.slice()});for(var y=0;y<H;y++)for(var x=0;x<g[y].length;x++)if(B[y][x]!=' '&&B[y][x]!='#')for(var a=-1;a<2;a++)for(var b=-1;b<2;b++)if(B[y+a]&&B[y+a][x+b]==' ')g[y+a][x+b]='#';
+ return lvThin(g)}
+// стена, вокруг которой только стены и пустота, не нужна: иначе по краю встают два ряда вплотную
+function lvThin(g){return Array.from(g,function(s,y){return Array.from(s,function(c,x){if(c!='#'&&c!='%')return c;for(var a=-1;a<2;a++)for(var b=-1;b<2;b++){var q=g[y+a]&&g[y+a][x+b];if(q&&' #%'.indexOf(q)<0)return c}return' '}).join('')})}
+function lvBuild(c,seed){var V0=LV[c.lv||c.id],A=V0.r?lvThin(V0.map):lvCut(V0,lvErr),H0=A.length,W=A.reduce(function(m,s){return Math.max(m,s.length)},0),th=Object.assign({},THEME[c.theme]),r=Rng(seed),M=new GMap(W,H0,THEME[c.theme]),todo=[],x,y,i,ch;
  M.rnd=r;M.rule=c.rule;M.nolight=c.rule=='dark';M.c0=c;M.seed=seed;M.lv=V0;M.open=V0.open;M.hz=null;M.loud={};M.bombs=[];M.timers=[];M.crack={};var hz=new Float32Array(W*H0),any=0,FL=V0.fl||{};
  var F={'.':FL['.']||th.cor,',':'f_grass',':':'f_dirt','_':FL['_']||'f_concrete','=':FL['=']||th.fl[0],'~':FL['~']||th.cor};
  function near(x,y){for(var k=1;k<4;k++)for(var d=0;d<4;d++){var X=x+[-1,1,0,0][d]*k,Y=y+[0,0,-1,1][d]*k,s=A[Y]&&A[Y][X];if(s&&F[s])return F[s]}return F['.']}
@@ -27,13 +33,16 @@ function lvBuild(c,seed){var V0=LV[c.lv||c.id],A=V0.map,H0=A.length,W=A.reduce(f
   if(k.floor){M.f[M.i(x,y)]=k.floor;return}
   if(k[1]&&k[1].hzz){}var p=ATL.props[k[0]],fl=k[2]||0;if(!p){lvErr('нет вещи '+k[0]);return}var w=fl?p[7]:p[6],d=fl?p[6]:p[7];for(var a=0;a<w;a++)for(var b=0;b<d;b++){var j=M.i(x+a,y+b);if(!M.in(x+a,y+b)||M.wl[j]||M.b[j]||!M.f[j])lvErr(k[0]+' не влезает '+x+','+y)}
   var q=M.put(k[0],x,y,fl,Object.assign({},k[1]));q.ch=ch;if(q.relay)M.relays.push(q);if(q.goal)M.goal=q});
+ // мебель поверх карты: [имя,x,y,поворот]
+ (V0.fur||[]).forEach(function(q){if(!ATL.props[q[0]])return;if(!M.fits(q[0],q[1],q[2],q[3]))return lvErr(q[0]+' не влезает '+q[1]+','+q[2]);var n0=reachN(),p=M.put(q[0],q[1],q[2],q[3]||0,{});if(n0-reachN()>p.w*p.d+3){M.rem(p);lvErr(q[0]+' загораживает '+q[1]+','+q[2])}});
+ function reachN(){for(var D=M.bfs(M.start.x,M.start.y),n=0,i=0;i<D.length;i++)if(D[i]>=0)n++;return n}
  function lvErr(s){(window.LVERR=window.LVERR||[]).push((c.lv||c.id)+': '+s)}
  var D=M.D=M.bfs(M.start.x,M.start.y);
  var far=M.rooms.filter(function(q){return !q.cor&&!q.start}).map(function(q){var best=null,m=-1;for(var y=q.y0;y<=q.y1;y++)for(var x=q.x0;x<=q.x1;x++){var i=M.i(x,y),d=D[i];if(d>m&&!M.keep[i]){m=d;best=[x,y]}}q.d=m;q.p=best;return q}).filter(function(q){return q.d>0}).sort(function(a,b){return b.d-a.d});
  M.far=far;M.goalRoom=M.rooms.filter(function(q){return q.goal})[0]||far[0];
  M.free=function(q,md){for(var t=0;t<60;t++){var x=q.x0+(r()*(q.x1-q.x0+1)|0),y=q.y0+(r()*(q.y1-q.y0+1)|0),i=M.i(x,y);if(!M.b[i]&&!M.keep[i]&&D[i]>(md||0)&&!M.occ(x,y)&&!(M.hz&&M.hz[i]))return[x,y]}return null};
  M.spot=function(k,md){var n=far.length;for(var m=md;m>=0;m-=2)for(var t=0;t<n;t++){var p=M.free(far[(k+t)%n],m);if(p&&!(window.unitAt&&M.units.some(function(u){return u.x==p[0]&&u.y==p[1]&&!u.dead})))return p}return null};
- var at=M.exitAt(),ex=M.put('doorexit',at.x,at.y,0,{flat:1,exit:1,id:'start'});M.lights.push({x:ex.x,y:ex.y,c:[.72,.66,.55],r:5,z:1});
+ var at=M.exitAt(),ex=M.put('doorexit',at.x,at.y,0,{flat:1,exit:1,id:'start'});M.lights.push({x:ex.x,y:ex.y,c:DOORC[c.theme]||[.72,.66,.55],r:5,z:1});
  late.forEach(function(q){q[0](M,q[1],q[2],r)});
  M.props.forEach(function(q){if(SEARCH[q.n]&&!q.goal&&!q.loot&&!q.dev&&!q.tip&&q.srch==null&&r()<.4*SEARCH[q.n])q.srch=1});
  (V0.lights||[]).forEach(function(l){M.lights.push({x:l[0],y:l[1],c:l[2]||[.9,.75,.5],r:l[3]||4,z:l[4]||1.6})});
@@ -95,7 +104,7 @@ function dev(k,o){return Object.assign({dev:k,hl:0},o||{})}
 
 // ================= ГЛАВА 1: ТИХИЙ ДВОР =================
 // Правило: шум будит, гром его прячет. Три дороги к павильону: подъезд, площадка, крыши гаражей.
-LV.c1={reveal:1,wall:'w_panel',wall2:'w_brick',hw:'w_brick',decor:46,out:'проступившая дверь за павильоном или та, где вошли',fl:{'=':'f_lino','_':'f_concrete'},map:[
+LV.c1={cut:[[0,26,9,31],[35,26,43,31]],reveal:1,wall:'w_panel',wall2:'w_brick',hw:'w_brick',decor:46,out:'проступившая дверь за павильоном или та, где вошли',fl:{'=':'f_lino','_':'f_concrete'},map:[
 '############################################',
 '#,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,#',
 '#,,,,,,,,,,,T,,,%%%%%%%%%,,,,,,,,t,,,%%%%%%#',
@@ -122,10 +131,10 @@ LV.c1={reveal:1,wall:'w_panel',wall2:'w_brick',hw:'w_brick',decor:46,out:'про
 '##==%=====%,..,,,,,,,,,,,,,,..,HHHHHH,,,,,,#',
 '##%%%%%%%%%,...................^^....,,,,,,#',
 '#,,,,,,,,,,,.........................,,,,,,#',
-'#,t,,,,,,,,,....l.............l......,,,,,,#',
-'#,,,,,,,,T,,,,,,,,,,.....,,,,,,,,,,,,B,,,,,#',
-'#,,,,t,,,,,,,,t,,,l,.....,,K,,,,,t,,,,,,T,,#',
-'#,,M,,,,t,,,,,,,,,,,..@..,,,,,,,,,,t,,,,,,,#',
+'#,t,,,,,,,,,....l.............l..B...,,,,,,#',
+'#,,,,,,,,T,,,,,,,,,,.....,,,,,,,,,,,,,,,,,,#',
+'#,,,,t,,,,,,M,t,,,l,.....,,K,,,,,t,,,,,,T,,#',
+'#,,,,,,,t,,,,,,,,,,,..@..,,,,,,,,,,t,,,,,,,#',
 '#,,,,,T,,,,,,,,,,,,,.....,,,,,,,,,,,,,,,,,,#',
 '############################################'],
  key:{t:['tree'],T:['tree2'],l:['lamppost'],c:['crate',{loot:0}],w:['tv',dev('radio',{lb0:1})],a:['armchair',{rest:'flat'}],o:['shelf',{loot:0}],v:['cabinet'],s:['stove'],u:['sofa'],d:['wardrobe',{loot:1}],

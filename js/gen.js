@@ -1,6 +1,8 @@
 'use strict';
 // Процедурные карты. Клетка: f пол, w стена (индекс текстуры), b блок хода, c укрытие 0-2, o непрозрачно
 function Rng(s){s=(s>>>0)||1;return function(){s|=0;s=s+0x6D2B79F5|0;var t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+// свет из двери выхода: у каждого места свой
+var DOORC={yard:[.56,.68,.86],factory:[.95,.62,.34],archive:[.9,.7,.42],hospital:[.56,.84,.76],metro:[.62,.72,.92],flat:[.95,.74,.44],final:[.74,.62,.86]};
 var THEME={
  flat:{wall:'w_paper',fl:['f_parquet','f_lino','f_kitchen','f_parquet'],cor:'f_lino',amb:[.50,.48,.46],lamp:[1.05,.72,.38],paper:[.80,.78,.70],rooms:['bed','living','kitchen','study','paper']},
  yard:{wall:'w_panel',in:'w_brick',fl:['f_concrete','f_lino'],cor:'f_asphalt',amb:[.30,.38,.52],lamp:[1.1,.72,.34],paper:[.40,.47,.56],rooms:['shed','living','store']},
@@ -32,7 +34,7 @@ var ROOM={
  kassa:[['turnstile','A'],['turnstile','A'],['terminal','N'],['vending','N'],['desk','W'],['booth','A']]
 };
 var LAMP={floorlamp:[[1.2,.75,.36],4.5,1.4],lamppost:[[1.35,.80,.36],7,3.1],tv:[[.25,.75,.75],3,.7],server:[[.15,.5,.65],2.5,1],desk:[[.55,.6,.5],3.2,1],enlarger:[[1.3,.18,.10],5,1],terminal:[[1,.55,.12],3,1.2],generator:[[.7,.35,.15],2.5,.6],vending:[[.35,.9,.85],3.5,1],booth:[[.8,.5,.2],3,1.2],labtable:[[.3,.7,.7],3,1],reel:[[.6,.35,.2],2.2,1],kiosk:[[1.2,.75,.25],4,1.8],core:[[.4,1.3,1.5],6,.6],relay_on:[[1.4,.8,.25],7,1.3],machine:[[.5,.3,.12],2,1]};
-var SEARCH={cabinet:1,wardrobe:1,fridge:1,locker:1,desk:1,archive:1,shelf:1,metalcrate:1,dumpster:1,workbench:1,server:.5,labtable:1,trash:.7};
+var SEARCH={cabinet:1,wardrobe:1,fridge:1,locker:1,desk:1,archive:1,shelf:1,metalcrate:1,dumpster:1,workbench:1,server:.5,labtable:1,trash:.7,medcab:1,cardindex:1,foldercart:.7,monitor:.6,paperstack:.4};
 function GMap(w,h,th){this.w=w;this.h=h;this.th=th;var n=w*h;this.f=new Array(n).fill(null);this.wl=new Array(n).fill(null);this.b=new Uint8Array(n);this.c=new Uint8Array(n);this.o=new Uint8Array(n);this.room=new Int16Array(n).fill(-1);this.keep=new Uint8Array(n);this.props=[];this.doors=[];this.wins={};this.rooms=[];this.units=[];this.lights=[];this.relays=[];this.decals=[];this.er=new Uint8Array(n);this.seen=new Uint8Array(n);this.dcol=null}
 GMap.prototype={i:function(x,y){return y*this.w+x},in:function(x,y){return x>=0&&y>=0&&x<this.w&&y<this.h},
  rect:function(x0,y0,x1,y1,f,wall){for(var y=y0;y<=y1;y++)for(var x=x0;x<=x1;x++){var i=this.i(x,y);if(x==x0||x==x1||y==y0||y==y1){if(wall)this.setW(x,y,wall)}else this.f[i]=f}},
@@ -42,7 +44,7 @@ GMap.prototype={i:function(x,y){return y*this.w+x},in:function(x,y){return x>=0&
  doorAt:function(x,y){for(var i=0;i<this.doors.length;i++)if(this.doors[i].x==x&&this.doors[i].y==y)return this.doors[i]},
  fits:function(n,x,y,fl){var p=ATL.props[n],w=fl?p[7]:p[6],d=fl?p[6]:p[7];for(var a=0;a<w;a++)for(var b=0;b<d;b++){if(!this.in(x+a,y+b))return 0;var i=this.i(x+a,y+b);if(this.b[i]||this.wl[i]||!this.f[i]||this.keep[i]||this.f[i]=='void')return 0}return 1},
  wallBy:function(x,y,w,d){for(var a=-1;a<=w;a++)for(var b=-1;b<=d;b++){if((a<0||a==w)==(b<0||b==d))continue;var X=x+a,Y=y+b;if(!this.in(X,Y)||this.wl[this.i(X,Y)]||!this.f[this.i(X,Y)])return 1}return 0},
- put:function(n,x,y,fl,o){var p=ATL.props[n],w=fl?p[7]:p[6],d=fl?p[6]:p[7],A={wardrobe:'sofa',cabinet:'boxes',locker:'subbench',fridge:'boxes'}[n];
+ put:function(n,x,y,fl,o){var p=ATL.props[n],w=fl?p[7]:p[6],d=fl?p[6]:p[7],A={wardrobe:'sofa',cabinet:'boxes',locker:'subbench',fridge:'boxes',medcab:'optable',cardindex:'readdesk'}[n];
   // шкаф посреди комнаты не стоит: без стены рядом на его место встаёт другая мебель того же размера
   if(A&&!(o&&(o.goal||o.dev||o.act))&&!this.wallBy(x,y,w,d)){n=A;p=ATL.props[n]}
   // фонарь и дерево стоят на улице; в комнате вместо них торшер и растение в кадке
@@ -111,7 +113,7 @@ function genTry(c,seed){var r=Rng(seed),th=THEME[c.theme],W=c.size||36,H=c.size|
  M.goalRoom=far[0];M.far=far;
  function free(q,md){for(var t=0;t<50;t++){var x=q.x0+(r()*(q.x1-q.x0+1)|0),y=q.y0+(r()*(q.y1-q.y0+1)|0),i=M.i(x,y);if(!M.b[i]&&!M.keep[i]&&D[i]>(md||0)&&!M.occ(x,y))return[x,y]}return null}
  M.free=free;M.D=D;M.spot=function(k,md){var n=far.length;for(var m=md;m>=0;m-=2)for(var t=0;t<n;t++){var p=free(far[(k+t)%n],m);if(p&&!(window.unitAt&&M.units.some(function(u){return u.x==p[0]&&u.y==p[1]&&!u.dead})))return p}return null};
- var at=M.exitAt(),ex=M.put('doorexit',at.x,at.y,0,{flat:1,exit:1,id:'start'});M.gateAt(ex);M.lights.push({x:at.x,y:at.y,c:[.72,.66,.55],r:5,z:1});
+ var at=M.exitAt(),ex=M.put('doorexit',at.x,at.y,0,{flat:1,exit:1,id:'start'});M.gateAt(ex);M.lights.push({x:at.x,y:at.y,c:DOORC[c.theme]||[.72,.66,.55],r:5,z:1});
  if(c.goal){var gp=c.id=='t0'?'table':(c.id=='c3'?'core':(c.id=='c2'?'safe':'chest')),p=far[0].p;var bl=M.b[M.i(p[0],p[1])];if(bl)return null;M.goal=M.put(gp,p[0],p[1],0,{goal:c.goal,hl:1});M.lights.push({x:p[0],y:p[1],c:[1.1,.8,.4],r:3.5,z:.8})}
  // ретрансляторы
  var rn=c.relays==null?1:c.relays,step=Math.max(1,(far.length-1)/(rn+1));for(var k=1;k<=rn;k++){var q=far[Math.min(far.length-1,Math.round(k*step))],p2=free(q,4);if(!p2){q=far[k]||far[0];p2=free(q,2);if(!p2)return null}M.relays.push(M.put('relay_off',p2[0],p2[1],0,{relay:1}))}

@@ -36,7 +36,7 @@ var REAL=(function(){
     R.poly([a[0],a[1],b[0],b[1],c[0],c[1],d[0],d[1]],[0,0,0],[k,k,0,0])}}
   // мебель: плотное пятно под дном и тень от ближайшей лампы
   M.props.forEach(function(p){if(p.flat||p.wall||!p.h||p.gone||p.fly)return;var X=(p.cx-p.cy)*TW,Y=(p.cx+p.cy)*TH;if(!on(X,Y))return;var j=Math.round(p.cy)*W+Math.round(p.cx),v=(p.sv||M.sv[j])*(1-M.ev[j])*(.3+.7*M.rv[j]);if(v<.05)return;var d=p.ld||(p.ld=null),D=lightDir(p.cx,p.cy),h=p.h==2?1.05:.5;
-   if(THIN[p.n]){var fr=ATL.props[p.n],s=iso(p.cx,p.cy);if(p.n!='lamppost'&&p.n!='floorlamp'&&fr){var e=iso(D[0],D[1]);R.shad('props',fr,s[0],s[1],.75,e[0]/ZK*.8,e[1]/ZK*.8,.42*D[2]*v)}R.blob(s[0],s[1]+2,26,13,[0,0,0],.55*v,0);return}
+   if(THIN[p.n]){var fr=ATL.props[p.n],s=iso(p.cx,p.cy);if(p.n!='lamppost'&&p.n!='floorlamp'&&fr){var e=iso(D[0],D[1]);R.shad(fr[9]||'props',fr,s[0],s[1],.75,e[0]/ZK*.8,e[1]/ZK*.8,.42*D[2]*v)}R.blob(s[0],s[1]+2,26,13,[0,0,0],.55*v,0);return}
    soft(hull(foot(p,-.12,0,0).concat(foot(p,-.16,D[0]*h,D[1]*h))),26,.40*D[2]*v);soft(foot(p,-.06,0,0),20,.50*v)})};
  T.ushad=function(u,fr,g,sc,a){if(u.dead||u.fake||u.at=='lastik')return;var t=R.time;if(!u.ldt||t-u.ldt>.05){var D=lightDir(u.fx,u.fy);u.ldt=t;if(!u.ld)u.ld=D;else for(var i=0;i<3;i++)u.ld[i]+=(D[i]-u.ld[i])*.25}var e=iso(u.ld[0],u.ld[1]),k=.40*u.ld[2]*a;if(k<.03||window.FX&&FX.gh)return;R.shad(u.at,fr,g[0],g[1],sc,e[0]/ZK*.8,e[1]/ZK*.8,k*.6);R.shad(u.at,fr,g[0],g[1],sc,e[0]/ZK*.66,e[1]/ZK*.66,k*.5)};
  // прежние рисованные пятна

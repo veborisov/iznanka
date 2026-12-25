@@ -23,7 +23,7 @@ var lbl0=lbl;lbl=function(p){return ok(p)&&!can0(p)?(p.lb?X(p.lb):p.rest=='swing
 var use0=use;use=async function(p){if(!ok(p)||can0(p))return use0(p);if(SIT||!await approach(p)||T.over||T.mode=='c')return;sit(p)};
 function thought(p){var k=p.rest===1?(OF[M.c0.theme]||M.c0.theme):p.rest,L=TH[k]||TH.any,G0=G.flags.th||(G.flags.th={}),n=G0[k]=(G0[k]||0)+1;return L[(n-1)%L.length]}
 function box(){var e=el('sit');if(!e){e=document.createElement('div');e.id='sit';document.body.appendChild(e)}return e}
-function sit(p){if(window.FAST){H.hp=H.max;return}
+function sit(p){M.sat=1;if(window.FAST){H.hp=H.max;return}
  var key=(M.c0.id=='r'?M.c0.theme:M.c0.id)+':'+(p.rest===1?p.n:p.rest),first=!(G.views||(G.views={}))[key];
  SIT={p:p,t:performance.now(),z:V.cam.z,x:H.x,y:H.y,h:H.hp};if(window.FREE)FREE.stop();H.dir=2;H.crouch=0;T.sit=1;
  document.body.classList.add('rest');SND.play('rest');var e=box();e.innerHTML='<p>'+thought(p)+'</p><small>'+(first?'Новый вид в журнале. ':'')+(MOB?'Коснитесь экрана, чтобы встать':'Любая клавиша, чтобы встать')+'</small>';e.className='on';

@@ -122,7 +122,7 @@ LV.d2={open:1,reveal:1,wall:'w_brick',wall2:'w_paper',hw:'w_brick',decor:14,out:
 DEV.vin={ap:2,s:'relay',ok:function(){return !M.tide},t:function(){return M.smp?'Впуск: наполнить бассейны':'Впуск: наполнить бассейны (пробоотборник ещё не стоит)'},f:function(){SND.play('water',.9);TIDE.set(1);noise(H.x,H.y,6,'плеск');L('Бассейны наполняются. Мостки всплыли: по ним можно дойти до насосной.','good');CH2mid('d3_two')}};
 DEV.vout={ap:2,s:'relay',ok:function(){return !!M.tide},t:'Сброс: спустить воду',f:function(){SND.play('water',.9);TIDE.set(0);noise(H.x,H.y,6,'плеск');L(M.smp>1?'Вода ушла. Проба ждёт на дне восточного бассейна.':'Вода ушла. На дне видно, что она оставила.','good')}};
 DEV.probe={ap:1,s:'hit_metal',t:'Поставить пробоотборник',f:function(p){p.done=1;p.hl=0;M.rem(p);M.smp=1;M.goal.lock=0;M.goal.wait=1;M.goal.hide=0;L('Пробоотборник стоит на дне. Теперь нужна вода: вентиль впуска у дороги.','good')}};
-LV.d3={open:1,reveal:1,wall:'w_factory',wall2:'w_factory',hw:'w_brick',decor:60,out:'дорога, по которой пришли',fl:{'_':'f_concrete','.':'f_metal','H':'f_metal'},map:[
+LV.d3={cut:[[0,0,13,3],[0,31,13,33],[34,31,47,33]],open:1,reveal:1,wall:'w_factory',wall2:'w_factory',hw:'w_brick',decor:60,out:'дорога, по которой пришли',fl:{'_':'f_concrete','.':'f_metal','H':'f_metal'},map:[
 '################################################',
 '#,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,#',
 '#,t,,,,t,,,,,,%%%%%%%%%%%%%%%%%%%%,,,HHHHHHHHH,#',
@@ -178,7 +178,7 @@ LV.d3={open:1,reveal:1,wall:'w_factory',wall2:'w_factory',hw:'w_brick',decor:60,
 DEV.chalk={ap:1,s:'page',ok:function(){return M.oly==1&&olNear(5)},t:'Попросить Олю дорисовать дверь',f:function(p){var q={32:[32,14],43:[43,14],38:[39,28]}[p.x]||[p.x,p.y-1],i=M.i(q[0],q[1]);p.done=1;M.rem(p);M.wl[i]=null;M.b[i]=0;M.o[i]=0;M.c[i]=0;M.f[i]='f_paving';M.dirty=1;M.D=M.bfs(H.x,H.y);relight(1);SND.play('door',.7);var o=ol();if(o){face(o,{x:q[0],y:q[1],fx:q[0],fy:q[1]})}L('Мел, ручка, петли. Дверь открылась туда, где её никогда не было.','good')}};
 function ol(){return M.units.filter(function(u){return u.k=='olya'})[0]}
 function olNear(r){var o=ol();return !!o&&dist(o,H)<=r}
-LV.d4={open:1,reveal:1,wall:'w_brick',wall2:'w_stair',hw:'w_brick',decor:50,out:'дверь в конце улицы',fl:{'_':'f_asphalt','=':'f_paving','.':'f_lino','H':'f_concrete'},map:[
+LV.d4={cut:[[0,0,7,6]],open:1,reveal:1,wall:'w_brick',wall2:'w_stair',hw:'w_brick',decor:50,out:'дверь в конце улицы',fl:{'_':'f_asphalt','=':'f_paving','.':'f_lino','H':'f_concrete'},map:[
 '####################################################',
 '#,,,,,,,,,,,,,,,,,,,,,,,===,,,,,,,,,,,,,,,,,,,,,,,,#',
 '#,,,,,,,,,,,,,,,,,,,,,,,===,%%%%%%%%%%%%%%%%%%%%%%,#',
@@ -265,13 +265,13 @@ var D5=[
 '#%%%%%%%+%%%%%%%%%%%%%%%..%%%%%%%%%%%%%%%+%%%%%%%#',
 '#================================================#',
 '#================================================#',
-'#===p===========p====t======t====p===========p===#',
+'#===============p====t======t====p===============#',
 '#=========b===========================b==========#',
 '#================================================#',
-'#=c==========p======l=========l=====p==========x=#',
+'#=======c====p======l=========l=====p=====x======#',
 '#================================================#',
 '##################################################'];
-LV.d5={open:0,reveal:1,wall:'w_ortos',wall2:'w_ortos',hw:'w_ortos',decor:10,out:'откуда вошли',fl:{'=':'f_paving','.':'f_marble','H':'f_grass'},get map(){var p=W5[G&&F('way')]||W5.front;return D5.map(function(r,y){return y==p[1]?r.slice(0,p[0])+'@'+r.slice(p[0]+1):r})},
+LV.d5={fur:[['cardindex',2,24],['readdesk',9,22],['foldercart',12,22],['ladder',9,19],['copier',39,10],['paperstack',45,10],['plotter',38,15],['mimeo',47,14],['copier',9,10],['paperstack',11,11]],cut:[[0,29,5,35],[44,29,49,35]],open:0,reveal:1,wall:'w_ortos',wall2:'w_ortos',hw:'w_ortos',decor:10,out:'откуда вошли',fl:{'=':'f_paving','.':'f_marble','H':'f_grass'},get map(){var p=W5[G&&F('way')]||W5.front;return D5.map(function(r,y){return y==p[1]?r.slice(0,p[0])+'@'+r.slice(p[0]+1):r})},
  key:{p:['plant'],b:['bench',{rest:'roof'}],l:['lamppost'],x:['chest',{loot:2,gear:'g_ar_b',rr:2}],c:['crate',{loot:1}],t:['tree2'],h:['bench',{rest:'ortos'}],y:['chest',{loot:2,gear:'x_chas',rr:3}],T:['tree2'],S:['bench',{rest:'ortos'}],a:['bagdrop',{loot:1}],
   D:['desk'],P:['plant'],o:['chair'],q:['cooler'],A:['archive'],k:['cabinet',{loot:1}],g:['locker',{loot:1}],r:['boxes',{loot:1}],V:['server'],m:['terminal'],z:['chest',{loot:2,gear:'d_shnur'}],Q:['table2'],d:['bagdrop',{loot:1}],f:['fridge',{loot:1}],v:['vending',{srch:1}],B:['sofa',{rest:'ortos'}],w:['wardrobe',{loot:1}],u:['armchair',{rest:'any'}],s:['boxes',{loot:1}],
   W:['wardrobe'],e:['chest',{loot:2,gear:'g_ar_a'}],O:['desk'],G:['desk'],R:['desk',{goal:'q_skey',hl:1}],
@@ -291,7 +291,7 @@ var sc3=startCombat;startCombat=function(){var r=sc3.apply(this,arguments);if(M&
 DEV.lock={ap:1,s:'relay',ok:function(){return colDone()},t:'Повернуть ключ в переплёте',f:async function(p){if(M.fin)return;M.fin=1;T.busy++;var e=await CH2.bossDown();T.busy--;T.over=1;if(HT){var r=HT;HT=null;r()}G.done.dfin=1;save('',1);SND.music('title');await UI.fade(1);T.mode='x';await UI.fade(0);await CH2.finale(e);save('',1);await UI.endScreen(e);if(FAST)return toBase(1)}};
 function cols(){return M.units.filter(function(u){return u.k=='col_l'||u.k=='col_r'})}
 function colDone(){var c=cols();return !!M.met&&c.length>0&&c.every(function(u){return u.dead})}
-LV.dfin={open:1,reveal:1,wall:'w_brick',wall2:'w_paper',hw:'w_brick',decor:40,out:'дверь на корешке книги',fl:{'_':'f_asphalt','=':'f_marble','.':'f_parquet',':':'f_dirt','H':'f_concrete'},map:[
+LV.dfin={cut:[[0,31,9,37],[39,31,48,37]],open:1,reveal:1,wall:'w_brick',wall2:'w_paper',hw:'w_brick',decor:40,out:'дверь на корешке книги',fl:{'_':'f_asphalt','=':'f_marble','.':'f_parquet',':':'f_dirt','H':'f_concrete'},map:[
 '#################################################',
 '#,,,,,,,,,,,,,,,,,,,=========,,,,,,,,,,,,,,,,,,,#',
 '#,t,,,,,,,t,,,,,,,t,====Z====,t,,,,,,,t,,,,,,,t,#',

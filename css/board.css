@@ -1,0 +1,10 @@
+/* доска связей: каждая история — нитка с булавками */
+.wbt{margin:0 0 12px}.web{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:26px 34px;align-items:start}
+.web section{min-width:0}.web h3{font:700 23px/1.2 Narrow;color:#1a2226;display:flex;justify-content:space-between;gap:12px;align-items:baseline}.web h3 em{font:16px Narrow;color:#5d5a4c;flex:none}
+.web .wq{margin:2px 0 8px;color:#4c4a3e}.web .wf{margin:0 0 8px;color:#2c6a3c;font-weight:700}
+.web ol{list-style:none;margin:0;padding:0 0 0 24px;position:relative}.web li:not(:last-child):after{content:"";position:absolute;left:-18px;top:16px;bottom:-14px;width:2px;background:var(--c);opacity:.75}
+.web li{position:relative;font:20px/1.3 Hand;color:#1a2226;padding:6px 0}.web li:before{content:"";z-index:1;position:absolute;left:-23px;top:12px;width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 1px 2px #0006}
+.web li b{display:block;font:15px/1.2 Narrow;color:#5d5a4c}.web li.nx{font:700 17px/1.3 Narrow;color:#8a2f1c}.web li.nx:before,.web li.em:before{background:var(--pa);box-shadow:inset 0 0 0 2px var(--c)}
+.web li.em{height:16px;padding:0}.web li.em:not(:last-child):after{top:6px;bottom:-4px}.web li.em:before{top:0;width:8px;height:8px;left:-21px}
+.cc .wbm{display:block;margin-top:6px;color:#f0c987}
+.paper #wn .wbt button{color:#14100a;font-weight:700}

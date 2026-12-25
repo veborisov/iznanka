@@ -54,7 +54,7 @@ function draw(now){
  for(y=0;y<HH;y++)for(x=0;x<W;x++){i=y*W+x;if(!M.o[i]&&!M.wl[i]&&!M.wins[i]&&!doorAt(x,y))continue;var low=0,mx=M.wl[i]=='w_panel'&&M.th===THEME.yard?4.6:2.3;
   if(M.seen[i])for(q=0;q<3&&!low;q++){var X=x-(q!=1?1:0),Y=y-(q!=0?1:0);if(X<0||Y<0)continue;var j=Y*W+X;if(!M.wl[j]&&!M.o[j]&&M.f[j]&&M.vis[j]&&M.f[j]!='void')low=1}
   if(!low&&M.seen[i]&&x>=H.x-1&&y>=H.y-1&&(x-H.x)+(y-H.y)<6&&Math.abs((x-H.x)-(y-H.y))<4&&(x>H.x||y>H.y))low=1;
-  if(M.lv&&!M.lv.tall&&(y==M.h-1||x==M.w-1))low=1;var tg=low?.32:mx;if(M.gatew&&M.gatew[i])tg=2.05;M.hh[i]=inst?tg:M.hh[i]+(tg-M.hh[i])*(1-Math.exp(-dt*8))}
+  if(M.lv&&!M.lv.tall&&(y==HH-1||x==W-1||!M.f[i+W]||!M.f[i+1]||!M.f[i+W+1]))low=1;var tg=low?.32:mx;if(M.gatew&&M.gatew[i])tg=2.05;M.hh[i]=inst?tg:M.hh[i]+(tg-M.hh[i])*(1-Math.exp(-dt*8))}
  M.doors.forEach(function(d){d.t+=(d.open-d.t)*(inst?1:1-Math.exp(-dt*10))});
  // камера
  var c=V.cam;if(!c.free&&!c.lock){var hp=isoH(c.fol?c.fol.fx:H.fx,c.fol?c.fol.fy:H.fy,.7);c.tx=hp[0];c.ty=hp[1]}var ks=1-Math.exp(-dt*(c.free?14:5));c.x+=(c.tx-c.x)*ks;c.y+=(c.ty-c.y)*ks;
@@ -154,7 +154,9 @@ function dWall(x,y,i){var h=M.hh[i],t=.13,ly=R.layer(M.wl[i]),a=Math.min(1,M.sv[
   else box(x0,y0,x1,y1,0,h,ly,LY,LX,a,sk,fl,lt,fy,fx)}
  if(N)seg(x-t,y-.5,x+t,y-t,0,1);if(Wt)seg(x-.5,y-t,x-t,y+t,1,0);
  seg(x-t,y-t,x+t,y+t,!S,!E);
- if(E)seg(x+t,y-t,x+.5,y+t,1,0);if(S)seg(x-t,y+t,x+t,y+.5,0,1);if(!M.base&&h>1.6&&!win&&!REAL.wall(x,y,i,h,t,a,sk,LY0,LX0,!S,!E))marks2(x,y,i,h,t,a,sk,LY0,LX0,!S,!E)}
+ if(E)seg(x+t,y-t,x+.5,y+t,1,0);if(S)seg(x-t,y+t,x+t,y+.5,0,1);if(!M.base&&h>1.6&&!win&&!REAL.wall(x,y,i,h,t,a,sk,LY0,LX0,!S,!E))marks2(x,y,i,h,t,a,sk,LY0,LX0,!S,!E)
+ // две стены вплотную: сверху общая крышка, иначе между рядами видны перемычки
+ if(N&&Wt&&isW(x-1,y-1)){var W=M.w,z=Math.min(h,M.hh[i-1]||h,M.hh[i-W]||h,M.hh[i-W-1]||h);if(h-z<.1&&!doorAt(x,y)&&!doorAt(x-1,y)&&!doorAt(x,y-1)&&!doorAt(x-1,y-1)){var p=iso(x-1-t,y-1-t,z),q=iso(x+t,y-1-t,z),q2=iso(x+t,y+t,z),p2=iso(x-1-t,y+t,z);R.poly([p[0],p[1],q[0],q[1],q2[0],q2[1],p2[0],p2[1]],fl>.5?[1,1,1]:lt,Math.min(a,M.sv[i-1]*1.5,M.sv[i-W]*1.5,M.sv[i-W-1]*1.5),sk)}}}
 // следы на стенах: потёки туши, штриховка, листки
 function hs2(a,b){var s=Math.sin(a*91.7+b*47.3)*9631.7;return s-Math.floor(s)}
 function marks2(x,y,i,h,t,a,sk,LY,LX,fy,fx){var d=(M.seed||1)%997,q=hs2(i,d);if(q>.34)return;var Y=fy&&(!fx||q<.17);if(!Y&&!fx)return;var l=Y?LY:LX;if(!l)return;function P(u,z){return Y?iso(x+u,y+t,z):iso(x+t,y-u,z)}function ln(u,z,u2,z2,w,c,al){var p=P(u,z),r=P(u2,z2);R.line(p[0],p[1],r[0],r[1],w,c,al*a)}
@@ -174,13 +176,16 @@ function dDoor(d){var i=d.y*M.w+d.x,h=Math.min(2.0,M.hh[i]),a=Math.min(1,M.sv[i]
  if(d.t>.4)lint();
  R.quad([p[0],p[1],q[0],q[1],q2[0],q2[1],p2[0],p2[1]],[0,v,1,v,1,1,0,1],8,R.layer(d.metal||M.th!==THEME.flat&&M.th!==THEME.final&&M.th!==THEME.yard?'w_doorm':'w_door'),l,a,sk,fl);
  R.line(p[0],p[1],q[0],q[1],3,[.09,.08,.07],a);if(d.t<=.4)lint();if(ho)for(var e=0;e<4;e++){var A=Q[e],B=Q[(e+1)%4];R.line(A[0],A[1],B[0],B[1],5,[.03,.03,.03],.35*ho*a);R.line(A[0],A[1],B[0],B[1],2.2,[1,.84,.55],.9*ho*a)}}
-// за краем открытого уровня пол продолжается и тает в тумане
-function outer(on){var W=M.w,HH=M.h,N=8,xy=new Array(8),uv=new Array(8),lt=new Array(12),sk=[1,1,1,1],x,y,q;
- function lv(cx,cy){var d=Math.hypot(Math.max(0,-cx,cx-W),Math.max(0,-cy,cy-HH));return .8*Math.pow(Math.max(0,1-d/N),1.4)}
- for(y=-N;y<HH+N;y++)for(x=-N;x<W+N;x++){if(x>=0&&y>=0&&x<W&&y<HH){x=W-1;continue}var sx=(x-y)*TW,sy=(x+y)*TH;if(!on(sx,sy))continue;
-  var ix=Math.max(1,Math.min(W-2,x)),iy=Math.max(1,Math.min(HH-2,y)),i=iy*W+ix,f=M.f[i];if(!f||f=='void')continue;var a=M.sv[i];if(a<.03)continue;
-  var C=[[x,y],[x+1,y],[x+1,y+1],[x,y+1]],s=0;for(q=0;q<4;q++){var l=lv(C[q][0],C[q][1]);s+=l;lt[q*3]=l;lt[q*3+1]=l;lt[q*3+2]=l;uv[q*2]=C[q][0]/4;uv[q*2+1]=C[q][1]/4}if(s<.02)continue;
-  xy[0]=sx;xy[1]=sy-TH;xy[2]=sx+TW;xy[3]=sy;xy[4]=sx;xy[5]=sy+TH;xy[6]=sx-TW;xy[7]=sy;R.quad(xy,uv,8,R.layer(REAL.base(f)),lt,a,sk,0)}}
+// за краем открытого уровня и в вырезанных углах пол продолжается и тает в тумане. Список клеток считается один раз на карту
+function outCells(){var W=M.w,HH=M.h,N=8,L=[],K={},x,y;
+ function dc(cx,cy){var k=cx+','+cy;if(K[k]!=null)return K[k];var m=N*N;for(var y=Math.max(0,cy-N);y<Math.min(HH,cy+N);y++)for(var x=Math.max(0,cx-N);x<Math.min(W,cx+N);x++)if(M.f[y*W+x]){var a=Math.max(0,x-cx,cx-x-1),b=Math.max(0,y-cy,cy-y-1),d=a*a+b*b;if(d<m)m=d}return K[k]=.8*Math.pow(1-Math.sqrt(m)/N,1.4)}
+ for(y=-N;y<HH+N;y++)for(x=-N;x<W+N;x++){var i=y*W+x,q=M.in(x,y);if(q&&M.f[i])continue;var l=[dc(x,y),dc(x+1,y),dc(x+1,y+1),dc(x,y+1)];if(l[0]+l[1]+l[2]+l[3]<.02)continue;
+  var b=-1,m=1e9,r=N+2;for(var Y=Math.max(0,y-r);Y<=Math.min(HH-1,y+r);Y++)for(var X=Math.max(0,x-r);X<=Math.min(W-1,x+r);X++){var j=Y*W+X,d=(X-x)*(X-x)+(Y-y)*(Y-y);if(d<m&&M.f[j]&&M.f[j]!='void'&&!M.wl[j]){m=d;b=j}}if(b>=0)L.push([x,y,b,l])}
+ return L}
+function outer(on){var xy=new Array(8),uv=new Array(8),lt=new Array(12),sk=[1,1,1,1],q;if(!M.outc)M.outc=outCells();
+ M.outc.forEach(function(c){var x=c[0],y=c[1],sx=(x-y)*TW,sy=(x+y)*TH;if(!on(sx,sy))return;var a=M.sv[c[2]];if(a<.03)return;var f=M.f[c[2]];if(!f||f=='void')return;
+  for(q=0;q<4;q++)lt[q*3]=lt[q*3+1]=lt[q*3+2]=c[3][q];uv[0]=uv[6]=x/4;uv[2]=uv[4]=(x+1)/4;uv[1]=uv[3]=y/4;uv[5]=uv[7]=(y+1)/4;
+  xy[0]=sx;xy[1]=sy-TH;xy[2]=sx+TW;xy[3]=sy;xy[4]=sx;xy[5]=sy+TH;xy[6]=sx-TW;xy[7]=sy;R.quad(xy,uv,8,R.layer(REAL.base(f)),lt,a,sk,0)})}
 // вода по клетке: 0 сухо, 1 затоплено (мель и русло; остальное стоит на своём месте)
 function sunk(p,now){if(!M.wet||p.flat||p.h==2||p.fly||p.load)return 0;var t=M.wet[Math.round(p.cy)*M.w+Math.round(p.cx)];if(!t||t==4)return 0;if(t>2)return .85;var k=Math.min(1,(now-(M.tT||0))/2200);return (M.tide?k:1-k)*(t==1?.55:1)}
 function dProp(p,now){var A=ATL.props[p.n];if(!A)return;var s=isoC(p.cx,p.cy,p.z||0),j=Math.min(M.h-1,p.y+p.d-1)*M.w+Math.min(M.w-1,p.x+p.w-1),l=lightAt(p.x+p.w-1,p.y+p.d-1,[0,0,0]),l2=lightAt(p.x,p.y+p.d-1,[0,0,0]),f=p.act?.16:.07;l=[Math.max(l[0],l2[0])+f,Math.max(l[1],l2[1])+f,Math.max(l[2],l2[2])+f];
@@ -191,9 +196,9 @@ function dProp(p,now){var A=ATL.props[p.n];if(!A)return;var s=isoC(p.cx,p.cy,p.z
  if(p.n=='core'||p.fly){s[1]-=10+Math.sin(now/600)*6}
  if(p.load){var ft=Math.min(1,(now-(p.flyT||0))/(p.fly?900:220));s[1]-=(p.fly?ft:1-ft*ft)*104+(p.fly?Math.sin(now/900+p.x)*4:0)}else if(M.rule=='light'&&p.h==1&&!p.flat&&p.w==1&&p.d==1&&(p.x*7+p.y*3)%3==0)s[1]-=8+Math.sin(now/900+p.x)*5;
  if(p.n=='doorexit'){R.blob(s[0],s[1]-60,62,90,[1.1,1,.85],.16*p.rvv,1)}
- if(ho){var ow=1.5/Math.max(.6,V.cam.z);[[-ow,0],[ow,0],[0,-ow],[0,ow]].forEach(function(o){R.spr('props',A,s[0]+o[0],s[1]+o[1],.75,l,a*.55*ho,0,1,p.fl,4)})}
- var wt=sunk(p,now);if(wt>.04){var hc=Math.min(A[3]*.62,A[3]*(p.wet?.6:.42)*wt),U=[A[0],A[1],A[2],A[3]-hc,A[4],A[5]],D=[A[0],A[1]+A[3]-hc,A[2],hc,A[4],A[5]+A[3]-hc],dy=(p.wet?13:7)*wt,wl=[l[0]*.42,l[1]*.6,l[2]*.66];if(p.wet)a*=1-.35*wt;R.spr('props',D,s[0],s[1]+dy,.75,wl,a*(1-.72*wt),1-p.rvv,M.ev[j],p.fl,4);R.spr('props',U,s[0],s[1]+dy,.75,p.wet?[l[0]*.75,l[1]*.85,l[2]*.88]:l,a,1-p.rvv,M.ev[j],p.fl,4)}else
- R.spr('props',A,s[0],s[1],.75,l,a,1-p.rvv,M.ev[j],p.fl,4);
+ if(ho){var ow=1.5/Math.max(.6,V.cam.z);[[-ow,0],[ow,0],[0,-ow],[0,ow]].forEach(function(o){R.spr(A[9]||'props',A,s[0]+o[0],s[1]+o[1],.75,l,a*.55*ho,0,1,p.fl,4)})}
+ var wt=sunk(p,now);if(wt>.04){var hc=Math.min(A[3]*.62,A[3]*(p.wet?.6:.42)*wt),U=[A[0],A[1],A[2],A[3]-hc,A[4],A[5]],D=[A[0],A[1]+A[3]-hc,A[2],hc,A[4],A[5]+A[3]-hc],dy=(p.wet?13:7)*wt,wl=[l[0]*.42,l[1]*.6,l[2]*.66];if(p.wet)a*=1-.35*wt;R.spr(A[9]||'props',D,s[0],s[1]+dy,.75,wl,a*(1-.72*wt),1-p.rvv,M.ev[j],p.fl,4);R.spr(A[9]||'props',U,s[0],s[1]+dy,.75,p.wet?[l[0]*.75,l[1]*.85,l[2]*.88]:l,a,1-p.rvv,M.ev[j],p.fl,4)}else
+ R.spr(A[9]||'props',A,s[0],s[1],.75,l,a,1-p.rvv,M.ev[j],p.fl,4);
  if(p.relay&&p.on){var k=(now/1400)%1;R.blob(s[0],s[1]-70,16,16,[1.4,.8,.25],.9,1);for(var q=0;q<2;q++){var rr=((k+q*.5)%1);R.blob(s[0],s[1]-70,20+rr*90,20+rr*90,[1.2,.7,.2],.12*(1-rr),1)}}}
 function dUnit(u,now){var A=ATL[u.at];if(!A||!R.hasTex(u.at))return;var f=frameOf(u,now);if(!f.fr)return;var s=isoH(u.fx,u.fy,u.z||0),g=isoH(u.fx,u.fy),l=unitLight(u),a=u.av,sc=u.sc||1,j=Math.round(u.fy)*M.w+Math.round(u.fx),md=u.tint||(u.fake&&u.fl2?3:0),sk=u.dead?1-M.rv[j]:u.pn||0;
  if(u.hitT&&now-u.hitT<110)l=[2.4,2.2,2];if(u.fake){a*=.72+.2*Math.sin(now/130+u.id)*Math.sin(now/71)}
