@@ -59,3 +59,4 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--am);outline-offset:
 .stack .wd .c:not(.lo)+.c:not(.lo){margin-top:1em}.stack .wd .lo+.lo{margin-top:.6em}
 #bar #part{white-space:nowrap}html:has(#shut) #nav{visibility:hidden}
 @media(max-height:480px){.lock{padding:8px 24px;gap:5px}.lock svg{width:34px;height:34px}.lock h1{font-size:28px}.lock .go{margin-top:2px}.lock a{padding:9px 22px;min-height:40px}}
+.fw .b,.fw .c{visibility:hidden}

@@ -10,7 +10,7 @@ function show(i){cur=base(i);pics(cur);var two=mode=='spread'&&cur>0&&cur<N-1;nu
 function go(i,fast){i=base(Math.max(0,Math.min(N-1,i)));if(mode!='spread')L[i].scrollTop=0;show(i);want=i;wt=Date.now();B.scrollTo({left:L[i].offsetLeft,top:0,behavior:fast||matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})}
 function step(d){var s=starts(),k=s.indexOf(cur)+d;if(k>=0&&k<s.length)go(s[k])}
 function fit(){var w=B.clientWidth,h=B.clientHeight,R=document.documentElement,keep=cur,W;
- mode=w>=1040&&w>h*1.2?'spread':w<620&&h>w?'stack':'one';R.className=mode;
+ mode=w>=1040&&w>h*1.2?'spread':w<620&&h>w?'stack':'one';R.classList.remove('spread','stack','one');R.classList.add(mode);
  if(mode=='stack')W=w;else W=Math.max(Math.floor((h-(h>700?20:0))/1.5),Math.min(560,mode=='spread'?w/2-12:w-12));
  if(mode=='one')W=Math.min(W,w-(h>w?0:12));
  R.style.setProperty('--W',W+'px');R.style.setProperty('--cw',W+'px');R.style.setProperty('--fs',(mode=='stack'?Math.max(15,Math.min(20,w*.043)):Math.max(14.5,W*.0285))+'px');hug();go(keep,true)}
@@ -27,5 +27,7 @@ addEventListener('keydown',function(e){if(e.target.closest&&e.target.closest('a,
  else if(e.code=='Space'){e.preventDefault();if(s.scrollTop+s.clientHeight<s.scrollHeight-8)s.scrollBy({top:s.clientHeight*.8,behavior:'smooth'});else step(1)}
  else if(/^Arrow(Up|Down)$/.test(e.code)){e.preventDefault();s.scrollBy({top:e.code=='ArrowDown'?120:-120})}
  else if(e.code=='Home')go(0);else if(e.code=='End')go(N-1);else if(e.code=='Escape')location.href=document.getElementById('back').href});
-var h=parseInt(location.hash.slice(1),10);cur=h>=1&&h<=N?h-1:0;addEventListener('resize',fit);fit();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(hug);
+var h=parseInt(location.hash.slice(1),10);cur=h>=1&&h<=N?h-1:0;addEventListener('resize',fit);fit();
+// подписи показываются уже своим шрифтом: без скачка строк
+var R0=document.documentElement;if(document.fonts&&document.fonts.status=='loading'){R0.classList.add('fw');Promise.race([document.fonts.ready,new Promise(function(r){setTimeout(r,1800)})]).then(function(){hug();R0.classList.remove('fw')});document.fonts.ready.then(hug)}else hug();
 })();

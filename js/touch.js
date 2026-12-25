@@ -110,7 +110,7 @@ function xy(t){return{x:t.clientX,y:t.clientY}}
 function begin2(){var a=[...pt.values()];st={k:'pinch',d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1,z:V.cam.z,wx:((a[0].x+a[1].x)/2-innerWidth/2)/V.cam.z+V.cam.x,wy:((a[0].y+a[1].y)/2-innerHeight/2+(V.oy||0))/V.cam.z+V.cam.y}}
 function setCam(x,y){V.cam.free=1;V.cam.x=V.cam.tx=x;V.cam.y=V.cam.ty=y}
 gl.addEventListener('touchstart',function(e){e.preventDefault();SND.un();clearTimeout(hT);for(var t of e.changedTouches)pt.set(t.identifier,xy(t));
- if(pt.size==1){var p=[...pt.values()][0];st={k:'tap',x:p.x,y:p.y,cx:V.cam.x,cy:V.cam.y,hero:T.mode=='c'&&onHero(p)};hT=setTimeout(function(){hT=setTimeout(function(){if(st&&st.k=='tap'){st.k='held';hold(st.x,st.y)}},70)},380)}else if(pt.size==2&&!V.cam.lock){if(st&&st.k=='lead'){MS.in=0;V.path=null}stick(0);begin2()}},opt);
+ if(pt.size==1){var p=[...pt.values()][0];st={k:'tap',lk:UI.locked(),x:p.x,y:p.y,cx:V.cam.x,cy:V.cam.y,hero:T.mode=='c'&&onHero(p)};hT=setTimeout(function(){hT=setTimeout(function(){if(st&&st.k=='tap'){st.k='held';hold(st.x,st.y)}},70)},380)}else if(pt.size==2&&!V.cam.lock){if(st&&st.k=='lead'){MS.in=0;V.path=null}stick(0);begin2()}},opt);
 gl.addEventListener('touchmove',function(e){e.preventDefault();for(var t of e.changedTouches)if(pt.has(t.identifier))pt.set(t.identifier,xy(t));if(!st)return;var a=[...pt.values()],p=a[0];
  if(st.k=='pinch'&&a.length>1){var d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),z=Math.max(.4,Math.min(1.6,st.z*d/st.d)),mx=(a[0].x+a[1].x)/2,my=(a[0].y+a[1].y)/2;V.cam.z=z;setCam(st.wx-(mx-innerWidth/2)/z,st.wy-(my-innerHeight/2+(V.oy||0))/z);return}
  if((st.k=='tap'||st.k=='held')&&st.hero&&Math.hypot(p.x-st.x,p.y-st.y)>11){st.k='lead';clearTimeout(hT);drop();B.classList.remove('nav')}
@@ -121,7 +121,7 @@ gl.addEventListener('touchmove',function(e){e.preventDefault();for(var t of e.ch
  if(st.k=='tap'&&Math.hypot(p.x-st.x,p.y-st.y)>11){st.k='pan';clearTimeout(hT);st.x=p.x;st.y=p.y;B.classList.remove('nav')}
  if(st.k=='pan'&&!V.cam.lock)setCam(st.cx-(p.x-st.x)/V.cam.z,st.cy-(p.y-st.y)/V.cam.z)},opt);
 function up(e){if(e.cancelable)e.preventDefault();clearTimeout(hT);for(var t of e.changedTouches)pt.delete(t.identifier);if(HL&&!pt.size){HL=0;V.hl=0}var s=st;if(!s)return;
- if(pt.size){if(s.k=='pinch'){var p=[...pt.values()][0];st={k:'pan',x:p.x,y:p.y,cx:V.cam.x,cy:V.cam.y}}return}st=null;if(s.k=='stick'){stick(0);return}if(s.k=='lead'){if(e.type=='touchend')leadEnd(s.x,s.y);else MS.in=0;return}if(s.k=='tap'&&e.type=='touchend'){tapFx(s.x,s.y);tap(s.x,s.y)}}
+ if(pt.size){if(s.k=='pinch'){var p=[...pt.values()][0];st={k:'pan',x:p.x,y:p.y,cx:V.cam.x,cy:V.cam.y}}return}st=null;if(s.k=='stick'){stick(0);return}if(s.k=='lead'){if(e.type=='touchend')leadEnd(s.x,s.y);else MS.in=0;return}if(s.k=='tap'&&!s.lk&&e.type=='touchend'){tapFx(s.x,s.y);tap(s.x,s.y)}}
 gl.addEventListener('touchend',up,opt);gl.addEventListener('touchcancel',up,opt);
 // описание вещи по долгому касанию: пояс, рюкзак, лавка
 var eat=0,tT=0,tp=null;
