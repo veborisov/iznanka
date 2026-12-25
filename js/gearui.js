@@ -37,7 +37,7 @@ W.inv=function(){var i=K.sel(),t=i&&IT[i.id],src=K.src(),s='',fight=T.mode=='c';
  var L=shownL(),free=Math.max(0,cap()-G.inv.length),h=L.map(function(x){return cell(x,'inv',G.inv.indexOf(x))}).join('');if(flt_=='all')for(var k=0;k<free;k++)h+='<div class="it e"></div>';
  K.win('inv','Рюкзак, '+G.inv.length+' из '+cap(),'<div class="cols inv">'+doll()+'<div class="bag"><div class="tabs">'+TABS.map(function(x){return '<button data-a="tab:'+x[0]+'" class="'+(flt_==x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div><div class="gw"><div class="grid">'+(h||'<p class="note">Сюда пока ничего не подходит.</p>')+'</div></div>'+det(s)+'</div></div>','wide invw'+(i?' has':''))};
 A.tab=function(k){flt_=k;K.setSel(null)};A.slot=function(s){flt_=s=='w'?'w':flt_=='s:'+s.replace(/\d/,'')?'all':'s:'+s.replace(/\d/,'');K.setSel(null)};
-A.eqg=function(s){var i=K.sel();if(!i||T.mode=='c')return;GE.wear(i,s);K.setSel(null);SND.play('cloth');flt_='all'};
+A.eqg=function(s){var i=K.sel();if(!i||T.mode=='c')return;GE.wear(i,s);K.setSel(null);SND.play('zip',.8);flt_='all'};
 A.uneqg=function(){var s=(K.src()||'').slice(2);if(!GE.off(s)){U.toast('Рюкзак полон','bad');return}K.setSel(null);SND.play('cloth',.6)};
 A.mod=function(k){var i=K.sel(),w=G.eq.w[k];if(!w)return;K.rmI(i);if(w.m)G.inv.push(newItem(w.m));w.m=i.id;K.setSel(w,'w'+k);SND.play('reload',.6)};
 A.unmod=function(){var i=K.sel();if(G.inv.length>=cap()){U.toast('Рюкзак полон','bad');return}G.inv.push(newItem(i.m));i.m=null;SND.play('reload',.5)};

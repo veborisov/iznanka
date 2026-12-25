@@ -28,9 +28,9 @@ function price(i){var t=IT[i.id];return Math.max(1,Math.round((t.price||0)*(i.rr
 function gainXp(n){n=Math.round(n*(1+gx('xp')/100));G.xp+=n;while(G.xp>=XPL(G.lvl)){G.xp-=XPL(G.lvl);G.lvl++;G.pts++;if(H){H.max=hpMax();H.hp=Math.min(H.max,H.hp+12)}UI.toast&&UI.toast('Уровень '+G.lvl+'. Можно взять умение (K)','lvl');SND.play('level')}}
 // настройки живут отдельно от сохранения: их не сбрасывает новая игра
 var OPT;
-function optTo(g){if(OPT){g.vol={m:OPT.vol.m,s:OPT.vol.s};['noshake','notut','tap1'].forEach(function(k){g[k]=OPT[k]})}return g}
-function optSave(){OPT={vol:{m:G.vol.m,s:G.vol.s},noshake:G.noshake?1:0,notut:G.notut?1:0,tap1:G.tap1?1:0};try{localStorage.setItem('iznanka_opt',JSON.stringify(OPT))}catch(e){}}
-function optLoad(){var o=null;try{o=JSON.parse(localStorage.getItem('iznanka_opt'))}catch(e){}if(!o||!o.vol)o=load()||{};var v=o.vol||{};OPT={vol:{m:v.m>=0?+v.m:.5,s:v.s>=0?+v.s:.8},noshake:o.noshake?1:0,notut:o.notut?1:0,tap1:o.tap1?1:0}}
+function optTo(g){if(OPT){g.vol={m:OPT.vol.m,s:OPT.vol.s,a:OPT.vol.a};['noshake','notut','tap1'].forEach(function(k){g[k]=OPT[k]})}return g}
+function optSave(){OPT={vol:{m:G.vol.m,s:G.vol.s,a:G.vol.a==null?.7:G.vol.a},noshake:G.noshake?1:0,notut:G.notut?1:0,tap1:G.tap1?1:0};try{localStorage.setItem('iznanka_opt',JSON.stringify(OPT))}catch(e){}}
+function optLoad(){var o=null;try{o=JSON.parse(localStorage.getItem('iznanka_opt'))}catch(e){}if(!o||!o.vol)o=load()||{};var v=o.vol||{};OPT={vol:{m:v.m>=0?+v.m:.5,s:v.s>=0?+v.s:.8,a:v.a>=0?+v.a:.7},noshake:o.noshake?1:0,notut:o.notut?1:0,tap1:o.tap1?1:0}}
 function save(slot,force){if(!G||M&&!M.base&&!slot&&!force)return;G.stats.time+=(Date.now()-G.t0)/1000;G.t0=Date.now();try{localStorage.setItem(GAME.saveKey+(slot||''),JSON.stringify(G))}catch(e){}}
 // финал пройден: отдельный флаг, «Новая игра» его не стирает; открывает вторую часть комикса
 function finMark(e){try{if(e||!localStorage.getItem('iznanka_fin'))localStorage.setItem('iznanka_fin',e||'1')}catch(x){}}

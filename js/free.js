@@ -56,7 +56,7 @@ function frame(dt){if(!on()){if(P&&!FAST)end(false);vx=vy=0;return}
  var v=Math.hypot(vx,vy);if(!I&&v<.25)vx=vy=v=0;
  if(v>.05){if(I&&I.k||v>1)H.dir=dirV(I&&I.k?I.x:vx,I&&I.k?I.y:vy);gait=H.crouch?1:(I&&I.k>.6||v>3.2)?2:1;var X=H.x,Y=H.y,m=move(vx*dt,vy*dt),full=v*dt;H.mv=m>full*.12?gait:0;V.cam.free=0;
   if(m<full*.3)still+=dt;else still=Math.max(0,still-dt*2);
-  if(m>1e-4&&performance.now()-snd>(gait>1?330:H.crouch?620:470)){snd=performance.now();SND.play('step_'+({f_grass:'soft',f_dirt:'soft',f_parquet:'wood',f_metal:'metal',f_carpet:'soft'}[M.f[H.y*M.w+H.x]]||'hard'),H.crouch?.22:gait>1?.6:.42)}
+  if(m>1e-4&&performance.now()-snd>(gait>1?330:H.crouch?620:470)){snd=performance.now();SND.play(SND.surf(H.y*M.w+H.x),H.crouch?.22:gait>1?.6:.42)}
   if(!P&&I&&still>.12){edge+=dt;var a=Math.round(H.fx+I.x*.75),b=Math.round(H.fy+I.y*.75),a2=2*a-H.x,b2=2*b-H.y;if(still>.16&&(a==H.x||b==H.y)&&jumpable(a,b)&&pass(H,a2,b2)&&!solid(a2,b2)){still=0;leap(a2,b2,.75,430)}}
   if(P&&still>.3){still=0;var q=P.p[P.i],F,N;if(!solid(q[0],q[1])&&Math.hypot(q[0]-H.fx,q[1]-H.fy)<1.9&&pass(H,q[0],q[1])&&!P.j){P.j=1;leap(q[0],q[1],0,260)}else{F=flood(H,600);q=P.p[P.p.length-1];N=pathTo(F,q[0],q[1]);if(N&&N.length&&(P.n=(P.n||0)+1)<4){P.p=N;P.i=0;P.j=0}else end(false)}}
  }else{H.mv=0;still=0}

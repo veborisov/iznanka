@@ -21,7 +21,7 @@ var TEA={black:{n:'Чёрный, в подстаканнике',d:'Подста�
  rose:{n:'Шиповник',d:'Вера Штерн одобряет. Говорит, тут хотя бы есть состав.',fx:{heal:25}},
  clove:{n:'С гвоздикой и апельсиновой коркой',d:'Пахнет праздником, на котором всем что-нибудь досталось.',fx:{luck:14}}};
 W.tea=function(){K.win('tea','Чай перед дорогой','<p class="note">Одна кружка на одну вылазку. Действует, пока не вернётесь домой.</p><div class="list">'+Object.keys(TEA).map(function(k){var t=TEA[k],on=G.tea&&G.tea.k==k;return '<div class="row'+(on?' on':'')+'"><div><b>'+t.n+'</b><small>'+t.d+'</small><small class="cfx">'+esc(fxs(t.fx))+'</small></div>'+(on?'<span class="dim">в кружке</span>':b('tea:'+k,G.tea?'Перелить':'Налить',0,'am'))+'</div>'}).join('')+'</div>','slim')};
-A.tea=function(k){if(!TEA[k])return;G.tea={k:k};GE.dirty();SND.play('rest');U.toast('Чай налит: '+low(fxs(TEA[k].fx)),'good')};
+A.tea=function(k){if(!TEA[k])return;G.tea={k:k};GE.dirty();SND.play('pour',.9);setTimeout(function(){SND.play('cup',.7)},2500);U.toast('Чай налит: '+low(fxs(TEA[k].fx)),'good')};
 
 // ---------- обустройство
 var HOME={
@@ -38,7 +38,7 @@ W.home=function(){var F0=finds(),pn=partsN();K.win('home','Обустройст�
  var no=G.money<h.rub||pn<(h.parts||0)||F0.length<(h.l||0);return '<div class="row'+(on?' on':'')+'"><div><b>'+h.n+'</b><small>'+esc(h.d)+'</small><small class="cfx">'+esc(fxs(h.fx))+'</small>'+(on?'':'<small class="cst">'+esc(c.join(' · '))+'</small>')+'</div>'+(on?'<span class="dim">готово</span>':b('home:'+k,'Сделать',no,'am'))+'</div>'}).join('')+'</div>','slim')};
 A.home=function(k){var h=HOME[k],F0=finds();if(!h||G.home&&G.home[k]||T.busy||G.money<h.rub||partsN()<(h.parts||0)||F0.length<(h.l||0))return;
  G.money-=h.rub;if(h.parts)partsTake(h.parts);if(h.l)drop1(F0[0]);(G.home||(G.home={}))[k]=1;GE.dirty();build(k)};
-async function build(k){var h=HOME[k];U.close();T.busy++;try{SND.play('drawer');var x=H.x,y=H.y;await toBase(1);T.busy=Math.max(1,T.busy);if(!M.b[y*M.w+x]&&!M.units.some(function(u){return u!==H&&u.x==x&&u.y==y})){H.x=H.fx=x;H.y=H.fy=y;relight(1);camTo(H,1)}
+async function build(k){var h=HOME[k];U.close();T.busy++;try{SND.play('nail',.9);var x=H.x,y=H.y;await toBase(1);T.busy=Math.max(1,T.busy);if(!M.b[y*M.w+x]&&!M.units.some(function(u){return u!==H&&u.x==x&&u.y==y})){H.x=H.fx=x;H.y=H.fy=y;relight(1);camTo(H,1)}
  U.toast(h.n+': готово. '+fxs(h.fx),'good');jrn('В квартире обновка: '+low(h.n)+'.');await say(talker(h.who),talker(h.who)==h.who?h.say:'Хорошо стало. Прямо как у людей.');
  if(hn()==HK.length&&!G.flags.homeAll){G.flags.homeAll=1;await say('lukich','Погоди, не уходи. Я тут сорок лет живу, а только сейчас заметил, что у нас дом.');G.money+=200;jrn('Квартира обжита целиком. Соседи скинулись и вернули мне 200 ₽.')}}finally{T.busy=Math.max(0,T.busy-1)}U.hud();save()}
 function jrn(t){G.log.push([G.day,t])}
@@ -132,7 +132,7 @@ function shoot(){if(!CAMO||CAMO.b&&performance.now()-CAMO.b<700)return;CAMO.b=pe
  var P={i:c.toDataURL('image/jpeg',.8),n:X(M.base?'Дом':M.c0.n),d:G.day,c:done[0]?X(done[0].t):nm.slice(0,2).join(', ')||(S.h?X(CH.me.n):'')};
  L.unshift(P);if(!keepAl()){L.shift();U.toast('В браузере кончилось место для снимков','bad');return}
  done.forEach(function(a){ph()[a.id]=1});if(done.length){if(M.base)save();else save('',0)}
- SND.play('flash',.25);var e=el('cam'),fl=document.createElement('div');fl.className='fl';e.appendChild(fl);var pr=document.createElement('div');pr.className='pr';pr.innerHTML='<img alt="" src="'+P.i+'"><b>'+esc(P.n)+'</b><small>'+(done.length?'Снимок для просьбы: '+esc(CH[done[0].who].n)+'. Покажите дома':esc(P.c))+'</small>';e.appendChild(pr);setTimeout(function(){fl.remove()},500);setTimeout(function(){pr.remove()},done.length?3200:1900);
+ SND.play('shutter',.8);var e=el('cam'),fl=document.createElement('div');fl.className='fl';e.appendChild(fl);var pr=document.createElement('div');pr.className='pr';pr.innerHTML='<img alt="" src="'+P.i+'"><b>'+esc(P.n)+'</b><small>'+(done.length?'Снимок для просьбы: '+esc(CH[done[0].who].n)+'. Покажите дома':esc(P.c))+'</small>';e.appendChild(pr);setTimeout(function(){fl.remove()},500);setTimeout(function(){pr.remove()},done.length?3200:1900);
  var q=open3();if(done.length)document.querySelector('#cam .cq').innerHTML=q.map(function(a){return '<p data-q="'+a.id+'"><b>'+esc(CH[a.who].n)+'</b> просит '+esc(a.t)+'</p>'}).join('')||'<p>Все просьбы сняты.</p>';if(M.base){marks()}}
 var BIG=null;
 W.album=function(){if(U.win()!='album')BIG=null;var L=album(),q=open3(),rd=ASK.filter(function(a){return ph()[a.id]==1}),dn=ASK.filter(function(a){return ph()[a.id]==2}).length;

@@ -18,7 +18,7 @@ async function boot(){
  var cv=el('gl');if(!R.init(cv)){el('berr').textContent='Браузер не дал игре WebGL 2. Включите аппаратное ускорение в настройках браузера или откройте игру в свежем Edge или Chrome.';return}
  document.title=GAME.title;document.querySelector('.logo').textContent=GAME.title;document.querySelector('.sub').textContent=GAME.subtitle;el('ver').textContent='Версия '+GAME.version+' · '+GAME.date;document.querySelector('#boot b').textContent=GAME.title;
  // всё нужное качается и распаковывается разом, порядок слоёв текстур сохраняется
- resize();window.TEX={};var pA=atlas('props'),pS=script('data/sfx.js').catch(function(){});try{await script('data/tex.js')}catch(e){}pr(.3);
+ resize();window.TEX={};var pA=atlas('props'),pS=script('data/'+SND.dir+'sfx.js').catch(function(){});try{await script('data/tex.js')}catch(e){}pr(.3);
  var L=[],S=MOB?384:512,TN=FLOORS.concat(WALLS),dn=0,TI=window.NODRAW?[]:await Promise.all(TN.map(function(n){return TEX[n]?im(TEX[n]).then(function(i){pr(.3+.3*(++dn)/TN.length);return i}):null}));if(!window.NODRAW)for(var k=0;k<TN.length;k++){var n=TN[k],i=TI[k];var c=document.createElement('canvas');c.width=c.height=S;var x=c.getContext('2d');if(i)x.drawImage(i,0,0,S,S);else{x.fillStyle=n[0]=='f'?'#8a7f6c':'#7d8a86';x.fillRect(0,0,S,S)}L.push([n,c])}
  window.NODRAW||R.setArray(L,S);TEX=null;pr(.7);await pA;pr(.9);await pS;pr(1);
  // титул открывается сразу целиком: шрифты и картина уже здесь
@@ -141,7 +141,7 @@ async function startRun0(c){SND.play('door47');V.glT=performance.now();await Pro
  if(c.id=='t0'){G.inv=[newItem('l_parcel')]}
  evPlace(evL);
  if(M.lv&&M.lv.start)M.lv.start(M);if(window.placeFinds)placeFinds();T.inv0=G.inv.length;H.dir=4;M.fresh=1;relight(1);camTo(H,1);V.last=performance.now();G.log0=0;
- var need=FAST?0:1700-(performance.now()-t0);if(need>0)await wait(need);await UI.fade(1,1);UI.cardOff();SND.music(/fin$/.test(c.id)?'final':'layer');SND.loop({wind_loop:c.theme=='yard'?.28:.12});el('log').innerHTML='';UI.hud();await UI.fade(0,1);T.starting=0;
+ var need=FAST?0:1700-(performance.now()-t0);if(need>0)await wait(need);await UI.fade(1,1);UI.cardOff();SND.music(/fin$/.test(c.id)?'final':'layer');SND.scene();el('log').innerHTML='';UI.hud();await UI.fade(0,1);T.starting=0;
  L(c.n+'. '+RULE[c.rule].n+'.','dim');
  T.busy++;try{var f=STORY.start[c.id];if(f&&!F('st_'+c.id)){F('st_'+c.id,1);await f()}else if(c.id=='r')UI.tut({noise:'noise',light:'jump',lie:'lie',wind:'wind',hunger:'hunger',rise:'rise'}[c.rule]||'move')}finally{T.busy--}UI.hud();window.INRUN=1}
 // напарница встаёт сбоку на экране, а не за спиной
@@ -183,9 +183,9 @@ function pl(n,a,b,c){n=n%100;if(n>10&&n<20)return c;n%=10;return n==1?a:n>1&&n<5
 function marks(){var m=markOf();M.units.forEach(function(u){if(u.npc)u.mark=u.k==m?1:0})}
 async function toBase(q){await UI.fade(1);var Q=genBase(),L=['props'].concat(heroAtl());Object.keys(NPCS).forEach(function(k){if(npcHere(k))L.push(NPCS[k].at)});if(L.indexOf('vera')<0)L.push('vera');await atlases(L,1);reset();M=Q;initMapArrays();H=mkHero(M.start.x,M.start.y);M.units=[H];heroSprite();H.dir=1;
  Object.keys(NPCS).forEach(function(k,i){if(!npcHere(k)&&!(k=='vera'&&G.step=='t0'))return;var n=NPCS[k];M.units.push({id:900+i,k:k,npc:1,e:{},at:n.at,job:n.job,sc:1,x:n.x,y:n.y,fx:n.x,fy:n.y,z:0,dir:n.d==null?0:n.d,hp:1,max:1,an:'idle',at0:0,ft:i*1.7,n:CH[k].n,al:1,team:0,seen:1})});
- marks();M.fresh=1;relight(1);camTo(H,1);el('log').innerHTML='';SND.music('base');SND.loop({room_loop:.2});if(!q)save();UI.title(false);UI.hud();window.INRUN=0;await UI.fade(0);}
+ marks();M.fresh=1;relight(1);camTo(H,1);el('log').innerHTML='';SND.music('base');SND.scene();if(!q)save();UI.title(false);UI.hud();window.INRUN=0;await UI.fade(0);}
 async function useBase(p){var a=p.act;if(a=='board'){if(!boardList().length){await say('me','Дверь 47. Сначала надо понять, что вообще происходит. Старик с фотоаппаратом выглядит разговорчивым.');return}UI.open('board');return}
- if(a=='sleep'){if(G.hp>=hpMax()){UI.toast('Вы и так полны сил');return}if(T.busy)return;T.busy++;try{await UI.fade(1);G.hp=H.hp=hpMax();H.max=hpMax();G.day++;save();await wait(500);await UI.fade(0)}finally{T.busy=Math.max(0,T.busy-1)}UI.toast('Вы выспались','good');UI.hud();return}
+ if(a=='sleep'){if(G.hp>=hpMax()){UI.toast('Вы и так полны сил');return}if(T.busy)return;T.busy++;SND.play('bed',.7);try{await UI.fade(1);G.hp=H.hp=hpMax();H.max=hpMax();G.day++;save();await wait(500);await UI.fade(0)}finally{T.busy=Math.max(0,T.busy-1)}UI.toast('Вы выспались','good');UI.hud();return}
  UI.open(a)}
 // ---------- титул
 function toTitle(){if(M&&(!M.base||T.busy||T.dlg)){location.reload();return}T.over=1;HT=null;M=null;document.body.classList.add('off');document.body.classList.remove('fight','base','talk');UI.title(true);SND.music('title');SND.loop({})}

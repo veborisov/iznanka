@@ -40,7 +40,7 @@ var HS={b:{},l:{},
   if(n=='thud'){HS.play('body',.6*v);HS.play('stone',.5*v,.02);return 1}if(n=='ric'){HS.play(FX.wm||'bwall',.9*v,.05);return 1}if(n=='wood'){HS.play('wood',.7*v);return 1}
   if(n=='alert'||n=='inter'||n=='ow'){_cl('cloth',.35);return 1}if(n=='calm')return 1;return 0}};
 function _cl(n,v){SND.play(n,v)}
-FX.HS=HS;(function(){var s=document.createElement('script');s.src='data/hits.js';document.head.appendChild(s)})();
+FX.HS=HS;(function(){var s=document.createElement('script');s.src='data/'+SND.dir+'hits.js';document.head.appendChild(s)})();
 var LY={pistol:[['s',0,.11,.55,170,48],['h',0,.035,.5,3200],['n',.01,.22,.22,900,260,.7],['q',.09,.012,.05,1800,1200]],
  smg:[['s',0,.07,.42,190,60],['h',0,.025,.45,4200],['n',0,.09,.2,1500,500,.8]],
  shotgun:[['s',0,.32,.95,120,30],['n',0,.16,.75,700,160,.5],['h',0,.05,.6,2200],['n',.08,.75,.26,420,90,.5],['n',.36,.05,.35,1700,900,3],['n',.47,.06,.4,1100,1900,3]],

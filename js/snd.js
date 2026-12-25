@@ -1,12 +1,17 @@
 'use strict';
 // Звук: записи из SFX + немного синтеза, музыка — <audio>
-var SND=(function(){var S={},ac=null,mg,sg,buf={},loops={},mus={},cur=null,md=0,want=null,pend={},last={};
+var SND=(function(){var S={},NA=/[?&]noogg=1/.test(location.search)||!new Audio().canPlayType('audio/ogg; codecs="vorbis"'),ac=null,mg,sg,ag,buf={},loops={},mus={},cur=null,md=0,want=null,pend={},last={};
  function st5(n){return[0,1,2,3,4].map(function(i){return'step_'+n+'_'+i})}
- var ALT={step_hard:st5('hard'),step_soft:st5('soft'),step_wood:st5('wood'),step_metal:st5('metal'),hit_spit:['hit_ink'],die_human:['hit_human'],die_paper:['erase'],die_ink:['hit_ink'],die_metal:['hit_metal'],die_heavy:['hit_heavy'],whiff:['swing'],spit:['hit_ink'],buy:['coin'],close:['drawer'],flash:['pistol']};
- S.init=function(){if(ac)return;try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}sg=ac.createGain();mg=ac.createDynamicsCompressor();sg.connect(mg);mg.connect(ac.destination);S.vol()};
- S.vol=function(){if(sg)sg.gain.value=(G||OPT).vol.s;for(var k in mus)if(k==cur)mus[k].volume=mv()};
+ var ALT={step_hard:st5('hard'),step_soft:st5('soft'),step_wood:st5('wood'),step_metal:st5('metal'),hit_spit:['hit_ink'],die_human:['hit_human'],die_paper:['erase'],die_ink:['hit_ink'],die_metal:['hit_metal'],die_heavy:['hit_heavy'],whiff:['swing'],spit:['hit_ink'],buy:['coin'],close:['drawer'],flash:['pistol'],step_grass:st5('grass'),step_dirt:st5('grass'),step_tile:st5('tile').slice(0,4),step_wet:st5('wet').slice(0,4),drawer:['drawer','cupboard']};
+ // iPhone до iOS 18.4 не знает ogg: те же звуки в AAC лежат в data/a и snd/a (tools/sfx_a.sh)
+ S.dir=NA?'a/':'';
+ S.init=function(){if(ac)return;try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}sg=ac.createGain();mg=ac.createDynamicsCompressor();sg.connect(mg);mg.connect(ac.destination);ag=ac.createGain();ag.connect(ac.destination);S.vol();S.more();setInterval(scene,1000)};
+ S.vol=function(){if(sg){sg.gain.value=(G||OPT).vol.s;var a=(G||OPT).vol.a;ag.gain.value=(a==null?.7:a)*.6}for(var k in mus)if(k==cur&&!mus[k]._f)setV(mus[k],mv())};
  function mv(){return Math.min(1,(G||OPT).vol.m*.75)}
- function get(n,cb){if(buf[n])return cb(buf[n]);if(!window.SFX||!SFX[n]||!ac)return;if(pend[n])return pend[n].push(cb);pend[n]=[cb];var b=atob(SFX[n]),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);ac.decodeAudioData(u.buffer).then(function(d){buf[n]=d;pend[n].forEach(function(f){f(d)});pend[n]=null}).catch(function(){pend[n]=null})}
+ function get(n,cb){if(buf[n])return cb(buf[n]);if(!ac)return;if(!window.SFX||!SFX[n]){if(/^l_/.test(n)&&!miss[n]){miss[n]=1;add(n,function(){if(SFX[n])get(n,cb)},function(){miss[n]=0})}return}if(pend[n])return pend[n].push(cb);pend[n]=[cb];var b=atob(SFX[n]),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);ac.decodeAudioData(u.buffer).then(function(d){buf[n]=d;pend[n].forEach(function(f){f(d)});pend[n]=null}).catch(function(){pend[n]=null})}
+ var miss={};function add(n,ok,no){var s=document.createElement('script');s.src='data/'+S.dir+n+'.js';s.onload=function(){s.remove();ok&&ok()};s.onerror=function(){s.remove();no&&no()};document.head.appendChild(s)}
+ // вторая пачка звуков едет после первого нажатия в меню и загрузку игры не держит
+ var m2=0;S.more=function(){if(m2||FAST)return;m2=1;add('sfx2',null,function(){m2=0})};
  // резкие звуки приглушены: тише, ниже и за мягким фильтром
  var HARSH=/^(pistol|smg|shotgun|rifle|taser|boom|flash|hit_|die_|swing|whiff|thud)/;
  function raw(n,v,r){get(n,function(d){var s=ac.createBufferSource(),g=ac.createGain(),h=HARSH.test(n),lp;s.buffer=d;s.playbackRate.value=(r||1)*(h?.9:1);g.gain.value=v*(h?.5:1);if(h){lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1900;lp.Q.value=.3;s.connect(lp);lp.connect(g)}else s.connect(g);g.connect(sg);s.start()})}
@@ -20,11 +25,35 @@ var SND=(function(){var S={},ac=null,mg,sg,buf={},loops={},mus={},cur=null,md=0,
   level:function(v){[392,523,659,784].forEach(function(f,i){tone(f,f,.55,.13*v,'triangle',i*.1,.02)})},coil:function(v){tone(180,900,.6,.16*v,'sawtooth',0,.05);noise(.6,.3*v,400,3000,2)},
   warp:function(v){noise(.8,.7*v,3200,180,1.5);tone(900,60,.7,.2*v,'sawtooth',0,.02);tone(60,40,.8,.35*v,'sine')},eraser:function(v){noise(.4,1*v,5200,700,.9);tone(1200,90,.3,.25*v,'square')},relay:function(v){[440,554,659,880].forEach(function(f,i){tone(f,f,.8-i*.1,.12*v,'sine',i*.12,.02)});noise(.7,.15*v,800,2400,6)},
   ric:function(v){tone(2600,900,.18,.10*v,'triangle');noise(.09,.35*v,2600,1200,1)},buzz:function(v){tone(110,108,.35,.09*v,'triangle')},type:function(v){tone(700+Math.random()*200,620,.03,.02*v,'square')},door47:function(v){tone(55,38,1.6,.5*v,'sine',0,.2);noise(1.4,.5*v,200,1800,1.2)},goal:function(v){[330,494,659].forEach(function(f,i){tone(f,f,.9,.13*v,'triangle',i*.13,.02)})}};
- S.play=function(n,v){if(!ac||FAST)return;v=v==null?1:v;if(SY[n])return SY[n](v);var a=ALT[n],m=a?a[Math.random()*a.length|0]:n;if(a&&a.length>1){if(m==last[n])m=a[(a.indexOf(m)+1)%a.length];last[n]=m}raw(m,v*(n=='flash'?.5:1),/^step/.test(n)?.95+Math.random()*.1:/hit|die|swing|whiff/.test(n)?.88+Math.random()*.24:.97+Math.random()*.06)};
+ // звуки второй пачки и чем их заменить, пока она не приехала
+ var lt={},ONE={pour:'pour',pour0:'cloth',cup:'cup',cup0:'ui',ratchet:'ratchet',ratchet0:'reload',nail:'nail',nail0:'drawer',bed:'bed',bed0:'cloth',shutter:'shutter',shutter0:'click',bandage:'bandage',bandage0:'cloth',zip:'zip',zip0:'cloth'};
+ S.play=function(n,v){if(!ac||FAST)return;v=v==null?1:v;var tn=performance.now();if(tn-(lt[n]||-1e4)<45)return;lt[n]=tn;if(/^step_(grass|dirt|tile|wet)$/.test(n)&&!(window.SFX&&SFX.step_wet_0))n=n=='step_tile'?'step_hard':'step_soft';if(ONE[n]&&!(window.SFX&&SFX[ONE[n]]))n=ONE[n+'0'];if(SY[n])return SY[n](v);var a=ALT[n],m;if(a)a=a.filter(function(q){return SFX[q]});if(a&&!a.length)return;m=a?a[Math.random()*a.length|0]:n;if(a&&a.length>1){if(m==last[n])m=a[(a.indexOf(m)+1)%a.length];last[n]=m}raw(m,v*(n=='flash'?.5:1),n=='step_dirt'?.74+Math.random()*.08:/^step/.test(n)?.95+Math.random()*.1:/hit|die|swing|whiff/.test(n)?.88+Math.random()*.24:.97+Math.random()*.06)};
  S.loop=function(o){if(!ac)return;for(var k in loops)if(!o[k]){loops[k].g.gain.setTargetAtTime(0,ac.currentTime,.6);(function(s){setTimeout(function(){try{s.stop()}catch(e){}},2500)})(loops[k].s);delete loops[k]}
-  Object.keys(o).forEach(function(k){if(loops[k]){loops[k].g.gain.setTargetAtTime(o[k],ac.currentTime,.8);return}var L=loops[k]={g:ac.createGain(),s:ac.createBufferSource()};L.g.gain.value=0;get(k,function(d){if(loops[k]!==L)return;L.s.buffer=d;L.s.loop=true;L.s.connect(L.g);L.g.connect(sg);L.g.gain.setTargetAtTime(o[k],ac.currentTime,1);L.s.start()})})};
- S.music=function(n){want=n;if(FAST||!ac)return;if(cur==n)return;var old=mus[cur];cur=n;if(old)fade(old,0,900,function(){old.pause()});if(!n)return;var a=mus[n];if(!a){a=mus[n]=new Audio('snd/'+n+'.ogg');a.loop=true;a.preload='auto'}a.volume=0;var p=a.play();if(p)p.catch(function(){});fade(a,mv(),1400)};
- function fade(a,to,ms,cb){clearInterval(a._f);var from=a.volume,s=performance.now();a._f=setInterval(function(){var k=Math.min(1,(performance.now()-s)/ms);a.volume=Math.max(0,Math.min(1,from+(to-from)*k));if(k>=1){clearInterval(a._f);cb&&cb()}},50)}
+  Object.keys(o).forEach(function(k){if(loops[k]){loops[k].g.gain.setTargetAtTime(o[k],ac.currentTime,.8);return}var L=loops[k]={g:ac.createGain(),s:ac.createBufferSource()};L.g.gain.value=0;get(k,function(d){if(loops[k]!==L)return;L.s.buffer=d;L.s.loop=true;L.s.connect(L.g);L.g.connect(ag);L.g.gain.setTargetAtTime(o[k],ac.currentTime,1);L.s.start()})})};
+ // после каждой дорожки дома, в меню и на слоях музыка молчит 25-45 с и звучит только место; бой и финал без пауз
+ function setV(a,v){a._v=v;if(a._g)a._g.gain.value=v;else a.volume=v}
+ function track(n){var a=new Audio(NA?'snd/a/'+n+'.m4a':'snd/'+n+'.ogg');a.preload='auto';if(/^(layer|base|title)$/.test(n))a.onended=function(){a._rest=1;setTimeout(function(){a._rest=0;a.currentTime=0;if(cur==n&&!document.hidden){setV(a,0);go(a);fade(a,mv(),3000)}},25e3+Math.random()*2e4)};else a.loop=true;
+  a.volume=.5;if(a.volume!=.5&&ac)try{a._g=ac.createGain();ac.createMediaElementSource(a).connect(a._g);a._g.connect(ac.destination)}catch(e){a._g=null}return a}
+ function go(a){if(a._rest)return;var p=a.play();if(p)p.catch(function(){})}
+ S.music=function(n){want=n;if(FAST||!ac)return;if(cur==n)return;var old=mus[cur];cur=n;if(old)fade(old,0,900,function(){old.pause()});if(!n)return;var a=mus[n]||(mus[n]=track(n));setV(a,0);go(a);fade(a,mv(),1400)};
+ function fade(a,to,ms,cb){clearInterval(a._f);var from=a._v==null?a.volume:a._v,s=performance.now();a._f=setInterval(function(){var k=Math.min(1,(performance.now()-s)/ms);setV(a,Math.max(0,Math.min(1,from+(to-from)*k)));if(k>=1){clearInterval(a._f);a._f=0;cb&&cb()}},50)}
  S.mood=function(n){md=n;if(M&&!M.base)S.music(n?(M.c0&&/fin$/.test(M.c0.id)?'final':'fight'):(M.c0&&/fin$/.test(M.c0.id)?'final':'layer'))};
- S.pause=function(){if(cur&&mus[cur])mus[cur].pause();if(ac&&ac.state=='running')ac.suspend()};S.un=function(){S.init();if(ac&&ac.state=='suspended')ac.resume();if(want&&cur!=want)S.music(want);else if(want&&mus[want]&&mus[want].paused){mus[want].play().catch(function(){})}};
+ S.pause=function(){if(cur&&mus[cur])mus[cur].pause();if(ac&&ac.state=='running')ac.suspend()};
+ S.un=function(){S.init();if(ac&&ac.state!='running'&&ac.state!='closed')ac.resume();if(want&&cur!=want)S.music(want);else if(want&&mus[want]&&mus[want].paused)go(mus[want])};
+ // ---------- место: тихий фон слоя и редкие далёкие звуки. Правило слоя меняет фон: темнота глушит лампы и станки, сквозняк и мороз дают ветер, вода шумит
+ var BED={base:{l_room:.5},flat:{l_room:.45},yard:{l_wind:.55},archive:{l_vent:.4},factory:{l_shop:.5},hospital:{l_lamp:.35,l_vent:.2},metro:{l_tunnel:.55},pier:{l_water:.35,l_wind:.35},model:{l_paper:.45},ortos:{l_lamp:.35,l_vent:.2},final:{l_paper:.4,l_room:.25},xcold:{l_wind:.5},xcopy:{l_shop:.35},xlate:{l_vent:.35},xthin:{l_paper:.45},xmetro:{l_tunnel:.55}};
+ var SPOT={base:['s_floor','s_floor2','s_shut','s_drip'],flat:['s_floor','s_floor2','s_shut','s_creak'],yard:['s_swing','s_shut','s_bar'],archive:['s_drip','s_creak','s_shut'],factory:['s_bar','s_creak','s_shut'],hospital:['s_shut','s_drip','s_creak'],metro:['s_train','s_drip','s_bar'],pier:['s_plop','s_plop','s_creak'],model:['s_floor2'],ortos:['s_shut','s_bar'],final:['s_floor','s_creak'],xcold:['s_ice','s_ice','s_creak'],xcopy:['s_bar','s_shut'],xlate:['s_tick'],xthin:['s_floor2'],xmetro:['s_train','s_drip']};
+ var key='',nx=0,ls='';
+ function here(){return M?M.base?'base':M.c0&&M.c0.theme||'flat':''}
+ S.bed=function(){var h=here(),o={},k;if(!h||!M.base&&!M.c0)return o;var b=BED[h]||BED.flat,r=M.rule;for(k in b)o[k]=b[k];
+  if(r=='dark'){delete o.l_lamp;delete o.l_room;delete o.l_shop;o.l_vent=.4}if(r=='wind')o.l_wind=.8;if(r=='cold')o.l_wind=.6;if(M.wet)o.l_water=M.tide===0?.25:.5;if(h=='base'&&G.day%3==0)o.l_rain=.3;if(T.mode=='c')for(k in o)o[k]*=.7;return o};
+ function spot(n,v){get(n,function(d){var s=ac.createBufferSource(),g=ac.createGain(),p=ac.createStereoPanner?ac.createStereoPanner():null;s.buffer=d;s.playbackRate.value=.9+Math.random()*.2;g.gain.value=v;s.connect(g);if(p){p.pan.value=Math.random()*1.4-.7;g.connect(p);p.connect(ag)}else g.connect(ag);s.start()})}
+ function scene(){if(!ac||FAST||document.hidden)return;var o=el('title').hidden?S.bed():{},k=JSON.stringify(o),n=performance.now();if(k!=key){key=k;S.loop(o)}
+  if(!M||T.mode=='c'||T.dlg||!el('title').hidden){nx=Math.max(nx,n+6000);return}if(!nx){nx=n+9000;return}if(n<nx)return;nx=n+14e3+Math.random()*22e3;
+  var L=(SPOT[here()]||[]).filter(function(q){return window.SFX&&SFX[q]}),i=L[Math.random()*L.length|0];if(!i)return;if(i==ls&&L.length>1)i=L[(L.indexOf(i)+1)%L.length];ls=i;if(i=='s_tick')for(var t=0;t<4;t++)setTimeout(spot,t*1000,i,.5);else spot(i,.3+Math.random()*.2)}
+ S.scene=scene;S.state=function(){return{ctx:ac&&ac.state,loops:Object.keys(loops).filter(function(k){return loops[k].s.buffer}),cur:cur,want:want,buf:Object.keys(buf).length}};
+ // поверхность под ногами
+ var FL={f_grass:'grass',f_dirt:'dirt',f_parquet:'wood',f_metal:'metal',f_carpet:'soft',f_hosp:'tile',f_kitchen:'tile',f_marble:'tile'};
+ S.surf=function(i){return'step_'+(M.pud&&M.pud[i]?'wet':FL[M.f[i]]||'hard')};
+ var was=0;document.addEventListener('visibilitychange',function(){if(document.hidden){was=ac&&ac.state=='running';S.pause()}else if(was)S.un()});
  return S})();
