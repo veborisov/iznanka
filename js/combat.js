@@ -80,7 +80,7 @@ async function attack(a,t,o){o=o||{};var w=wdef(a),A=ATL[a.at],gun=!w.melee,it=a
   if(gun)fxTracer(a,t,snd=='eraser'?'eraser':snd=='taser'?'taser':snd=='spit'?'spit':'b',d>0);
   if(gun)await wait(snd=='spit'?280:70);
   if(d>0){hits++;if(t.fake){hurt(t,99,a);break}
-   SND.play('hit_'+(t.e?t.e.sn:'human'),.8);fxBlood(t,t.e?t.e.sn:'human');if(!t.dead&&t.at!='lastik')play(t,'hit');
+   SND.play('hit_'+(t.e?t.e.sn:'human'),.8);fxBlood(t,t.e?t.e.sn:'human');if(!t.dead&&!isBig(t))play(t,'hit');
    var arm=t===H&&G.eq.a;
    t.lp=a===H&&!sur&&behind(a,t)?'head':s;hurt(t,d,a,{});if(!t.dead){if(s=='head'&&c>=60&&i==n-1){stun(t,3)}if(s=='arms')t.arms=3;if(s=='legs')t.legs=3;if(w.stun&&!(w.el&&M.rule=='dark'))stun(t,w.stun);if(w.bleed)t.bleed=Math.max(t.bleed,3);
     if(w.kb&&i==n-1)await knock(a,t,1)}}
@@ -141,7 +141,7 @@ var WDIR=[[1,0,'↘'],[0,1,'↙'],[-1,0,'↖'],[0,-1,'↗']];
 function pend(){return M.rule=='rise'&&M.units.some(function(u){return u.rz>0})}
 async function layerTurn(){
  if(M.rule=='rise')M.units.forEach(function(u){if(!(u.rz>0)||--u.rz>0)return;var p=unitAt(u.x,u.y)?freeNear(u.x,u.y,2):[u.x,u.y];if(!p||M.er[p[1]*M.w+p[0]])return;u.x=u.fx=p[0];u.y=u.fy=p[1];u.dead=0;u.risen=1;u.hp=Math.ceil(u.max*.5);u.max=u.hp;u.an='idle';u.at0=performance.now();u.al=1;u.stun=u.bleed=0;u.hb=null;u.lost=0;u.tint=0;fxPaper(u.x,u.y,20);SND.play('rip');L(un(u)+' встаёт. Второй раз не поднимется.','bad')});
- if(M.rule=='wind'&&T.round>1){var w=M.wdir,U=M.units.filter(function(u){return !u.dead&&!u.npc&&!u.down&&!u.crouch&&u.at!='lastik'&&!(u.e&&u.e.boss)}).sort(function(a,b){return (b.x-a.x)*w[0]+(b.y-a.y)*w[1]}),J=[];
+ if(M.rule=='wind'&&T.round>1){var w=M.wdir,U=M.units.filter(function(u){return !u.dead&&!u.npc&&!u.down&&!u.crouch&&!isBig(u)&&!(u.e&&u.e.boss)}).sort(function(a,b){return (b.x-a.x)*w[0]+(b.y-a.y)*w[1]}),J=[];
   for(var k=0;k<16;k++)part(H.fx+rnd(-6,6)-w[0]*3,H.fy+rnd(-6,6)-w[1]*3,rnd(.2,1.8),{vx:w[0]*rnd(5,9),vy:w[1]*rnd(5,9),vz:rnd(0,1),g:.6,l:rnd(.7,1.2),s:rnd(3,6),c:[.85,.82,.74],k:2});SND.play('swing',.7);SND.play('page',.6);
   U.forEach(function(u){var X=u.x+w[0],Y=u.y+w[1],d=M.in(X,Y)&&doorAt(X,Y);if(!M.in(X,Y)||!pass(u,X,Y)||unitAt(X,Y)||M.b[Y*M.w+X]||d&&!d.open||M.er[Y*M.w+X])return;J.push(slide(u,X,Y,260))});
   if(J.length){await Promise.all(J);relight();if(J.length)L('Сквозняк '+w[2]+' сдвинул всех, кто стоял.','dim')}}}

@@ -32,12 +32,17 @@ var SND=(function(){var S={},NA=/[?&]noogg=1/.test(location.search)||!new Audio(
   Object.keys(o).forEach(function(k){if(loops[k]){loops[k].g.gain.setTargetAtTime(o[k],ac.currentTime,.8);return}var L=loops[k]={g:ac.createGain(),s:ac.createBufferSource()};L.g.gain.value=0;get(k,function(d){if(loops[k]!==L)return;L.s.buffer=d;L.s.loop=true;L.s.connect(L.g);L.g.connect(ag);L.g.gain.setTargetAtTime(o[k],ac.currentTime,1);L.s.start()})})};
  // после каждой дорожки дома, в меню и на слоях музыка молчит 25-45 с и звучит только место; бой и финал без пауз
  function setV(a,v){a._v=v;if(a._g)a._g.gain.value=v;else a.volume=v}
- function track(n){var a=new Audio(NA?'snd/a/'+n+'.m4a':'snd/'+n+'.ogg');a.preload='auto';if(/^(layer|base|title)$/.test(n))a.onended=function(){a._rest=1;setTimeout(function(){a._rest=0;a.currentTime=0;if(cur==n&&!document.hidden){setV(a,0);go(a);fade(a,mv(),3000)}},25e3+Math.random()*2e4)};else a.loop=true;
+ function track(n){var a=new Audio(NA?'snd/a/'+n+'.m4a':'snd/'+n+'.ogg');a.preload='auto';if(/^(layer|base|title)$/.test(n))a.onended=function(){a._rest=1;setTimeout(function(){a._rest=0;a.currentTime=0;if(cur==n&&!document.hidden){setV(a,0);go(a);fade(a,mv(),3000)}},25e3+Math.random()*2e4)};else{a.loop=true;if(/^(f_|boss)/.test(n))a.onerror=function(){NO[n]=1;if(cur==n)S.music('fight')}}
   a.volume=.5;if(a.volume!=.5&&ac)try{a._g=ac.createGain();ac.createMediaElementSource(a).connect(a._g);a._g.connect(ac.destination)}catch(e){a._g=null}return a}
  function go(a){if(a._rest)return;var p=a.play();if(p)p.catch(function(){})}
  S.music=function(n){want=n;if(FAST||!ac)return;if(cur==n)return;var old=mus[cur];cur=n;if(old)fade(old,0,900,function(){old.pause()});if(!n)return;var a=mus[n]||(mus[n]=track(n));setV(a,0);go(a);fade(a,mv(),1400)};
  function fade(a,to,ms,cb){clearInterval(a._f);var from=a._v==null?a.volume:a._v,s=performance.now();a._f=setInterval(function(){var k=Math.min(1,(performance.now()-s)/ms);setV(a,Math.max(0,Math.min(1,from+(to-from)*k)));if(k>=1){clearInterval(a._f);a._f=0;cb&&cb()}},50)}
- S.mood=function(n){md=n;if(M&&!M.base)S.music(n?(M.c0&&/fin$/.test(M.c0.id)?'final':'fight'):(M.c0&&/fin$/.test(M.c0.id)?'final':'layer'))};
+ // бой звучит по месту; рядом хозяин слоя — своя тема. Файлы грузятся только к первому такому бою
+ var FT={yard:'f_yard',pier:'f_yard',flat:'f_yard',factory:'f_works',metro:'f_works',xmetro:'f_works',xlate:'f_works',hospital:'f_cold',ortos:'f_cold',xcold:'f_cold',xthin:'f_cold'};
+ var NO={}; // не загрузились: дальше вместо них общая
+ function battle(){var b=pickB();return NO[b]?'fight':b}
+ function pickB(){if(M.c0&&/fin$/.test(M.c0.id))return'final';if(M.units.some(function(u){return u.team&&!u.dead&&u.mini&&(u.seen||u.al)}))return'boss';return M.c0&&FT[M.c0.theme]||'fight'}
+ S.mood=function(n){md=n;if(M&&!M.base)S.music(n?battle():(M.c0&&/fin$/.test(M.c0.id)?'final':'layer'))};
  S.pause=function(){if(cur&&mus[cur])mus[cur].pause();if(ac&&ac.state=='running')ac.suspend()};
  S.un=function(){S.init();if(ac&&ac.state!='running'&&ac.state!='closed')ac.resume();if(want&&cur!=want)S.music(want);else if(want&&mus[want]&&mus[want].paused)go(mus[want])};
  // ---------- место: тихий фон слоя и редкие далёкие звуки. Правило слоя меняет фон: темнота глушит лампы и станки, сквозняк и мороз дают ветер, вода шумит
@@ -48,7 +53,7 @@ var SND=(function(){var S={},NA=/[?&]noogg=1/.test(location.search)||!new Audio(
  S.bed=function(){var h=here(),o={},k;if(!h||!M.base&&!M.c0)return o;var b=BED[h]||BED.flat,r=M.rule;for(k in b)o[k]=b[k];
   if(r=='dark'){delete o.l_lamp;delete o.l_room;delete o.l_shop;o.l_vent=.4}if(r=='wind')o.l_wind=.8;if(r=='cold')o.l_wind=.6;if(M.wet)o.l_water=M.tide===0?.25:.5;if(h=='base'&&G.day%3==0)o.l_rain=.3;if(T.mode=='c')for(k in o)o[k]*=.7;return o};
  function spot(n,v){get(n,function(d){var s=ac.createBufferSource(),g=ac.createGain(),p=ac.createStereoPanner?ac.createStereoPanner():null;s.buffer=d;s.playbackRate.value=.9+Math.random()*.2;g.gain.value=v;s.connect(g);if(p){p.pan.value=Math.random()*1.4-.7;g.connect(p);p.connect(ag)}else g.connect(ag);s.start()})}
- function scene(){if(!ac||FAST||document.hidden)return;var o=el('title').hidden?S.bed():{},k=JSON.stringify(o),n=performance.now();if(k!=key){key=k;S.loop(o)}
+ function scene(){if(!ac||FAST||document.hidden)return;if(md&&M&&!M.base&&T.mode=='c'&&cur!='boss'&&cur!='final'&&battle()=='boss')S.music('boss');var o=el('title').hidden?S.bed():{},k=JSON.stringify(o),n=performance.now();if(k!=key){key=k;S.loop(o)}
   if(!M||T.mode=='c'||T.dlg||!el('title').hidden){nx=Math.max(nx,n+6000);return}if(!nx){nx=n+9000;return}if(n<nx)return;nx=n+14e3+Math.random()*22e3;
   var L=(SPOT[here()]||[]).filter(function(q){return window.SFX&&SFX[q]}),i=L[Math.random()*L.length|0];if(!i)return;if(i==ls&&L.length>1)i=L[(L.indexOf(i)+1)%L.length];ls=i;if(i=='s_tick')for(var t=0;t<4;t++)setTimeout(spot,t*1000,i,.5);else spot(i,.3+Math.random()*.2)}
  S.scene=scene;S.state=function(){return{ctx:ac&&ac.state,loops:Object.keys(loops).filter(function(k){return loops[k].s.buffer}),cur:cur,want:want,buf:Object.keys(buf).length}};

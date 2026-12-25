@@ -73,12 +73,12 @@ Object.assign(EN,{
  x_tenant:{n:'Жилец по доверенности',at:'nabrosok',p:'nabrosok',col:[.78,1.12,.74],hp:25,ap:7,arm:0,acc:72,dmg:[6,9],melee:1,cost:3,ai:'melee',sight:8,xp:17,run:1,sn:'paper',d:'Живёт за двоих. Умирает, как выяснилось, тоже.'},
  x_knot:{n:'Узелок',at:'klyaksa',p:'klyaksa',sc:1.4,col:[1.0,1.1,.7],lift:[.12,.16,.05],hp:25,ap:6,arm:0,acc:68,dmg:[6,9],rng:9,cost:4,ai:'range',sight:9,xp:19,nocov:1,puddle:1,sn:'ink',snd:'spit',nl:1,d:'Чернила, завязанные узлом. Держит нить и не отпускает.'},
  // мини-боссы
- x_diktor:{n:'Диктор',at:'korrektor',p:'korrektor',sc:1.22,col:[1.35,.72,.66],hp:46,ap:8,arm:0,acc:70,dmg:[8,12],rng:14,wp:'rifle',cost:6,ai:'sniper',sight:11,xp:130,sn:'human',snd:'rifle',mod:[-10,4,6],mini:1,obey:1,d:'Объявляет «замри» и стреляет в тех, кто послушался. Дважды за бой вызывает по пассажиру.'},
- x_original:{n:'Главный экземпляр',at:'nabrosok',p:'nabrosok',sc:1.55,col:[.8,.66,1.3],hp:58,ap:9,arm:1,acc:72,dmg:[8,12],melee:1,cost:5,ai:'melee',sight:9,xp:130,run:1,kb:1,sn:'paper',mini:1,d:'Раненый, печатает себя и меняется с копией местами. Настоящий крупнее.'},
- x_surgeon:{n:'Хирург Студенец',at:'lastik',p:'lastik',sc:1.06,col:[.62,.92,1.35],hp:52,ap:7,arm:1,acc:70,dmg:[8,12],melee:1,cost:4,ai:'melee',kb:1,sight:8,xp:130,sn:'heavy',mini:1,ice:1,hit:'chill',d:'Гасит ближайшую к вам лампу. У огня тает и он: заманите.'},
- x_master:{n:'Мастер смены',at:'collector',p:'collector',sc:1.2,col:[1.3,.8,.45],hp:70,ap:9,arm:2,acc:72,dmg:[4,7],rng:12,burst:3,wp:'smg',cost:5,ai:'range',sight:12,xp:130,human:1,sn:'human',snd:'smg',mini:1,d:'Расписывает удары на смену вперёд: целую линию через вас. Уходите вбок.'},
- x_puncher:{n:'Большой дырокол',at:'skrepka',p:'skrepka',sc:2.25,col:[1.35,.6,.5],hp:66,ap:9,arm:2,acc:74,dmg:[9,13],melee:1,cost:5,ai:'melee',sight:10,xp:130,sn:'metal',mini:1,lite:1,hit:'hole',d:'Каждый ход пробивает пол вокруг вас. Не дайте загнать себя на островок.'},
- x_chair:{n:'Комендант',at:'marauder',p:'marauder',sc:1.24,col:[.72,1.2,.7],hp:70,ap:8,arm:1,acc:73,dmg:[11,15],rng:9,wp:'shotgun',cost:5,ai:'range',sight:11,xp:130,human:1,sn:'human',snd:'shotgun',mod:[10,-8,-30],mini:1,hub:1,d:'Две трети его ран достаются ближайшему жильцу. Сначала оставьте его одного.'}
+ x_diktor:{n:'Диктор',at:'b_diktor',p:'x_diktor',tall:2.6,hp:46,ap:8,arm:0,acc:70,dmg:[8,12],rng:14,wp:'rifle',cost:6,ai:'sniper',sight:11,xp:130,sn:'human',snd:'rifle',mod:[-10,4,6],mini:1,obey:1,d:'Объявляет «замри» и стреляет в тех, кто послушался. Дважды за бой вызывает по пассажиру.'},
+ x_original:{n:'Главный экземпляр',at:'b_original',p:'x_original',tall:2.95,hp:58,ap:9,arm:1,acc:72,dmg:[8,12],melee:1,cost:5,ai:'melee',sight:9,xp:130,run:1,kb:1,sn:'paper',mini:1,d:'Раненый, печатает себя и меняется с копией местами. Настоящий крупнее.'},
+ x_surgeon:{n:'Хирург Студенец',at:'b_surgeon',p:'x_surgeon',tall:2.6,big:1,hp:52,ap:7,arm:1,acc:70,dmg:[8,12],melee:1,cost:4,ai:'melee',kb:1,sight:8,xp:130,sn:'heavy',mini:1,ice:1,hit:'chill',d:'Гасит ближайшую к вам лампу. У огня тает и он: заманите.'},
+ x_master:{n:'Мастер смены',at:'b_master',p:'x_master',tall:2.55,hp:70,ap:9,arm:2,acc:72,dmg:[4,7],rng:12,burst:3,wp:'smg',cost:5,ai:'range',sight:12,xp:130,human:1,sn:'human',snd:'smg',mini:1,d:'Расписывает удары на смену вперёд: целую линию через вас. Уходите вбок.'},
+ x_puncher:{n:'Большой дырокол',at:'b_puncher',p:'x_puncher',tall:1.5,hp:66,ap:9,arm:2,acc:74,dmg:[9,13],melee:1,cost:5,ai:'melee',sight:10,xp:130,sn:'metal',mini:1,lite:1,hit:'hole',d:'Каждый ход пробивает пол вокруг вас. Не дайте загнать себя на островок.'},
+ x_chair:{n:'Комендант',at:'b_chair',p:'x_chair',tall:2.45,hp:70,ap:8,arm:1,acc:73,dmg:[11,15],rng:9,wp:'shotgun',cost:5,ai:'range',sight:11,xp:130,human:1,sn:'human',snd:'shotgun',mod:[10,-8,-30],mini:1,hub:1,d:'Две трети его ран достаются ближайшему жильцу. Сначала оставьте его одного.'}
 });
 var SHOUT={x_diktor:'Внимание. На платформе посторонний.',x_original:'Предъявите оригинал. А, это я.',x_surgeon:'Следующий. Раздевайтесь, у нас прохладно.',x_master:'Опаздываете. На вчера.',x_puncher:'*ЩЁЛК*',x_chair:'Все за одного. Жильцы, на выход!',x_pass:'Вы выходите?',x_ottisk:'Копия верна.',x_shifter:'Наконец-то. Сдавай смену.',x_yest:'Я вас уже бил. Завтра.',x_tenant:'У меня доверенность!'};
 // ---------- слои. Порядок = порядок открытия
@@ -146,7 +146,7 @@ var ov0=ovl;ovl=function(now){ov0(now);if(V.cine||!M||M.base||!ox)return;var W=M
  if(M.rule=='pair')M.units.forEach(function(u){if(u.dead)return;if(u.xpr&&!u.xpr.dead&&M.units.indexOf(u)<M.units.indexOf(u.xpr))thread(u,u.xpr,dist(u,u.xpr)<=7?'#c9ef9f':'rgba(201,239,159,.4)');if(u.e&&u.e.hub){var v=mate(u);if(v)thread(u,v,'#f0d070')}});
  if(M.rule=='cold')M.lights.forEach(function(l){var i=Math.round(l.y)*W+Math.round(l.x);if(!M.vis[i]||!hot(l))return;var z=wr(l),n=36;ox.beginPath();for(var k=0;k<=n;k++){var t=k/n*6.2832,q=cell2scr(l.x+Math.cos(t)*z,l.y+Math.sin(t)*z);k?ox.lineTo(q[0],q[1]):ox.moveTo(q[0],q[1])}ox.setLineDash([5,7]);ox.strokeStyle='rgba(255,176,88,.5)';ox.lineWidth=1.5;ox.stroke();ox.setLineDash([]);if(l.p&&l.p.fire&&Math.random()<.35)part(l.x+rnd(-.12,.12),l.y+rnd(-.12,.12),.85,{vz:rnd(.8,1.6),l:rnd(.3,.6),s:rnd(3,6),c:[1.4,rnd(.5,.8),.15],k:1})});
  M.units.forEach(function(u){if(!u.mini||u.dead||!u.seen||V.hovU===u)return; // u.av здесь нельзя: fx_extra обнуляет его на время отрисовки
- var p=cell2scr(u.fx,u.fy,(u.z||0)+(u.at=='lastik'?2.5:u.sc>1.2?u.at=='skrepka'?1.7:1.05:1.95));txt(X(u.n),p[0],p[1]-22,'#f0a23a',17)})};
+ var p=cell2scr(u.fx,u.fy,(u.z||0)+(u.e.tall||(u.at=='lastik'?2.5:u.sc>1.2?u.at=='skrepka'?1.7:1.05:1.95)));txt(X(u.n),p[0],p[1]-26,'#f0a23a',17)})};
 // ---------- «Замри»
 function frozen(){return on('freeze')&&T.mode=='c'&&T.round>0&&T.round%3==0}
 var ut0=UI.turn;UI.turn=function(o){ut0(o);if(o&&frozen()&&!T.inter)UI.ban('Замри!','bad')};
@@ -168,7 +168,7 @@ var kn0=knock;knock=async function(a,t,n){if(on('pair')&&t.team)cut(t);return kn
 var ex0=explode;explode=async function(x,y,r,fl){if(on('pair'))foes().forEach(function(u){if(Math.hypot(u.x-x,u.y-y)<=r+.3&&line(x,y,u.x,u.y))cut(u)});return ex0(x,y,r,fl)};
 var su0=stun;stun=function(t,n){if(t.e&&t.e.mini)n=Math.ceil(n/2);return su0(t,n)};
 // ---------- «Тираж»
-function copyOf(t,hp){var p=freeNear(t.x,t.y,2);if(!p)return null;var u=mkUnit(t.k,p[0],p[1]),e=Object.create(t.e);e.xp=2;e.mini=0;u.e=e;u.mini=0;u.hp=u.max=Math.max(4,Math.round(hp));u.items=[];u.xsrc=t;u.al=1;u.sc=e.sc||1;if(t.mini)u.sc=1.12;u.tint=3;u.n=X(t.n)+' (копия)';u.met=1;u.stun=3;M.units.push(u);fxPaper(p[0],p[1],12);SND.play('page',.6);return u}
+function copyOf(t,hp){var p=freeNear(t.x,t.y,2);if(!p)return null;var u=mkUnit(t.k,p[0],p[1]),e=Object.create(t.e);e.xp=2;e.mini=0;u.e=e;u.mini=0;u.hp=u.max=Math.max(4,Math.round(hp));u.items=[];u.xsrc=t;u.al=1;u.sc=e.sc||1;if(t.mini){u.sc=.78;u.e.tall=2.2}u.tint=3;u.n=X(t.n)+' (копия)';u.met=1;u.stun=3;M.units.push(u);fxPaper(p[0],p[1],12);SND.play('page',.6);return u}
 var di0=die;die=function(t,a){var was=t.dead;di0(t,a);if(was||!t.dead||t===H||!M||M.base)return;var n=0;
  M.units.forEach(function(u){if(u.xsrc===t&&!u.dead){u.dead=1;u.gone=1;fxPaper(u.x,u.y,14);n++}});if(n)log('Оригинал стёрт, и тираж рассыпался.','good');
  var v=t.xpr;if(v){t.xpr=v.xpr=null;if(!v.dead&&!T.over){stun(v,4);flt(v,'один','#c9ef9f',1)}}
@@ -229,7 +229,7 @@ var et0=enemyTurn;enemyTurn=async function(u){if(u.dead||T.over)return;
  if(frozen()&&u.e.obey&&u.wd.melee&&!targets(u).some(function(t){return adj(u,t)&&meleeOk(u,t)})){if(u.bleed>0){u.bleed--;hurt(u,4,null,{raw:1})}u.stun=0;u.supp=0;if(u.seen)flt(u,'замер','#9fc0cf');return}
  return et0(u)};
 // ---------- сцены входа и находки
-Object.assign(CH,{x_diktor:{n:'Диктор',p:'p/korrektor'},x_chair:{n:'Комендант',p:'p/marauder'},x_master:{n:'Мастер смены',p:'p/collector'}});
+Object.assign(CH,{x_diktor:{n:'Диктор',p:'p/x_diktor'},x_chair:{n:'Комендант',p:'p/x_chair'},x_master:{n:'Мастер смены',p:'p/x_master'}});
 var me=function(t){return say('me',t)},no=function(t){return say(null,t)};
 Object.assign(STORY.start,{
  x_stop:async function(){await no('Перрон без путей. Под потолком хрипит динамик.');await say('x_diktor','Уважаемые пассажиры. Поезд на станцию «Дом» отправлен. Когда скажу «замри» — не двигайтесь. Кто двигается, тот не пассажир.');await me('В детстве я в это {играл|играла}. Там водящий не стрелял.')},
