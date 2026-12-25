@@ -30,8 +30,9 @@ var REAL=(function(){
   if(A)cel.forEach(function(c){var X=(c.x-c.y)*TW,Y=(c.x+c.y)*TH;if(!on(X,Y))return;var a=M.sv[c.i]*(1-M.ev[c.i])*c.a;if(a<.03)return;lightAt(Math.round(c.x),Math.round(c.y),l);var fr=A[c.n];if(!fr)return;var g=c.k?[0,0,0]:[l[0]*.85+.03,l[1]*.85+.03,l[2]*.85+.03];R.spr('litter',fr,X,Y,.5*c.s,g,a,1-M.rv[c.i],0,c.f,0,1)});
   // затенение пола у стен
   for(var y=0;y<M.h;y++)for(var x=0;x<W;x++){var i=y*W+x;if(!M.wl[i]||M.sv[i]<.05||!on((x-y)*TW,(x+y)*TH))continue;var k=.62*M.sv[i]*(1-M.ev[i]),t=.12,o=.62;
-   for(var q=0;q<4;q++){var nx=x+[0,1,0,-1][q],ny=y+[-1,0,1,0][q];if(!M.in(nx,ny)||!M.f[ny*W+nx]||M.wl[ny*W+nx])continue;var a,b,c,d;
-    if(q==0){a=iso(x-.5,y-t);b=iso(x+.5,y-t);c=iso(x+.5,y-t-o);d=iso(x-.5,y-t-o)}else if(q==1){a=iso(x+t,y-.5);b=iso(x+t,y+.5);c=iso(x+t+o,y+.5);d=iso(x+t+o,y-.5)}else if(q==2){a=iso(x+.5,y+t);b=iso(x-.5,y+t);c=iso(x-.5,y+t+o);d=iso(x+.5,y+t+o)}else{a=iso(x-t,y+.5);b=iso(x-t,y-.5);c=iso(x-t-o,y-.5);d=iso(x-t-o,y+.5)}
+   for(var q=0;q<4;q++){var nx=x+[0,1,0,-1][q],ny=y+[-1,0,1,0][q];if(!M.in(nx,ny)||!M.f[ny*W+nx]||M.wl[ny*W+nx])continue;var a,b,c,d,u=isW(q%2?x:x-1,q%2?y-1:y)?.5:t,v=isW(q%2?x:x+1,q%2?y+1:y)?.5:t;
+    // тень только вдоль самой стены: у торца она не шире стены, иначе на полу виден тёмный ромб
+    if(q==0){a=iso(x-u,y-t);b=iso(x+v,y-t);c=iso(x+v,y-t-o);d=iso(x-u,y-t-o)}else if(q==1){a=iso(x+t,y-u);b=iso(x+t,y+v);c=iso(x+t+o,y+v);d=iso(x+t+o,y-u)}else if(q==2){a=iso(x+v,y+t);b=iso(x-u,y+t);c=iso(x-u,y+t+o);d=iso(x+v,y+t+o)}else{a=iso(x-t,y+v);b=iso(x-t,y-u);c=iso(x-t-o,y-u);d=iso(x-t-o,y+v)}
     R.poly([a[0],a[1],b[0],b[1],c[0],c[1],d[0],d[1]],[0,0,0],[k,k,0,0])}}
   // мебель: плотное пятно под дном и тень от ближайшей лампы
   M.props.forEach(function(p){if(p.flat||p.wall||!p.h||p.gone||p.fly)return;var X=(p.cx-p.cy)*TW,Y=(p.cx+p.cy)*TH;if(!on(X,Y))return;var j=Math.round(p.cy)*W+Math.round(p.cx),v=(p.sv||M.sv[j])*(1-M.ev[j])*(.3+.7*M.rv[j]);if(v<.05)return;var d=p.ld||(p.ld=null),D=lightDir(p.cx,p.cy),h=p.h==2?1.05:.5;

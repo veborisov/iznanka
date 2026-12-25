@@ -45,10 +45,13 @@ GMap.prototype={i:function(x,y){return y*this.w+x},in:function(x,y){return x>=0&
  put:function(n,x,y,fl,o){var p=ATL.props[n],w=fl?p[7]:p[6],d=fl?p[6]:p[7],A={wardrobe:'sofa',cabinet:'boxes',locker:'subbench',fridge:'boxes'}[n];
   // шкаф посреди комнаты не стоит: без стены рядом на его место встаёт другая мебель того же размера
   if(A&&!(o&&(o.goal||o.dev||o.act))&&!this.wallBy(x,y,w,d)){n=A;p=ATL.props[n]}
+  // фонарь и дерево стоят на улице; в комнате вместо них торшер и растение в кадке
+  if((n=='lamppost'||n=='tree'||n=='tree2')&&INDOOR[this.f[this.i(x,y)]]&&!(o&&(o.dev||o.goal))){n=n=='lamppost'?'floorlamp':'plant';p=ATL.props[n]}
   var h=p[8],q={n:n,x:x,y:y,w:w,d:d,h:h,fl:!!fl,cx:x+(w-1)/2,cy:y+(d-1)/2};for(var k in o||{})q[k]=o[k];if(!q.flat)for(var a=0;a<w;a++)for(var b=0;b<d;b++){var i=this.i(x+a,y+b);this.b[i]=1;this.c[i]=h;if(h==2&&w*d>1&&n!='schemeboard'&&n!='press')this.o[i]=1}
   this.props.push(q);var L=LAMP[n];if(L&&!(this.nolight&&n!='relay_on'&&n!='core'))this.lights.push({x:q.cx,y:q.cy,c:L[0],r:L[1],z:L[2],p:q,fk:(n=='tv'||n=='lamppost')?1:0});return q},
  rem:function(q){if(this.props.indexOf(q)<0)return;for(var a=0;a<q.w;a++)for(var b=0;b<q.d;b++){var i=this.i(q.x+a,q.y+b);this.b[i]=0;this.c[i]=0;this.o[i]=0}this.props.splice(this.props.indexOf(q),1);this.lights=this.lights.filter(function(l){return l.p!==q})},
  bfs:function(sx,sy){var D=new Int16Array(this.w*this.h).fill(-1),Q=[[sx,sy]];D[this.i(sx,sy)]=0;for(var k=0;k<Q.length;k++){var c=Q[k],d=D[this.i(c[0],c[1])];for(var a=0;a<4;a++){var x=c[0]+[1,-1,0,0][a],y=c[1]+[0,0,1,-1][a];if(!this.in(x,y))continue;var i=this.i(x,y);if(D[i]>=0||this.b[i]||!this.f[i]||this.f[i]=='void')continue;D[i]=d+1;Q.push([x,y])}}return D}};
+var INDOOR={f_lino:1,f_parquet:1,f_kitchen:1,f_carpet:1,f_hosp:1};
 function pick(r,a){return a[r()*a.length|0]}
 function furnish(M,rm,r,dens){var L=ROOM[rm.type]||[],x0=rm.x0,y0=rm.y0,x1=rm.x1,y1=rm.y1,area=(x1-x0+1)*(y1-y0+1),n=0,max=Math.max(2,area*(dens||.21));
  var pass=area>60?2:1;for(var ps=0;ps<pass;ps++)L.forEach(function(e){if(n>=max)return;if(ps&&r()<.35)return;for(var t=0;t<14;t++){var x,y,fl=0,p=ATL.props[e[0]];
@@ -160,8 +163,8 @@ function genBase(){var W=26,H=17,th=THEME.flat,M=new GMap(W,H,th),x,y;M.base=1;M
  for(y=0;y<H;y++)for(x=0;x<W;x++)if(BASEMAP[y][x]=='D'){var d=M.door(x,y,'x',{open:1,t:1,o:0,wall:'w_stair'});M.o[M.i(x,y)]=0}
  [[1,1,7,5,'Комната Глеба'],[9,1,16,5,'Мастерская Аси'],[18,1,24,5,'Лавка Тихона'],[1,11,8,15,'Кухня'],[10,11,16,15,'Фотолаборатория'],[18,11,24,15,'Пункт «Ортос»'],[1,7,24,9,'Коридор']].forEach(function(q,i){var o={x0:q[0],y0:q[1],x1:q[2],y1:q[3],n:q[4],i:i};M.rooms.push(o);for(y=o.y0;y<=o.y1;y++)for(x=o.x0;x<=o.x1;x++)M.room[M.i(x,y)]=i});
  var P=function(n,x,y,f,o){return M.put(n,x,y,f,o)};
- P('bed',1,1,1,{act:'sleep',lb:'Кровать: отдохнуть'});P('wardrobe',4,1,0,{act:'stash',lb:'Схрон'});P('books',6,1,0);P('table',5,4);P('chair',6,4);P('floorlamp',3,1);P('radiator',1,5,1);P('boxes',1,3);
- P('workbench',9,1,0,{act:'bench',lb:'Верстак: ремонт'});P('server',12,1);P('server',13,1);P('desk',14,1);P('shelf',9,3,1);P('crate',16,5);P('metalcrate',15,5);P('officechair',14,2);P('floorlamp',16,1);
+ P('bed',1,1,1,{act:'sleep',lb:'Кровать: отдохнуть'});P('wardrobe',4,1,0,{act:'stash',lb:'Шкаф с вещами'});P('books',6,1,0);P('table',5,4);P('chair',6,4);P('floorlamp',3,1);P('radiator',1,5,1);P('boxes',1,3);
+ P('workbench',9,1,0,{act:'bench',lb:'Верстак: собрать и разобрать'});P('server',12,1);P('server',13,1);P('desk',14,1);P('shelf',9,3,1);P('crate',16,5);P('metalcrate',15,5);P('officechair',14,2);P('floorlamp',16,1);
  P('shelf',18,1,0);P('shelf',20,1,0);P('locker',22,1,0);P('table2',20,3,0,{act:'shop',lb:'Прилавок'});P('crates',24,4);P('barrel',18,5);P('floorlamp',24,1);P('metalcrate',24,5);
  P('fridge',1,11);P('stove',2,11);P('sink',4,11);P('table2',4,13);P('chair',4,14);P('chair',5,12);P('sofa',7,11,1);P('tv',8,15);P('plant',8,13);P('radiator',1,14,1);P('floorlamp',1,15);
  P('enlarger',10,11,0,{act:'fix',lb:'Увеличитель: проявить вещи'});P('books',14,11);P('cabinet',16,11);P('tapes',10,15);P('shelf',10,13,1);P('archive',15,15);

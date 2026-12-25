@@ -56,7 +56,7 @@ var N={
  x_nitka:g('Браслет из ниток','x',{hp:12},50,'Бирюзовая и оранжевая. Завязан на два узла.'),
  x_ulitka:g('Улитка на шнурке','x',{arm:1,noise:-15,run:-4},54,'Никуда не торопится и вам не советует.'),
  d_glush:{n:'Глушитель',k:'d',on:'gun',m:{noise:.45},price:80,d:'Обвес для стрелкового. Выстрел вдвое тише.'},
- d_optik:{n:'Оптика от теодолита',k:'d',on:'gun',m:{acc:9},price:80,d:'Обвес для стрелкового. +9 к меткости.'},
+ d_optik:{n:'Оптика от теодолита',k:'d',on:'gun',m:{acc:9},price:80,d:'Обвес для стрелкового. +9 % к силе выстрела.'},
  d_shnur:{n:'Телефонный шнур',k:'d',on:'gun',m:{crit:14},price:64,d:'Обвес для стрелкового. Рука не сбивается: урон выше на 8 %.'},
  d_obmot:{n:'Обмотка',k:'d',on:'melee',m:{dmg:15},price:60,d:'Обвес для ближнего боя. +15 % урона.'},
  d_gruz:{n:'Свинцовый груз',k:'d',on:'melee',m:{kb:1},price:70,d:'Обвес для ближнего боя. Удар отбрасывает на клетку дальше.'},
@@ -67,7 +67,7 @@ var RN=['','обычная','хорошая','редкая'],RC=['','#93a3a5','#
 // скрытые свойства: [ключ, от, до]
 var PG=[['noise',-20,-10],['sight',-12,-6],['run',5,10],['hp',6,14],['arm',1,1],['cap',1,3],['rdm',5,10],['mdm',6,12],['heal',10,25],['luck',6,14],['free',1,1],['throw',1,2],['money',8,18],['scout',1,2],['acc',3,6],['xp',5,10]],
  PW=[['wdmg',8,16],['wacc',5,10],['wcrit',8,18],['wq',-40,-20]];
-var FN={arm:['Броня'],hp:['Здоровье'],cap:['Места в рюкзаке'],noise:['Шум',1],sight:['Заметность',1],run:['Скорость бега',1],free:['Бесплатные клетки в бою'],ap:['Очки действий'],ap1:['Очки действий в первый ход'],rdm:['Урон стрельбы',1],mdm:['Урон вблизи',1],amb:['Внезапный удар',1],push:['Толчок дальше, клеток'],heal:['Сила аптечек',1],luck:['Удача',1],scout:['Чутьё на тайники'],throw:['Дальность броска'],money:['Деньги',1],acc:['Меткость'],xp:['Опыт',1],wdmg:['Урон',1],wacc:['Меткость'],wcrit:['Сильные удары',1],wq:['Шум выстрела',1]},
+var FN={arm:['Броня'],hp:['Здоровье'],cap:['Места в рюкзаке'],noise:['Шум',1],sight:['Заметность',1],run:['Скорость бега',1],free:['Бесплатные клетки в бою'],ap:['Очки действий'],ap1:['Очки действий в первый ход'],rdm:['Урон стрельбы',1],mdm:['Урон вблизи',1],amb:['Внезапный удар',1],push:['Толчок дальше, клеток'],heal:['Сила аптечек',1],luck:['Удача',1],scout:['Чутьё на тайники'],throw:['Дальность броска'],money:['Деньги',1],acc:['Сила выстрела',1],xp:['Опыт',1],wdmg:['Урон',1],wacc:['Сила выстрела',1],wcrit:['Сильные удары',1],wq:['Шум выстрела',1]},
  FB={regen:['','Раны понемногу затягиваются','Раны быстро затягиваются сами'],finds:'Находки видно на карте',soft:'Падения и грузы ранят вдвое слабее',lull:'Кто потерял вас из виду, засыпает',dry:'Вода не мешает идти',find:'В каждом тайнике на находку больше'},LOW={noise:1,sight:1,wq:1};
 function fxt(k,v){if(FB[k])return typeof FB[k]=='string'?FB[k]:FB[k][Math.min(v,FB[k].length-1)];var f=FN[k];return f?f[0]+' '+(v>0?'+':'−')+(k=='throw'?Math.abs(v)*2:Math.abs(v))+(f[1]?' %':''):k}
 function good(k,v){return LOW[k]?v<0:v>0}
@@ -80,7 +80,7 @@ function setN(){var c={};worn().forEach(function(i){var s=IT[i.id].set;if(s)c[s]
 var S=null,St=0,Sg=null;
 function calc(){S={};Sg=G;St=performance.now();worn().forEach(function(i){var o=own(i);if(IT[i.id].k=='a')o.arm-=IT[i.id].arm;for(var k in o)S[k]=(S[k]||0)+o[k]});
  var c=setN();for(var s in c)[2,4].forEach(function(n){if(c[s]>=n){var b=SETS[s].b[n];for(var k in b)S[k]=(S[k]||0)+b[k]}});
- for(var t in COL)if(colN(t)==3)for(var k in COL[t].b)S[k]=(S[k]||0)+COL[t].b[k]}
+ for(var t in COL)if(colN(t)==3)for(var k in COL[t].b)S[k]=(S[k]||0)+COL[t].b[k];if(window.COZY)COZY.add(S)}
 function sum(k){if(!S||Sg!==G||performance.now()-St>400)calc();return S[k]||0}
 function dirty(){S=null;if(typeof H!='undefined'&&H&&!H.dead){var m=hpMax();if(H.max!=m){H.hp=Math.max(1,Math.min(m,H.hp+Math.max(0,m-H.max)));H.max=m}}}
 window.gearNoise=function(q){return q*Math.max(.25,1+sum('noise')/100)};window.gearSpeed=function(){return Math.max(.8,1+sum('run')/100)*(M.pud&&M.pud[H.y*M.w+H.x]&&sum('dry')?1.38:1)};

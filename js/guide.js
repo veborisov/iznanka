@@ -16,7 +16,10 @@ function target(){if(!M||!H||M.base||T.over)return null;var c=M.c0,L=[];
 function way(p){var k=[H.x,H.y,p.x,p.y,M.seed,T.er|0].join();if(k!=PK){PK=k;PT=wayTo(p)}return PT}
 // ---------- рисунок
 function arrow(x,y,a,s){ox.save();ox.translate(x,y);ox.rotate(a);ox.beginPath();ox.moveTo(s,0);ox.lineTo(-s*.62,-s*.78);ox.lineTo(-s*.25,0);ox.lineTo(-s*.62,s*.78);ox.closePath();ox.lineWidth=5;ox.lineJoin='round';ox.strokeStyle='rgba(8,12,14,.92)';ox.stroke();ox.fillStyle='#ffc14a';ox.fill();ox.restore()}
-function plate(t,x,y,sz){ox.font='700 '+sz+'px Narrow';var w=ox.measureText(t).width+18,h=sz+11;ox.fillStyle='rgba(11,17,20,.88)';ox.strokeStyle='#f0a23a';ox.lineWidth=1.5;ox.beginPath();ox.roundRect(x-w/2,y-h/2,w,h,3);ox.fill();ox.stroke();ox.fillStyle='#ffd98a';ox.textAlign='center';ox.fillText(t,x,y+sz*.35);return[x-w/2,y-h/2,w,h]}
+var RC=null,RT=0;function panel(){var n=performance.now();if(n-RT>300){RT=n;RC=['right','order'].map(function(k){var e=el(k),r=e&&e.getBoundingClientRect();return r&&r.height>4&&r.width>4?r:null}).filter(Boolean)}return RC}
+function plate(t,x,y,sz){ox.font='700 '+sz+'px Narrow';var w=ox.measureText(t).width+18,h=sz+11;
+ panel().forEach(function(r){if(x+w/2>r.left-6&&x-w/2<r.right+6&&y+h/2>r.top-4&&y-h/2<r.bottom+4){if(r.left-w-14>4&&r.left>innerWidth*.45)x=r.left-10-w/2;else y=r.bottom+8+h/2}});
+ var hp=cell2scr(H.fx,H.fy,.9),z=V.cam.z;if(Math.abs(x-hp[0])<w/2+20*z&&Math.abs(y-hp[1])<h/2+58*z&&Math.hypot(x-hp[0],y-hp[1])>1)y=y<hp[1]+10?hp[1]-66*z-h/2:hp[1]+70*z+h/2;ox.fillStyle='rgba(11,17,20,.88)';ox.strokeStyle='#f0a23a';ox.lineWidth=1.5;ox.beginPath();ox.roundRect(x-w/2,y-h/2,w,h,3);ox.fill();ox.stroke();ox.fillStyle='#ffd98a';ox.textAlign='center';ox.fillText(t,x,y+sz*.35);return[x-w/2,y-h/2,w,h]}
 function steps(n){return n+' '+pl(n,'шаг','шага','шагов')}
 function paint(now){HIT=null;if(V.cine||UI.busy()||T.mode=='c'||!el('res').hidden)return;var g=target();if(!g)return;var p=g.p,W=innerWidth,Hh=innerHeight,z=V.cam.z,P=g.ex?way(p):null;
  // пока до цели есть дверь, указываем на дверь: по прямой через стену не пройти
@@ -28,6 +31,7 @@ function paint(now){HIT=null;if(V.cine||UI.busy()||T.mode=='c'||!el('res').hidde
  if(g.ex&&inn){var near=n<1,by=Math.min(c[1]-8,Math.max(top-12,(MOB?(W>Hh?88:108):100)+53))-Math.abs(Math.sin(now/330))*9;arrow(c[0],by,Math.PI/2,15);if(!V.hov||g.path){var t1=near&&g.path?g.t:g.t+(n?' · '+steps(n):'');ox.font='700 '+sz+'px Narrow';var w1=ox.measureText(t1).width/2+15,a=plate(t1,Math.max(w1,Math.min(W-w1-(MOB?48:W>1100&&by<340?244:4),c[0])),by-31,sz);HIT={x:a[0]-8,y:a[1]-8,w:a[2]+16,h:c[1]-a[1],p:p,g:g}}return}
  var an=Math.atan2(c[1]-h[1],c[0]-h[0]);if(!g.ex)an=Math.round(an/(Math.PI/4))*Math.PI/4;
  var dx=Math.cos(an),dy=Math.sin(an),ox0=Math.max(l,Math.min(r,h[0])),oy0=Math.max(t,Math.min(b,h[1])),kx=dx>0?(r-ox0)/dx:dx<0?(l-ox0)/dx:1e9,ky=dy>0?(b-oy0)/dy:dy<0?(t-oy0)/dy:1e9,kk=Math.max(0,Math.min(Math.abs(dx)<1e-6?1e9:kx,Math.abs(dy)<1e-6?1e9:ky)),x=ox0+dx*kk,y=oy0+dy*kk,wob=Math.sin(now/260)*4;
+ panel().forEach(function(q){if(x>q.left-26&&x<q.right+26&&y>q.top-24&&y<q.bottom+24){if(q.left>W*.45&&q.left>90)x=q.left-28;else y=q.bottom+28}});
  var tx=g.t+(g.ex?(n?' · '+steps(n):''):': в той стороне');ox.font='700 '+sz+'px Narrow';var hw=ox.measureText(tx).width/2+12,px=Math.max(hw+6,Math.min(W-hw-(MOB?60:W>1100?(y<340?244:12):10),x-dx*(hw*.4+20))),py=y-dy*30;if(Math.abs(dy)<.5)py=y+31;
  arrow(x+dx*wob,y+dy*wob,an,MOB?17:20);var e=plate(tx,px,py,sz);if(g.ex&&g.path)HIT={x:Math.min(e[0],x-24),y:Math.min(e[1],y-24),w:Math.max(e[0]+e[2],x+24)-Math.min(e[0],x-24),h:Math.max(e[1]+e[3],y+24)-Math.min(e[1],y-24),p:p,g:g}}
 var ov0=ovl;ovl=function(now){ov0(now);if(M&&H&&!M.base&&T.max){paint(now);if(M.c0.id=='t0'&&M.goal&&!M.goal.done&&M.vis[M.goal.y*M.w+M.goal.x]&&!T.busy&&!UI.busy()&&crow(M.goal)<9)tip()}};

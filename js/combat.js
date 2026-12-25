@@ -47,7 +47,7 @@ function behind(a,t){var v=DIRV[t.dir],x=a.x-t.x,y=a.y-t.y;return (x*v[0]+y*v[1]
 function dmgRange(a,t,o){var w=wdef(a),m=1,arm=t===H?heroArm():(t.arm||0);if(a===H){if(w.melee&&G.perks.m1)m*=1.3;if(w.el&&G.perks.t2)m*=1.4;if(G.perks.p4&&(!t.al||behind(a,t)))m*=1.5;m*=1+gx(w.melee?'mdm':'rdm')/100;if(!t.al&&t.team)m*=1+gx('amb')/100}if(a.arms)m*=.75;if(a.team&&!a.ally&&M.c0&&M.c0.hard)m*=M.c0.hard;if(o&&o.part)m*=PARTS[o.part].mul;if(!t.al&&t.team)m*=w.id=='knife'?2:1.4;else if(a===H&&w.id=='knife'&&behind(a,t))m*=1.6;if(w.el&&M.rule=='dark'&&w.melee)m*=.6;if(w.pierce)arm=0;return[Math.max(1,Math.round(w.dmg[0]*m-arm)),Math.max(1,Math.round(w.dmg[1]*m-arm)),m]}
 // ---------- урон
 function hurt(t,n,a,o){o=o||{};if(t.dead||T.over)return;n=Math.max(0,Math.round(n));if(t===H&&G.god)n=0;t.hp-=n;t.hitT=performance.now();if(!o.raw||n>1)flt(t,'−'+n,o.crit?'#ffd070':(t.team?'#ffe9c0':'#ff7a60'),o.crit);
- if(t===H){if(n>0){UI.hurt&&UI.hurt(n);shake(.18+n/50)}if(t.hp<=0&&G.perks.m5&&T.mode=='c'&&!T.second){T.second=1;t.hp=12;t.ap+=4;L('Второе дыхание!','good')}else if(G.perks.m5&&!T.second&&T.mode=='c'&&t.hp<t.max*.3){T.second=1;t.hp+=18;t.ap+=4;flt(t,'+18','#a8e0a0',1);L('Второе дыхание: +18 здоровья, +4 ОД.','good')}}
+ if(t===H){if(n>0){UI.hurt&&UI.hurt(n);shake(.18+n/50)}if(G.perks.m5&&!T.second&&T.mode=='c'&&t.hp<t.max*.3){T.second=1;t.hp=Math.max(0,t.hp)+18;giveAp(4);flt(t,'+18','#a8e0a0',1);L('Второе дыхание: +18 здоровья, +4 ОД.','good')}}
  if(t.hp<=0)die(t,a);UI.hud&&UI.hud()}
 function die(t,a){if(t.dead)return;
  if(t.ally){t.hp=1;t.down=1;t.crouch=1;t.ap=0;L(un(t)+' падает на колено. Больше не боец в этом слое, но идёт рядом.','bad');bubble(t,'Я… ещё иду. Не смотри так.');return}
@@ -59,7 +59,7 @@ function die(t,a){if(t.dead)return;
  
  if(M.rule=='rise'&&T.mode=='c'&&!t.e.human&&!t.risen&&t.lp!='head'){t.rz=2;t.fadeP=0}
  if(t.aff=='ink'){for(var ix=-1;ix<2;ix++)for(var iy=-1;iy<2;iy++)if(M.in(t.x+ix,t.y+iy)&&!M.wl[(t.y+iy)*M.w+t.x+ix])M.pud[(t.y+iy)*M.w+t.x+ix]=1;fxPaper(t.x,t.y,18);shake(.3);SND.play('hit_ink');M.units.slice().forEach(function(v){if(v!==t&&!v.dead&&!v.npc&&dist(v,t)<1.6)hurt(v,9,null)});if(T.over)return}
- G.stats.kills++;T.kills=(T.kills||0)+1;var by=!a||ownerSide(a);if(by){gainXp(t.e.xp);if(a===H&&wdef(H).kheal){H.hp=Math.min(H.max,H.hp+wdef(H).kheal);flt(H,'+'+wdef(H).kheal,'#a8e0a0')}if(a===H&&G.perks.s5&&!T.killAp&&T.mode=='c'){T.killAp=1;H.ap+=3;flt(H,'+3 ОД','#f0c060')}}
+ G.stats.kills++;T.kills=(T.kills||0)+1;var by=!a||ownerSide(a);if(by){gainXp(t.e.xp);if(a===H&&wdef(H).kheal){H.hp=Math.min(H.max,H.hp+wdef(H).kheal);flt(H,'+'+wdef(H).kheal,'#a8e0a0')}if(a===H&&G.perks.s5&&!T.killAp&&T.mode=='c'){T.killAp=1;giveAp(3);flt(H,'+3 ОД','#f0c060')}}
  L(un(t)+': '+(t.e.human?'готов.':'стёрт.')+(by?' +'+t.e.xp+' опыта':''),'good');if(!t.risen)dropLoot(t);if(t.aff)M.props.push({n:'bagdrop',x:t.x,y:t.y,w:1,d:1,h:0,cx:t.x,cy:t.y,flat:1,bag:[newItem('parts',ri(2,4)),newItem(pick(Math.random,['medkit','stim','frag','battery','fixage']))]});if(t.onDie)t.onDie(t)}
 function dropLoot(u){var it=[];if(u.items)it=u.items;else if(u.k=='marauder'){it.push(newItem('ammo_s',ri(2,4)));if(chance(35))it.push(newItem('medkit'));if(chance(22))it.push(newItem('shotgun',1,{dur:ri(35,65),am:2}))}
  else if(u.k=='collector'){it.push(newItem('ammo_p',ri(8,16)));if(chance(30))it.push(newItem('stim'));if(chance(20))it.push(newItem('smg',1,{dur:ri(35,65),am:12}))}
@@ -110,7 +110,7 @@ async function moveHero(path,o){o=o||{};if(!path||!path.length)return true;T.bus
   if(T.mode!='c'&&!M.base){worldStep()}relight();if(T.over)break;var b=bagAt(H.x,H.y);if(b)takeBag(b);if(window.onHeroCell)onHeroCell(H.x,H.y);detect();UI.hud();allies().forEach(follow);
   if(T.mode=='c'){await reacts(H);if(H.dead||T.over)break}
   var now=sees(),fresh=now.some(function(u){return known.indexOf(u)<0});if(!bump&&(T.want&&T.mode!='c'||fresh)){ok=false;if(T.mode!='c'&&!T.want){UI.toast('Враг! Вы остановились','bad');L('Впереди кто-то есть. Можно подкрасться (C) или ударить первым.','dim');UI.tut&&UI.tut('sneak')}if(!M.b[H.y*M.w+H.x])break}known=now;
-  if(T.mode!='c'&&!M.base){var hd=heard(),why='';if(!!T['w0.25']+!!T['w0.1']>late)why=' ';else if(hd>al0)why='Вас услышали. Вы остановились';else if(H.hp<hp0&&performance.now()-(T.hs||-1e5)>6000){T.hs=performance.now();why=M.er[H.y*M.w+H.x]?'Белый пол ранит! Уходите с него':'Вас ранило. Вы остановились'}al0=hd;if(why){T.stop=1;if(why!=' ')UI.toast(why,'bad')}}
+  if(T.mode!='c'&&!M.base){var hd=heard(),why='';if(!!T['w0.25']+!!T['w0.1']>late)why=' ';else if(hd>al0)why='Вас услышали. Вы остановились';else if(H.hp<hp0&&performance.now()-(T.hurtT||-1e5)>6000){T.hurtT=performance.now();why='Вас ранило. Вы остановились'}al0=hd;if(why){T.stop=1;if(why!=' ')UI.toast(why,'bad')}}
   if(T.stop){T.stop=0;if(!M.b[H.y*M.w+H.x]){ok=false;break}}
   if(M.warps){var w=M.warps[H.y*M.w+H.x];if(w&&k==path.length-1){await warp(w);ok=false;break}}}
  H.mv=0;T.busy--;UI.hud();if(T.want&&T.mode!='c'&&!T.over)startCombat();return ok}
@@ -121,7 +121,9 @@ function takeBag(b){if(M.props.indexOf(b)<0)return;var left=[],got=[];var gi=[];
 // реакция на движение: перехваты
 async function reacts(m){var L0=(m===H||m.ally)?foes():allies().concat([H]);for(var k=0;k<L0.length;k++){var u=L0[k];if(u.dead||u.down||!u.ow||u.fake)continue;var w=wdef(u);if(!los(u,m)||(!w.melee&&dist(u,m)>(w.rng||11)))continue;if(w.melee&&!adj(u,m))continue;if(u===H&&curW()&&w.mag&&curW().am<=0)continue;if(u===H&&w.el&&!w.melee&&M.rule=='dark')continue;if(m===H&&H.crouch&&dist(u,m)>8&&chance(50))continue;u.ow--;L(un(u)+': перехват!',u.team?'bad':'good');await attack(u,m,{ow:1});if(m.dead||T.over)return}}
 // ---------- бой
-async function startCombat(){if(!M||M.base||T.over)return;if(T.mode=='c'||T.over||M.base)return;T.mode='c';T.want=0;T.round=0;T.second=0;V.range=null;H.ow=0;H.free=0;UI.combat&&UI.combat(1);SND.play('combat',.7);SND.mood&&SND.mood(1);L('— Бой —','bad');el('tut').hidden=true;UI.tut&&UI.tut('combat');
+// ОД, полученные в чужой ход, ждут начала своего
+function giveAp(n){if(T.phase=='h'||T.mode!='c')H.ap+=n;else T.carry=(T.carry||0)+n}
+async function startCombat(){if(!M||M.base||T.over)return;if(T.mode=='c'||T.over||M.base)return;T.mode='c';T.phase='e';T.carry=0;T.want=0;T.round=0;T.second=0;V.range=null;H.ow=0;H.free=0;UI.combat&&UI.combat(1);SND.play('combat',.7);SND.mood&&SND.mood(1);L('— Бой —','bad');el('tut').hidden=true;UI.tut&&UI.tut('combat');
  M.units.forEach(function(u){u.mv=0;u.lost=0;u.ow=0;u.plan=null;u.pp=null;u.inv=null});
  if(!T.amb){var e0=foes().filter(function(u){return u.al});for(var z=0;z<e0.length;z++)if(!T.over&&!e0[z].dead){e0[z].half=1;await enemyTurn(e0[z])}}T.amb=0;if(T.over)return;
  while(T.mode=='c'&&!T.over){T.round++;T.phase='h';T.killAp=0;var im=impOn('reflex')?2:0;H.apMax=8+im+gx('ap')+(T.round==1?gx('ap1'):0);H.ap=H.apMax+(T.carry||0);T.carry=0;H.ap=Math.max(2,H.ap-(H.supp?2:0)-H.stun);if(H.stun)L('Вы оглушены: меньше ОД.','bad');H.stun=0;H.ow=0;H.free=(G.perks.m4?3:0)+gx('free');if(T.stepCd>0)T.stepCd--;
@@ -146,11 +148,11 @@ async function layerTurn(){
 function checkEnd(){if(pend())return;var A=foes().filter(function(u){return u.al});A.forEach(function(u){if(u.seen||los(u,H))u.lost=0;else u.lost=(u.lost||0)+1});
  // пять ходов никто никого не задел: расходимся
  var hs=H.hp;A.forEach(function(u){hs+=u.hp});hs=A.length+':'+hs;if(T.hs!==hs||T.hsR>T.round){T.hs=hs;T.hsR=T.round}
- if(T.round-T.hsR>=5||!A.some(function(u){return u.e.boss?u.lost<3:u.lost<(dist(u,H)>7?1:2)&&dist(u,H)<18})){T.mode='x';T.hs=null;A.forEach(function(u){u.al=0;u.sus=0;u.plan=null;if(gx('lull')){u.sleep=1;u.crouch=1}});H.ap=H.apMax;H.ow=0;H.supp=0;L('— Тихо. Бой окончен. —','good');SND.play('calm',.6);UI.tut&&UI.tut('after')}}
+ if(T.round-T.hsR>=5||!A.some(function(u){return u.e.boss?u.lost<3:u.lost<(dist(u,H)>7?1:2)&&dist(u,H)<18})){T.mode='x';T.hs=null;A.forEach(function(u){u.al=0;u.sus=0;u.plan=null;if(gx('lull')){u.sleep=1;u.crouch=1}});H.ap=H.apMax;H.ow=0;H.supp=0;H.bleed=0;L('— Тихо. Бой окончен. —','good');SND.play('calm',.6);UI.tut&&UI.tut('after')}}
 var HT=null;
 function heroTurn(ap){return new Promise(function(r){HT=r;T.phase='h';T.busy=0;H.crouch0=H.crouch;UI.turn&&UI.turn(1);refreshRange();if(UI.auto)UI.auto()})}
 function endTurn(){if(!HT||T.busy)return;if(T.round>=1)el('tut').hidden=true;if(T.mode=='c'&&!T.inter){T.saved=Math.floor(H.ap);if(H.ap>=2&&!H.ow){T.carry=Math.min(2,Math.floor(H.ap/2))}}var r=HT;HT=null;V.range=null;V.path=null;V.hit=null;UI.turn&&UI.turn(0);r()}
-function maybeEnd(){if(T.mode=='c'&&HT&&!pend()&&!foes().some(function(u){return u.al})){T.mode='x';H.ap=H.apMax;var r=HT;HT=null;V.range=null;L('— Тихо. Бой окончен. —','good');SND.play('calm',.6);UI.tut&&UI.tut('after');r();return}refreshRange()}
+function maybeEnd(){if(T.mode=='c'&&HT&&!pend()&&!foes().some(function(u){return u.al})){T.mode='x';H.ap=H.apMax;H.ow=0;H.supp=0;H.bleed=0;var r=HT;HT=null;V.range=null;L('— Тихо. Бой окончен. —','good');SND.play('calm',.6);UI.tut&&UI.tut('after');r();return}refreshRange()}
 function refreshRange(){if(T.mode!='c'||!HT||T.busy){V.range=null;return}var F=flood(H,H.ap+(H.free||0));F.max=H.ap+(H.free||0);F.atk=apCost(H);V.range=F}
 // ---------- противники
 function wantsInterrupt(){return T.saved>=3&&!T.inter&&!H.dead&&!H.ow}
@@ -165,7 +167,7 @@ async function enemyTurn(u){u.ap=Math.max(1,u.apMax-Math.min(2,u.supp||0)*2-(u.s
  if(u.seen&&!FAST){V.cam.fol=u;await wait(180)}
  u.plan=null;var g=0,hf=u.half;u.half=0;if(hf)u.ap=Math.ceil(u.ap/2);else u.ap=Math.max(1,u.ap-1);
  if(u.k=='marta'&&u.hp<u.max*.35&&u.onLow&&!u.lowed){u.lowed=1;await u.onLow(u);if(u.dead||u.gone||T.mode!='c')return}
- if(ai=='boss'){if(!u.ph2&&u.hp<u.max*.55){u.ph2=1;L(un(u)+' рвёт бумагу под ногами.','bad');bubble(u,'Это МОЯ квартира!');if(ATL[u.at].cast)await play(u,'cast');SND.play('warp');V.glT=performance.now();for(var k=0;k<2;k++){var p=freeNear(u.x,u.y,3);if(p){var nu=mkUnit(k?'klyaksa':'nabrosok',p[0],p[1]);nu.al=1;M.units.push(nu);fxPaper(p[0],p[1],14)}}tick(8);u.ap-=2}
+ if(ai=='boss'){if(!u.ph2&&u.hp<u.max*.55){u.ph2=1;L(un(u)+' рвёт бумагу под ногами.','bad');bubble(u,u.k=='first'?'Это МОЯ квартира!':'Хватит. Теперь по-моему.');if(ATL[u.at].cast)await play(u,'cast');SND.play('warp');V.glT=performance.now();for(var k=0;k<2;k++){var p=freeNear(u.x,u.y,3);if(p){var nu=mkUnit(k?'klyaksa':'nabrosok',p[0],p[1]);nu.al=1;M.units.push(nu);fxPaper(p[0],p[1],14)}}tick(8);u.ap-=2}
   else if(vis&&coverOf(u,t)==2){var q=freeNear(t.x,t.y,3);if(q&&los({x:q[0],y:q[1]},t)){fxPaper(u.x,u.y,16);SND.play('warp',.7);u.x=u.fx=q[0];u.y=u.fy=q[1];fxPaper(u.x,u.y,16);u.ap-=3;calcVis();await wait(250)}}}
  if(ai=='melee'||ai=='hitrun'){while(g++<3&&!u.dead&&!T.over){u.plan=mkPlan(u,t);if(u.plan)break;if(adj(u,t)&&meleeOk(u,t)||!(await chase(u,t)))break}if(!u.dead&&!u.plan)u.plan=mkPlan(u,t)}
  else{var sc=function(x,y,d){var P={x:x,y:y,crouch:0},v=los(P,t),D=dist(P,t),s=-d*.35;if(v){s+=30;var cc=0,sv=[u.x,u.y];u.x=x;u.y=y;cc=coverOf(t,u);s+=hitCh(u,t).p*.4+cc*9;if(!mkPlan(u,t))s-=26;u.x=sv[0];u.y=sv[1];if(D<2.5)s-=14;if(ai=='sniper')s+=D*.8}else s-=D*1.4;if(M.er[y*M.w+x])s-=30;if(dangers()[y*M.w+x])s-=14;return s};
@@ -184,6 +186,7 @@ async function act(n,fn){if(!heroCan())return false;if(n&&!need(n))return false;
 async function heroAttack(t,o){o=o||{};if(!heroCan()||!t||t.dead)return false;var w=wdef(H),it=curW();if(w.mag&&it.am<=0){UI.toast('Пусто. Перезарядка — R','bad');SND.play('empty');return false}if(w.el&&!w.melee&&M.rule=='dark'){UI.toast('Электричества нет: искровик молчит','bad');SND.play('empty');return false}
  if(w.melee&&!reach(H,t)){var F=flood(H,T.mode=='c'?H.ap:200),bi=null,bd=1e9;for(var d=0;d<8;d++){var x=t.x+DIRV[d][0],y=t.y+DIRV[d][1];if(!M.in(x,y))continue;var i=y*M.w+x;if(F.d[i]<bd&&!unitAt(x,y)&&!M.b[i]&&meleeOk({x:x,y:y},t)){bd=F.d[i];bi=[x,y]}}if(!bi||(T.mode=='c'&&bd+apCost(H,o)>H.ap+(H.free||0))){UI.toast('Не дотянуться','bad');SND.play('no');return false}await moveHero(pathTo(F,bi[0],bi[1]));if(!heroCan()||!adj(H,t))return false}
  if(!reach(H,t)){UI.toast('Нет линии огня','bad');SND.play('no');return false}if(o.burst&&(!w.burst||it.am<2))o.burst=0;
+ if(!t.fake&&exact(H,t,o)<=0){UI.toast('Не достать: подойдите ближе или обойдите укрытие','bad');SND.play('no');return false}
  return act(apCost(H,o),async function(){H.ow=0;if(T.mode!='c'){tick(2);T.amb=1}await attack(H,t,o);if(T.mode!='c'&&!T.over){detect();if(foes().some(function(u){return u.al&&dist(u,H)<16}))T.want=1}})}
 function reload(){var i=curW(),w=i&&IT[i.id];if(!w||!w.mag)return;if(i.am>=w.mag){UI.toast('Магазин полон');return}var n=Math.min(w.mag-i.am,count(w.ammo));if(!n){UI.toast('Нет патронов: '+IT[w.ammo].n.toLowerCase(),'bad');SND.play('no');return}return act(G.perks.s2?1:3,async function(){takeItem(w.ammo,n);i.am+=n;SND.play('reload');if(T.mode!='c')tick(1);await wait(350)})}
 function crouch(){return act(1,async function(){H.crouch=H.crouch?0:1;SND.play('cloth',.3);if(!M.base)relight()})}

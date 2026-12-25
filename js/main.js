@@ -17,9 +17,10 @@ async function boot(){
  function pr(k){el('bootb').style.width=k*100+'%';el('bootp').textContent='Загрузка '+Math.round(k*100)+' %'}
  var cv=el('gl');if(!R.init(cv)){el('berr').textContent='Браузер не дал игре WebGL 2. Включите аппаратное ускорение в настройках браузера или откройте игру в свежем Edge или Chrome.';return}
  document.title=GAME.title;document.querySelector('.logo').textContent=GAME.title;document.querySelector('.sub').textContent=GAME.subtitle;el('ver').textContent='Версия '+GAME.version+' · '+GAME.date;document.querySelector('#boot b').textContent=GAME.title;
- resize();window.TEX={};try{await script('data/tex.js')}catch(e){}pr(.3);
- var L=[],S=MOB?384:512;if(!window.NODRAW)for(var n of FLOORS.concat(WALLS)){var i=TEX[n]&&await im(TEX[n]);pr(.3+.3*L.length/(FLOORS.length+WALLS.length));var c=document.createElement('canvas');c.width=c.height=S;var x=c.getContext('2d');if(i)x.drawImage(i,0,0,S,S);else{x.fillStyle=n[0]=='f'?'#8a7f6c':'#7d8a86';x.fillRect(0,0,S,S)}L.push([n,c])}
- window.NODRAW||R.setArray(L,S);TEX=null;pr(.6);await atlas('props');pr(.8);try{await script('data/sfx.js')}catch(e){}pr(1);
+ // всё нужное качается и распаковывается разом, порядок слоёв текстур сохраняется
+ resize();window.TEX={};var pA=atlas('props'),pS=script('data/sfx.js').catch(function(){});try{await script('data/tex.js')}catch(e){}pr(.3);
+ var L=[],S=MOB?384:512,TN=FLOORS.concat(WALLS),dn=0,TI=window.NODRAW?[]:await Promise.all(TN.map(function(n){return TEX[n]?im(TEX[n]).then(function(i){pr(.3+.3*(++dn)/TN.length);return i}):null}));if(!window.NODRAW)for(var k=0;k<TN.length;k++){var n=TN[k],i=TI[k];var c=document.createElement('canvas');c.width=c.height=S;var x=c.getContext('2d');if(i)x.drawImage(i,0,0,S,S);else{x.fillStyle=n[0]=='f'?'#8a7f6c':'#7d8a86';x.fillRect(0,0,S,S)}L.push([n,c])}
+ window.NODRAW||R.setArray(L,S);TEX=null;pr(.7);await pA;pr(.9);await pS;pr(1);
  el('boot').hidden=true;requestAnimationFrame(loop);toTitle();window.READY=1}
 var dprK=1,slow=0,fast=0;
 function resize(){DPR=Math.min(2,Math.max(.6,(window.devicePixelRatio||1)*dprK));R.resize(Math.round(innerWidth*DPR),Math.round(innerHeight*DPR));V.cam.z=V.cam.z||1}
@@ -121,16 +122,15 @@ function mkCon(o){var e=['nabrosok','skrepka','nabrosok','klyaksa','nabrosok','s
 function reset(){Object.assign(T,{mode:'x',busy:0,time:1,max:1,clk:0,round:0,phase:'',stop:0,free:0,killAp:0,second:0,over:0,want:0,er:0,kills:0,carry:0,saved:0,inter:0,stepCd:0,cdT:null,bd:0,pv:0,dlg:0,'w0.5':0,'w0.25':0,'w0.1':0});HT=null;UI.order&&UI.order();V.fx=[];V.parts=[];V.fl=[];V.bub=[];V.aim=null;V.aoe=null;V.range=null;V.path=null;V.hov=V.hovU=V.hovD=V.hover=V.tg=V.dst=V.tap=null;V.glT=0;V.flashT=0;V.trauma=0;V.cam.free=0;V.cam.lock=0;document.body.classList.remove('fight','off')}
 async function startRun(c){if(T.starting)return;T.starting=1;try{return await startRun0(c)}catch(e){(window.ERR=window.ERR||[]).push('startRun '+(e&&e.stack||e));UI.cardOff();T.busy=0;UI.toast('Слой не открылся. Попробуйте ещё раз','bad');if(c.id=='t0')toTitle();else await toBase(1);await UI.fade(0)}finally{T.starting=0}}
 async function startRun0(c){SND.play('door47');V.glT=performance.now();await UI.fade(1,1);UI.card(c);await UI.fade(0,1);var t0=performance.now(),Q;
- var seed=c.seed||(Math.random()*1e9|0);Q=genMap(c,seed);var sf=0;
- for(var z=0;z<sf&&z<3;z++){var zi=-1;Q.units.forEach(function(u,i){if(!u.guard&&!u.fake)zi=i});if(zi>=0&&Q.units.length>3)Q.units.splice(zi,1)}
+ var seed=c.seed||(Math.random()*1e9|0);Q=genMap(c,seed);
  var ks=Q.units.map(function(u){return EN[u.k].at}),wants=['props'].concat(heroAtl(),ks);if(F('rita')||c.id=='c2')wants.push('rita');if(c.id=='c3'||c.id=='c4')wants.push('collector');if(c.id=='c4')wants.push('marta');if(c.id=='fin')wants.push(G.sex=='f'?'first_f':'first');if(c.wants)wants=wants.concat(c.wants);if(c.id=='t0')wants.push('nabrosok');var evL=evFor(c);evL.forEach(function(k){if(EVENTS[k].at)wants.push(EVENTS[k].at)});
- await atlases(wants,1);reset();M=Q;initMapArrays();var P=M.units;M.units=[];H=mkHero(M.start.x,M.start.y);H.hp=Math.max(12,Math.min(H.max,G.hp));M.units.push(H);heroSprite();T.sf=sf;
- P.forEach(function(p){var u=mkUnit(p.k,p.x,p.y);u.al=0;u.guard=p.guard;['pat','sleep','dir','boss','tag','hold','ver'].forEach(function(q){if(p[q]!=null)u[q]=p[q]});if(u.sleep)u.crouch=1;if(c.weak)u.hp=u.max=Math.round(u.max*c.weak);if(p.fake){u.fake=1;u.hp=u.max=1}else if(c.id=='r'&&chance(6+c.lvl*8)||(c.id=='c3'||c.id=='c4'||c.id=='fin')&&!u.guard&&chance(12))affix(u,pick(Math.random,Object.keys(AFF)));ease(u);M.units.push(u)});
+ await atlases(wants,1);reset();M=Q;initMapArrays();var P=M.units;M.units=[];H=mkHero(M.start.x,M.start.y);H.hp=Math.max(12,Math.min(H.max,G.hp));M.units.push(H);heroSprite();
+ P.forEach(function(p){var u=mkUnit(p.k,p.x,p.y);u.al=0;u.guard=p.guard;['pat','sleep','dir','boss','tag','hold','ver'].forEach(function(q){if(p[q]!=null)u[q]=p[q]});if(u.sleep)u.crouch=1;if(c.weak)u.hp=u.max=Math.round(u.max*c.weak);if(p.fake){u.fake=1;u.hp=u.max=1}else if(c.id=='r'&&chance(6+c.lvl*8)||(c.id=='c3'||c.id=='c4'||c.id=='fin')&&!u.guard&&chance(12))affix(u,pick(Math.random,Object.keys(AFF)));M.units.push(u)});
  T.max=T.time=1;T.clk=0;
  M.warps=null;M.props.forEach(function(p){if(p.warp){M.warps=M.warps||{};M.warps[p.y*M.w+p.x]=p.warp}});
  if(F('rita')&&c.id!='c2'&&c.id!='fin'&&(!F('ch2')||CH2.state.ritaHome())){var fr=beside();if(fr){var r=mkUnit('rita',fr[0],fr[1]);r.team=0;r.ally=1;r.al=1;M.units.push(r)}}
  if(c.id=='c2'&&M.ritaAt&&!F('rita')){r=mkUnit('rita',M.ritaAt[0],M.ritaAt[1]);r.team=0;r.npc=1;r.meetR=6;r.meetF=ritaJoin;M.units.push(r)}else if(c.id=='c2'&&F('rita')){fr=beside();r=mkUnit('rita',fr[0],fr[1]);r.team=0;r.ally=1;M.units.push(r)}
- if(c.id=='fin'){var q=M.free(M.goalRoom,3)||M.goalRoom.p,bo=mkUnit('first',q[0],q[1]);ease(bo);bo.npc=1;bo.al=0;bo.meetR=9;bo.meetF=function(u){u.npc=0;if(!F('bossMet'))return bossScene(u);say('first','Опять ты. Ну входи.').then(function(){alert(u);u.al=1;startCombat()})};M.units.push(bo)}T.bossDown=bossDown;
+ if(c.id=='fin'){var q=M.free(M.goalRoom,3)||M.goalRoom.p,bo=mkUnit('first',q[0],q[1]);bo.npc=1;bo.al=0;bo.meetR=9;bo.meetF=function(u){u.npc=0;if(!F('bossMet'))return bossScene(u);say('first','Опять ты. Ну входи.').then(function(){alert(u);u.al=1;startCombat()})};M.units.push(bo)}T.bossDown=bossDown;
  T.coll=0;M.units.forEach(function(u){u.hx=u.x;u.hy=u.y;u.hd=u.dir;u.hs=u.sleep});
  if(c.id=='t0'){G.inv=[newItem('l_parcel')]}
  evPlace(evL);
@@ -140,14 +140,12 @@ async function startRun0(c){SND.play('door47');V.glT=performance.now();await UI.
  T.busy++;try{var f=STORY.start[c.id];if(f&&!F('st_'+c.id)){F('st_'+c.id,1);await f()}else if(c.id=='r')UI.tut({noise:'noise',light:'jump',lie:'lie',wind:'wind',hunger:'hunger',rise:'rise'}[c.rule]||'move')}finally{T.busy--}UI.hud();window.INRUN=1}
 // напарница встаёт сбоку на экране, а не за спиной
 function beside(){var L=[[1,-1],[-1,1],[1,0],[0,1],[2,-1],[-1,2]];for(var i=0;i<L.length;i++){var x=H.x+L[i][0],y=H.y+L[i][1];if(M.in(x,y)&&pass(H,x,y)&&!unitAt(x,y)&&!doorAt(x,y)&&M.D[M.i(x,y)]>=0&&M.D[M.i(x,y)]<6)return[x,y]}return freeNear(H.x,H.y,2)}
-// провал в сюжетном слое помнится: враги там слабее на 12 % за попытку, до −48 %
-function ease(u){if(T.sf&&u.max>1)u.hp=u.max=Math.max(1,Math.round(u.max*(1-.12*Math.min(4,T.sf))));return u}
 function okRun(){var c=M.c0;if(c.id=='fin'||c.id=='dfin')return false;if(c.goal&&!(M.goal&&M.goal.done))return false;if(c.needRelay&&M.relays.filter(function(p){return p.on}).length<c.needRelay)return false;if(c.kills&&(T.kills||0)<c.kills)return false;if(c.pick&&(T.picked||0)<c.pick)return false;return true}
 async function leave(rel){if(!heroCan())return;if(T.mode=='c'&&foes().some(function(u){return u.al&&adj(u,H)})){UI.toast('Враг вплотную: дверь не открыть','bad');return}
  var ok=okRun(),id=M.c0.id;if(!ok){if(id=='t0'){UI.toast('Сначала оставьте посылку','bad');return}T.busy++;await say(null,'Заказ не выполнен. Если уйти сейчас, найденное останется у вас, заказ подождёт.');var a=await ask(['Остаться','Уйти без заказа']);T.busy--;if(a==0){refreshRange();return}}
  if(ok&&id=='c2'&&!F('rita')){var ru=M.units.filter(function(u){return u.k=='rita'})[0];if(!ru){ru=mkUnit('rita',H.x,H.y);ru.team=0;M.units.push(ru)}var rp=freeNear(H.x,H.y,2);if(rp){ru.x=ru.fx=rp[0];ru.y=ru.fy=rp[1]}ru.meetF=null;ru.seen=1;face(ru,H);face(H,ru);await ritaJoin(ru)}
  T.over=1;T.busy++;SND.play('door');V.glT=performance.now();if(HT){var r=HT;HT=null;r()}G.hp=Math.max(1,Math.round(H.hp));var c=M.c0,rows=[],n0=G.stats.runs;
- if(!ok)G.inv=G.inv.filter(function(i){return IT[i.id].k!='q'});
+ if(!ok&&M.c0.goal)G.inv=G.inv.filter(function(i){return i.id!=M.c0.goal||IT[i.id].k!='q'});
  if(c.story){if(ok&&id!='t0'){G.done[id]=1;G.step=id+'b'}rows.push(['Заказ',ok?'выполнен':'не выполнен'])}
  else if(ok){if(c.goal)takeItem(c.goal);G.money+=c.pay;rows.push(['Заказ выполнен','+'+c.pay+' ₽'])}else rows.push(['Заказ','не выполнен']);
  if(ok&&M.opts)M.opts.forEach(function(q){if(q.done()){G.money+=q.rw||0;rows.push([X(q.t[0].toUpperCase()+q.t.slice(1)),'+'+q.rw+' ₽'])}});rows.push(['Стёрто врагов',T.kills||0]);if(T.kills===0)rows[rows.length-1]=['Никого не тронули','тихая вылазка'];
@@ -180,7 +178,7 @@ function marks(){var m=markOf();M.units.forEach(function(u){if(u.npc)u.mark=u.k=
 async function toBase(q){await UI.fade(1);var Q=genBase(),L=['props'].concat(heroAtl());Object.keys(NPCS).forEach(function(k){if(npcHere(k))L.push(NPCS[k].at)});if(L.indexOf('vera')<0)L.push('vera');await atlases(L,1);reset();M=Q;initMapArrays();H=mkHero(M.start.x,M.start.y);M.units=[H];heroSprite();H.dir=1;
  Object.keys(NPCS).forEach(function(k,i){if(!npcHere(k)&&!(k=='vera'&&G.step=='t0'))return;var n=NPCS[k];M.units.push({id:900+i,k:k,npc:1,e:{},at:n.at,job:n.job,sc:1,x:n.x,y:n.y,fx:n.x,fy:n.y,z:0,dir:n.d==null?0:n.d,hp:1,max:1,an:'idle',at0:0,ft:i*1.7,n:CH[k].n,al:1,team:0,seen:1})});
  marks();M.fresh=1;relight(1);camTo(H,1);el('log').innerHTML='';SND.music('base');SND.loop({room_loop:.2});if(!q)save();UI.title(false);UI.hud();window.INRUN=0;await UI.fade(0);}
-async function useBase(p){var a=p.act;if(a=='board'){if(!boardList().length){await say('me','Дверь 47. Сначала надо понять, что вообще происходит. {Старик с фотоаппаратом|Старик с фотоаппаратом} выглядит разговорчивым.');return}UI.open('board');return}
+async function useBase(p){var a=p.act;if(a=='board'){if(!boardList().length){await say('me','Дверь 47. Сначала надо понять, что вообще происходит. Старик с фотоаппаратом выглядит разговорчивым.');return}UI.open('board');return}
  if(a=='sleep'){if(G.hp>=hpMax()){UI.toast('Вы и так полны сил');return}if(T.busy)return;T.busy++;try{await UI.fade(1);G.hp=H.hp=hpMax();H.max=hpMax();G.day++;save();await wait(500);await UI.fade(0)}finally{T.busy=Math.max(0,T.busy-1)}UI.toast('Вы выспались','good');UI.hud();return}
  UI.open(a)}
 // ---------- титул

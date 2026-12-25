@@ -64,7 +64,7 @@ var R=(function(){
      float ink=smoothstep(.05,.30,e)*.85+smoothstep(.42,.12,lum)*(.5+.5*hs)*.42+smoothstep(.22,.02,lum)*(.5+.5*h2)*.35;
      vec3 sk=paper*g*(1.-clamp(ink,0.,.92));
      float rr=max(0.,col.r-max(col.g,col.b)*1.35);sk=mix(sk,vec3(.80,.22,.14)*g,clamp(rr*2.2,0.,.75));
-     if(ink0<.5){float gy=dot(col.rgb,vec3(.33)),f1=n(w*.012+time*.03),f2=n(w*.035-time*.02);float bg=smoothstep(.70,.80,min(col.r,min(col.g,col.b)));sk=mix(vec3(.080,.092,.105)+gy*vec3(.36,.40,.45),vec3(.030,.036,.043),bg)*(.75+.35*f1+.25*f2);}
+     if(ink0<.5){float gy=dot(col.rgb,vec3(.33)),f1=n(w*.012+time*.03),f2=n(w*.035-time*.02);float bg=1.-smoothstep(.0,.11,gy);vec3 fg=mix(vec3(.080,.092,.105),paper*vec3(.125,.135,.15),.45);float cl=n(w*vec2(.0042,.0085)+vec2(time*.021,-time*.012))*.62+n(w*vec2(.0105,.021)-vec2(time*.03,0.))*.38;sk=mix(fg+gy*vec3(.36,.40,.45),fg*(.78+1.15*smoothstep(.28,.85,cl)),bg)*(.75+.35*f1+.25*f2);}
      float m=smoothstep(.0,1.,s+(n(w*.09)-.5)*.5*(1.-abs(s*2.-1.)));res=mix(res,sk,clamp(m,0.,1.));}
    float gr=dot(res,vec3(.33));res=mix(vec3(gr),res,sat*.88);
    if(ink0<.5){res*=ex;res=res/(1.+.22*res*res);vec3 cs=clamp(res,0.,1.);res=mix(res,cs*cs*(3.-2.*cs),.42);float l2=dot(res,vec3(.3,.55,.15));res*=mix(vec3(.90,.98,1.07),vec3(1.035,1.,.94),smoothstep(.05,.55,l2));}
@@ -94,7 +94,7 @@ var R=(function(){
   T.resize=function(w,h){T.W=w;T.H=h;cv.width=w;cv.height=h;if(cTex){gl.deleteTexture(cTex);gl.deleteTexture(mTex);gl.deleteFramebuffer(fbo)}
     function mk(){var t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+9);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t}
     cTex=mk();mTex=mk();fbo=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,cTex,0);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT1,gl.TEXTURE_2D,mTex,0);gl.drawBuffers([gl.COLOR_ATTACHMENT0,gl.COLOR_ATTACHMENT1]);gl.bindFramebuffer(gl.FRAMEBUFFER,null)};
-  T.begin=function(ink,voidc){nq=0;units=[];gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.viewport(0,0,T.W,T.H);gl.clearBufferfv(gl.COLOR,0,ink?[.8,.8,.8,1]:voidc.concat(1));gl.clearBufferfv(gl.COLOR,1,[ink?1:0,0,0,1]);
+  T.begin=function(ink,voidc){nq=0;units=[];gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.viewport(0,0,T.W,T.H);gl.clearBufferfv(gl.COLOR,0,ink?(T.ink0?[.8,.8,.8,1]:[0,0,0,1]):voidc.concat(1));gl.clearBufferfv(gl.COLOR,1,[ink?1:0,0,0,1]);
     gl.useProgram(prog);gl.uniform4f(U.cam,T.cam.x+T.sx|0,T.cam.y+T.sy|0,T.cam.z,0);gl.uniform2f(U.vp,T.W,T.H);for(var i=0;i<7;i++)gl.uniform1i(U['s'+i],i);gl.uniform1i(U.sa,8);gl.uniform1f(U.wet,T.wet||0);gl.activeTexture(gl.TEXTURE0+8);gl.bindTexture(gl.TEXTURE_2D_ARRAY,arr);
     gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);T.quads=0;T.calls=0};
   function flush(){if(!nq)return;for(var i=0;i<units.length;i++){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,tex[units[i]].t)}

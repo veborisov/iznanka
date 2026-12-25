@@ -41,10 +41,14 @@ function lvBuild(c,seed){var V0=LV[c.lv||c.id],A=V0.map,H0=A.length,W=A.reduce(f
  decorLv(M,r);if(V0.init)V0.init(M,r,c);
  M.props.forEach(function(q){if(q.gate||q.load)for(var a=0;a<q.w;a++)for(var b=0;b<q.d;b++){var j=M.i(q.x+a,q.y+b);M.b[j]=0;M.c[j]=0;M.o[j]=0}});
  M.gateAt(ex);
- D=M.D=M.bfs(M.start.x,M.start.y);M.props.forEach(function(q){if(!(q.goal||q.relay||q.loot||q.dev))return;if(q.hide||q.sec)return;for(var a=-1;a<=q.w;a++)for(var b=-1;b<=q.d;b++)if(M.in(q.x+a,q.y+b)&&D[M.i(q.x+a,q.y+b)]>=0)return;lvErr('не подойти к '+q.n+' '+q.x+','+q.y)});
+ D=M.D=M.bfs(M.start.x,M.start.y);calmIn(M,D);M.props.forEach(function(q){if(!(q.goal||q.relay||q.loot||q.dev))return;if(q.hide||q.sec)return;for(var a=-1;a<=q.w;a++)for(var b=-1;b<=q.d;b++)if(M.in(q.x+a,q.y+b)&&D[M.i(q.x+a,q.y+b)]>=0)return;lvErr('не подойти к '+q.n+' '+q.x+','+q.y)});
  M.units.forEach(function(u){if(D[M.i(u.x,u.y)]<0)lvErr('враг в стене '+u.k+' '+u.x+','+u.y);(u.pat||[]).forEach(function(p){if(D[M.i(p[0],p[1])]<0)lvErr('обход в стене '+p)})});
  if(V0.reveal)for(i=0;i<W*H0;i++)if(M.f[i]&&M.room[i]<0||M.wl[i])M.seen[i]=1;
  M.steps=V0.steps?V0.steps(M):null;M.opts=V0.opts?V0.opts(M):[];return M}
+// спокойный вход: бодрствующие враги и их обходы держатся поодаль от начала пути, первые шаги принадлежат игроку
+function calmIn(M,D){var S=M.start;function ok(x,y,a,b){var d=D[M.i(x,y)];return d<0||d>=a&&Math.hypot(x-S.x,y-S.y)>=b}
+ M.units.forEach(function(u){if(u.sleep||u.npc)return;if(u.pat){u.pat=u.pat.filter(function(p){return ok(p[0],p[1],19,15)});if(u.pat.length<2)u.pat=null}
+  if(ok(u.x,u.y,22,17))return;var b=null,m=1e9;for(var y=1;y<M.h-1;y++)for(var x=1;x<M.w-1;x++){var i=M.i(x,y),e=Math.hypot(x-u.x,y-u.y);if(e>=m||D[i]<22||!ok(x,y,22,17)||M.b[i]||M.keep[i]||M.wet&&M.wet[i]||M.pit&&M.pit[i]||M.hz&&M.hz[i]||M.occ(x,y)||M.units.some(function(q){return q!==u&&q.x==x&&q.y==y}))continue;m=e;b=[x,y]}if(b){u.x=b[0];u.y=b[1]}})}
 function decorLv(M,r){try{decor(M,r,M.lv.decor==null?40:M.lv.decor)}catch(e){}}
 var gm0=genMap;genMap=function(c,seed){return LV[c.lv||c.id]?lvBuild(c,seed):gm0(c,seed)};
 // ---------- взрывы, запалы, отложенные события
@@ -68,7 +72,7 @@ var DEV={
  radio:{t:'Завести радио: зашумит через 4 шага',s:'relay',f:function(p){p.uses=(p.uses||3)-1;L('Радио зашипит через четыре шага. Отойдите.','dim');flt(p0(p),'4…','#ffd98a',1);later(4,function(){noise(p.cx,p.cy,p.rad||11,'приманка');SND.play('buzz');flt(p0(p),'шипит','#ffd98a',1);p.on=0});if(p.uses<=0)p.dead=1}},
  swing:{t:'Качнуть качели: скрип приманит',f:function(p){SND.play('hit_metal',.4);noise(p.cx,p.cy,p.rad||9,'приманка');flt(p0(p),'скрип-скрип','#ffd98a',1)}},
  boom:{t:'Поджечь: рванёт в конце хода',ap:2,f:function(p){p.done=1;M.bombs.push({x:p.x,y:p.y,t:4,boom:1,p:p});p.done=0;p.lit=1;L('Горит. '+(T.mode=='c'?'Рванёт в конце хода.':'Рванёт через четыре шага.'),'bad');flt(p0(p),'горит','#ff8a50',1);SND.play('ui')}},
- tip:{t:'Повалить на врагов',ap:2,f:async function(p){var dx=p.cx-H.x,dy=p.cy-H.y,v=Math.abs(dx)/(p.w)>Math.abs(dy)/(p.d)?[Math.sign(dx),0]:[0,Math.sign(dy)],C=[],a,b,k;M.rem(p);p.done=1;
+ tip:{t:function(p){return foes().some(function(u){return u.seen&&Math.hypot(u.x-p.cx,u.y-p.cy)<4.5})?'Повалить на врага':'Повалить: грохот и завал'},ap:2,f:async function(p){var dx=p.cx-H.x,dy=p.cy-H.y,v=Math.abs(dx)/(p.w)>Math.abs(dy)/(p.d)?[Math.sign(dx),0]:[0,Math.sign(dy)],C=[],a,b,k;M.rem(p);p.done=1;
    for(a=0;a<p.w;a++)for(b=0;b<p.d;b++){for(k=v[0]||v[1]?1:0;k<=2;k++){var x=p.x+a+v[0]*k,y=p.y+b+v[1]*k,i=y*M.w+x;if(!M.in(x,y)||M.wl[i])break;C.push([x,y])}}SND.play('thud');shake(.6);
    for(k=0;k<C.length;k++){var u=unitAt(C[k][0],C[k][1]);burst(C[k][0],C[k][1],.3,6,function(){return{vx:rnd(-1,1),vy:rnd(-1,1),vz:rnd(1,2.5),g:6,l:.7,s:3,c:[.4,.36,.3],k:0}});if(u&&u!==H&&!u.npc){hurt(u,22,H);if(!u.dead)stun(u,3)}}
    var z=C.filter(function(q){return !unitAt(q[0],q[1])&&!M.b[M.i(q[0],q[1])]})[0];if(z)M.put('rubble',z[0],z[1],0,{});noise(p.x,p.y,11,'грохот');M.D=M.bfs(H.x,H.y);relight(1)}}
@@ -84,7 +88,9 @@ var use0=use;use=async function(p){var d=!M.base&&dv(p);if(!d){var g=p.goal&&!p.
 // ---------- ступени задания
 function step(){if(!M||!M.steps)return null;for(var i=0;i<M.steps.length;i++)if(!M.steps[i].done())return M.steps[i];return null}
 var or0=okRun;okRun=function(){return M&&M.steps&&M.lv?!step()||or0()&&!M.steps.some(function(s){return s.must&&!s.done()}):or0()};
-window.lvGoal=function(){var esc=function(t){return X(t).replace(/</g,'&lt;')},s=step(),o='';var ix=s?M.steps.indexOf(s):M.steps.length;M.steps.slice(Math.max(0,ix-1),ix).forEach(function(q){o+='<div class="ok">'+esc(q.t)+'</div>'});o+='<div>'+esc(s?s.t:'Уйти: '+(M.lv.out||'дверь'))+'</div>';(M.opts||[]).forEach(function(q){var d=q.done();o+='<div class="'+(d&&!q.keep?'ok':'dim')+'">'+esc((q.keep&&!(q.ok?q.ok():d)?'Не вышло: ':'По желанию: ')+q.t+(q.rw&&(d||!q.keep)?' (+'+q.rw+' ₽)':''))+'</div>'});return o};
+// цель: первые секунды шага видно целиком, потом остаётся одна строка; подробности всегда в карте
+var gk='',gt=0;function brief(t){return t.split(/[.:](?:\s|$)/)[0]}
+window.lvGoal=function(full){var esc=function(t){return X(t).replace(/</g,'&lt;')},s=step(),o='';var K=M.seed+'|'+M.c0.id+'|'+(s?s.t:'-');if(K!=gk){gk=K;gt=performance.now();setTimeout(function(){if(M&&!M.base&&G&&H)UI.hud()},10200)}if(!full&&performance.now()-gt>1e4)return '<div>'+esc(s?s.s||brief(s.t):'Уйти через дверь')+'</div>';var ix=s?M.steps.indexOf(s):M.steps.length;M.steps.slice(Math.max(0,ix-1),ix).forEach(function(q){o+='<div class="ok">'+esc(q.t)+'</div>'});o+='<div>'+esc(s?s.t:'Уйти: '+(M.lv.out||'дверь'))+'</div>';(M.opts||[]).forEach(function(q){var d=q.done();o+='<div class="'+(d&&!q.keep?'ok':'dim')+'">'+esc((q.keep&&!(q.ok?q.ok():d)?'Не вышло: ':'По желанию: ')+q.t+(q.rw&&(d||!q.keep)?' (+'+q.rw+'\u00a0₽)':''))+'</div>'});return o};
 function dev(k,o){return Object.assign({dev:k,hl:0},o||{})}
 
 // ================= ГЛАВА 1: ТИХИЙ ДВОР =================

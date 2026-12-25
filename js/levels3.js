@@ -34,7 +34,7 @@ LV.d1={open:1,reveal:1,wall:'w_metro',wall2:'w_panel',hw:'w_brick',decor:46,out:
 '##.............==================%ooooooo%oooo##',
 '##.B....P......==================%ooooToo%oooo##',
 '##............%==A============A==.ooooooo%ogoo##',
-'##.B...z......%=====O============%oTooooo%oooo##',
+'##.B...z......%=O================%oTooooo%oooo##',
 '##...q......C.%==================%ooooooo+oooo##',
 '##t......x....%=,,A,,,,,@,,,,,Q,=%oouoofo%ooox##',
 '###############=,,,,,,,,,,,,,,,,=###############',
@@ -51,7 +51,7 @@ LV.d1={open:1,reveal:1,wall:'w_metro',wall2:'w_panel',hw:'w_brick',decor:46,out:
  rooms:[[2,23,13,30,'kassa'],[34,23,40,30,'living'],[42,23,45,30,'store'],[20,3,28,6,'kassa','goal'],[4,3,12,6,'store'],[35,2,44,6,'yard',0,1],[1,8,46,9,'yard',0,1],[1,20,46,21,'yard',0,1],[15,22,32,31,'yard','start',1]],
  lights:[[17,21,[1,.76,.44],6,2.2],[29,21,[1,.76,.44],6,2.2],[4,21,[1,.76,.44],5,2.2],[16,8,[1,.76,.44],6,2.2],[31,8,[1,.76,.44],6,2.2],[24,16,[.95,.8,.5],5,1.4],[23,4,[.55,.95,.7],5,1.6],[37,25,[1,.6,.35],7,1.7],[44,26,[.9,.6,.4],4,1.6],[40,4,[.6,.75,1],6,2.4],[8,26,[.6,.75,.95],6,2.4],[8,4,[.8,.7,.5],5,1.6]],
  init:function(M){flood(M);deck(M,20,13,27,16);pats(M,[['promok',[[11,21],[20,21],[20,24],[11,20]]],['promok',[[38,17],[31,18],[30,12],[38,13]]]])},
- steps:function(M){var v=by(M,'V');return[{t:'Перейти реку. Посуху: по дну у западного брода. По воде: пустить её вентилем и пройти по понтонам',go:'Вентиль',p:v,done:function(){return H.y<10||M.goal.done}},{t:'Найти кассу паромщика на том берегу и взять судовой журнал',go:'Касса паромщика',p:M.goal,done:function(){return M.goal.done}}]},
+ steps:function(M){var v=by(M,'V');return[{t:'Перейти реку. Посуху: по дну у западного брода. По воде: пустить её вентилем и пройти по понтонам',go:'Вентиль',p:v,done:function(){return H.y<10||M.goal.done}},{s:'Взять журнал в кассе паромщика',t:'Найти кассу паромщика на том берегу и взять судовой журнал',go:'Касса паромщика',p:M.goal,done:function(){return M.goal.done}}]},
  opts:function(M){var c=by(M,'c');return[{t:'добраться до баржи посреди реки, когда вода высокая',rw:90,done:function(){return c.done}}]},
  onGoal:function(M){L('Журнал у вас. Обратно можно любой дорогой, никто не торопит.','good')}
 };
@@ -113,7 +113,7 @@ LV.d2={open:1,reveal:1,wall:'w_brick',wall2:'w_paper',hw:'w_brick',decor:14,out:
  lights:[[19,15,[1,.8,.5],6,2.2],[28,15,[1,.8,.5],6,2.2],[19,20,[1,.8,.5],6,2.2],[28,20,[1,.8,.5],6,2.2],[9,8,[1,.86,.6],8,1.8],[38,8,[1,.86,.6],8,1.8],[9,26,[1,.86,.6],8,1.8],[38,26,[1,.86,.6],8,1.8],[23,6,[.9,.95,1],7,1.8]],
  init:function(M){pats(M,[['zhilec',[[16,17],[16,24],[26,21],[12,18]]],['zhilec',[[31,18],[31,26],[22,30],[36,17]]]])},
  start:function(M){M.odd=0;M.props.forEach(function(p){if(p.gate)gate(p,0)})},
- steps:function(M){return[{t:'Четыре квартиры обставлены одинаково, но в трёх есть лишняя вещь. Найти все три',go:'',bot:function(){return M.props.filter(function(p){return p.dev=='odd'&&!p.done})[0]},done:function(){return M.odd>=3||M.goal.done}},{t:'Забрать эталонный лист из витрины на севере',go:'Витрина',p:M.goal,done:function(){return M.goal.done}}]},
+ steps:function(M){return[{s:'Найти три лишние вещи',t:'Четыре квартиры обставлены одинаково, но в трёх есть лишняя вещь. Найти все три',go:'',bot:function(){return M.props.filter(function(p){return p.dev=='odd'&&!p.done})[0]},done:function(){return M.odd>=3||M.goal.done}},{t:'Забрать эталонный лист из витрины на севере',go:'Витрина',p:M.goal,done:function(){return M.goal.done}}]},
  opts:function(M){return[]},
  onGoal:function(M){L('Лист у вас. Жильцы сделали вид, что ничего не пропало.','good')}
 };
@@ -169,7 +169,7 @@ LV.d3={open:1,reveal:1,wall:'w_factory',wall2:'w_factory',hw:'w_brick',decor:60,
  start:function(M){TIDE.init(1);M.smp=0;M.goal.hide=1},
  onTide:function(M,h){if(h&&M.smp==1){M.smp=2;setTimeout(function(){if(M&&M.lv===LV.d3&&T.mode!='c'&&!T.over)CH2mid('d3_flooded')},2600)}},
  tick:function(M){if(M.tide&&H.y<10&&!F('m_d3_five'))CH2mid('d3_five')},
- steps:function(M){var a=by(M,'V'),b=by(M,'v');return[{t:'Бассейны полны. Перейти по мосткам к насосной и спустить воду',go:'Сброс',p:b,done:function(){return !M.tide||M.smp>0||M.goal.done}},{t:'Спуститься в восточный бассейн и поставить пробоотборник на дно',go:'Дно бассейна',p:M.props.filter(function(p){return p.dev=='probe'})[0],done:function(){return M.smp>0}},{t:'Пустить воду вентилем впуска',go:'Впуск',p:a,done:function(){return M.smp>1}},{t:'Перейти по мосткам к насосной и спустить воду',go:'Сброс',p:b,done:function(){return M.smp>1&&!M.tide||M.goal.done}},{t:'Забрать пробу со дна',go:'Проба',p:M.goal,done:function(){return M.goal.done}}]},
+ steps:function(M){var a=by(M,'V'),b=by(M,'v');return[{s:'Спустить воду в насосной',t:'Бассейны полны. Перейти по мосткам к насосной и спустить воду',go:'Сброс',p:b,done:function(){return !M.tide||M.smp>0||M.goal.done}},{s:'Поставить пробоотборник на дно',t:'Спуститься в восточный бассейн и поставить пробоотборник на дно',go:'Дно бассейна',p:M.props.filter(function(p){return p.dev=='probe'})[0],done:function(){return M.smp>0}},{t:'Пустить воду вентилем впуска',go:'Впуск',p:a,done:function(){return M.smp>1}},{s:'Спустить воду в насосной',t:'Перейти по мосткам к насосной и спустить воду',go:'Сброс',p:b,done:function(){return M.smp>1&&!M.tide||M.goal.done}},{t:'Забрать пробу со дна',go:'Проба',p:M.goal,done:function(){return M.goal.done}}]},
  opts:function(M){return[]},
  onGoal:function(M){L('Проба у вас. Вода никуда не торопится, вы тоже.','good')}
 };
@@ -281,7 +281,7 @@ LV.d5={open:0,reveal:1,wall:'w_ortos',wall2:'w_ortos',hw:'w_ortos',decor:10,out:
  init:function(M){pats(M,[['inspector',[[10,15],[5,15],[8,19],[8,25]]],['inspector',[[37,11],[43,16],[43,20],[40,24]]],['collector',[[31,14],[24,16],[17,17],[25,21]]]])},
  start:function(M){M.alm=0;var k={duty:'marta',dead:'demin2',free:'lapin'}[CH2.state.marta()];npc(M,k,24,8,{mark:1,meetR:4,meetF:function(u){T.busy++;return CH2.captain().then(function(){T.busy--;if(u.npc){M.units=M.units.filter(function(v){return v!==u});L('Пост у кабинета свободен.','good')}UI.hud()})}})},
  tick:function(M){},
- steps:function(M){return[{t:'Пройти к кабинету на севере этажа: через зимний сад или в обход по отделам',go:'Кабинет',p:M.goal,done:function(){return M.goal.done}}]},
+ steps:function(M){return[{s:'Пройти к кабинету на севере',t:'Пройти к кабинету на севере этажа: через зимний сад или в обход по отделам',go:'Кабинет',p:M.goal,done:function(){return M.goal.done}}]},
  opts:function(M){return[{t:'забрать ключ, ни разу не подняв тревогу',rw:150,keep:1,ok:function(){return !M.alm},done:function(){return M.goal.done&&!M.alm}}]},
  onGoal:function(M){L('Ключ сверки у вас. Инспекторам до него уже нет дела.','good')}
 };
@@ -334,7 +334,7 @@ LV.dfin={open:1,reveal:1,wall:'w_brick',wall2:'w_paper',hw:'w_brick',decor:40,ou
  rooms:[[4,5,11,11,'living'],[37,5,44,11,'living'],[15,6,20,10,'yard',0,1],[28,6,33,10,'yard',0,1],[4,20,9,26,'yard',0,1],[39,20,44,26,'yard',0,1],[21,1,27,12,'yard','goal',1],[18,26,30,36,'yard','start',1]],
  lights:[[13,3,[1,.8,.5],6,2.2],[35,3,[1,.8,.5],6,2.2],[15,17,[1,.8,.5],6,2.2],[33,17,[1,.8,.5],6,2.2],[3,28,[1,.8,.5],6,2.2],[45,28,[1,.8,.5],6,2.2],[7,8,[1,.8,.55],6,1.7],[41,8,[.55,.75,1],6,1.7],[24,3,[1,.95,.85],8,2],[24,18,[.9,.9,1],8,2],[24,30,[.9,.9,1],8,2]],
  start:function(M){var A=npc(M,'col_l',21,6),B=npc(M,'col_r',27,6);A.meetR=B.meetR=8;var f=function(){A.meetF=B.meetF=null;T.busy++;(async function(){if(!F('m_dfin_boss')){await CH2.bossScene();F('m_dfin_boss',1)}var g=F('coreOrtos')||F('coreGiven');if(g&&!F('m_dfin_core'))await CH2mid('dfin_core');if(F('coreOut')){hurt(H,Math.min(12,H.hp-1),null,{raw:1});[A,B].forEach(function(u){u.max=Math.round(u.max*.75);u.hp=Math.min(u.hp,u.max)})}})().then(function(){T.busy--;M.met=1;[A,B].forEach(function(u){u.npc=0;u.team=1;u.seen=1;u.al=1});if(T.mode!='c')startCombat()})};A.meetF=B.meetF=f},
- steps:function(M){return[{t:'Дойти до переплёта в конце корешка',go:'Переплёт',x:24,y:6,done:function(){return !!M.met}},{t:'Развести две колонки дальше пяти клеток друг от друга и справиться с ними',done:function(){return colDone()}},{t:'Повернуть ключ. Как именно, решите у замка',go:'Замок',p:by(M,'Z'),done:function(){return false}}]},
+ steps:function(M){return[{t:'Дойти до переплёта в конце корешка',go:'Переплёт',x:24,y:6,done:function(){return !!M.met}},{s:'Развести колонки и справиться с ними',t:'Развести две колонки дальше пяти клеток друг от друга и справиться с ними',done:function(){return colDone()}},{t:'Повернуть ключ. Как именно, решите у замка',go:'Замок',p:by(M,'Z'),done:function(){return false}}]},
  opts:function(M){return[]}
 };
 var hu3=hurt;hurt=function(t,n,a,o){if(M&&M.lv===LV.dfin&&a&&a.team&&t===H&&F('help61')&&!(o&&o.raw))n=Math.max(1,Math.round(n*.7));var r=hu3.apply(this,[t,n,a,o]);if(M&&M.lv===LV.dfin&&t.e&&t.e.pair&&M.met&&!F('m_dfin_mid')&&t.hp<t.max/2&&!t.dead)setTimeout(function(){if(M&&M.lv===LV.dfin&&!T.over)CH2mid('dfin_mid')},700);return r};

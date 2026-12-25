@@ -1,6 +1,6 @@
-@font-face{font-family:Hand;src:url(../css/f/Neucha-Regular.ttf);font-display:swap}
-@font-face{font-family:Rus;src:url(../css/f/RussoOne-Regular.ttf);font-display:swap}
-@font-face{font-family:Narrow;src:url(../css/f/PTSansNarrow-Bold.ttf);font-weight:100 900;font-display:swap}
+@font-face{font-family:Hand;src:url(../css/f/Neucha-Regular.woff2);font-display:swap}
+@font-face{font-family:Rus;src:url(../css/f/RussoOne-Regular.woff2);font-display:swap}
+@font-face{font-family:Narrow;src:url(../css/f/PTSansNarrow-Bold.woff2);font-weight:100 900;font-display:swap}
 :root{--bg:#0b1114;--bg2:#131c20;--ln:#2b3a40;--am:#f0a23a;--pa:#efe9da;--ink:#14191b;--dim:#93a3a5;--rd:#d8432f;--bar:52px;--W:560px;--fs:16px}
 *{box-sizing:border-box;margin:0}[hidden]{display:none!important}
 html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--pa);font:17px/1.35 Narrow,"PT Sans Narrow",sans-serif}

@@ -1,10 +1,10 @@
-@font-face{font-family:Narrow;src:url(f/PTSansNarrow-Bold.ttf);font-weight:100 900}
-@font-face{font-family:Hand;src:url(f/Neucha-Regular.ttf)}
-@font-face{font-family:Rus;src:url(f/RussoOne-Regular.ttf)}
+@font-face{font-family:Narrow;src:url(f/PTSansNarrow-Bold.woff2);font-weight:100 900}
+@font-face{font-family:Hand;src:url(f/Neucha-Regular.woff2)}
+@font-face{font-family:Rus;src:url(f/RussoOne-Regular.woff2)}
 /* в Russo One нет знака рубля, берём из PT Sans Narrow */
-@font-face{font-family:Rus;src:url(f/PTSansNarrow-Bold.ttf);unicode-range:U+20BD}
-@font-face{font-family:PTS;src:url(f/PT_Sans-Web-Regular.ttf)}
-@font-face{font-family:PTS;src:url(f/PT_Sans-Web-Italic.ttf);font-style:italic}
+@font-face{font-family:Rus;src:url(f/PTSansNarrow-Bold.woff2);unicode-range:U+20BD}
+@font-face{font-family:PTS;src:url(f/PT_Sans-Web-Regular.woff2)}
+@font-face{font-family:PTS;src:url(f/PT_Sans-Web-Italic.woff2);font-style:italic}
 :root{--bg:#0b1114;--bg2:#131c20;--ln:#2b3a40;--tl:#1f5a5e;--tl2:#58b7b0;--am:#f0a23a;--pa:#e9e2d0;--dim:#93a3a5;--rd:#d8432f;--bad:#f07860}
 *{box-sizing:border-box;margin:0}[hidden]{display:none!important}
 html,body{height:100%;overflow:hidden;background:#000;color:var(--pa);font:17px/1.4 PTS,sans-serif;user-select:none;-webkit-user-select:none}
@@ -22,7 +22,7 @@ h1,h2,h3,h4,label{font-family:Narrow;font-weight:700;line-height:1.15}
 #tm{height:14px;background:rgba(11,17,20,.85);border:1px solid var(--ln);position:relative}#tm u{position:absolute;inset:1px auto 1px 1px;max-width:calc(100% - 2px);background:var(--pa);transition:width .3s}
 #tm s{position:absolute;top:0;bottom:0;width:1px;background:var(--bg)}#tm s:nth-of-type(1){left:25%}#tm s:nth-of-type(2){left:50%}#tm s:nth-of-type(3){left:75%}
 #tm.mid u{background:var(--am)}#tm.bad u{background:var(--rd)}#tm.bad{animation:bl 1s infinite}@keyframes bl{50%{border-color:var(--rd);box-shadow:0 0 18px rgba(216,67,47,.5)}}
-.tr{display:flex;justify-content:space-between;font:700 16px Narrow;margin-top:4px}
+.tr{display:flex;justify-content:center;font:700 16px Narrow;margin-top:4px}
 .base #top,.base #mini,.base #bar,.base #order{display:none}
 #order{top:92px;left:50%;transform:translateX(-50%);display:flex;gap:5px}#order div{width:44px;height:50px;position:relative;border-bottom:3px solid var(--tl2);overflow:hidden;background:var(--bg2);opacity:.85;transition:.2s}#order .e{border-color:var(--rd)}#order .cur{transform:scale(1.16);opacity:1;margin:0 4px}#order img{width:100%;height:100%;object-fit:cover;object-position:50% 12%}#order u{position:absolute;left:0;bottom:0;height:3px;background:#fff8}
 #right{top:14px;right:16px;width:216px;display:flex;flex-direction:column;gap:9px;align-items:flex-end;text-align:right}
