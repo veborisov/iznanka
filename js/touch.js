@@ -1,8 +1,6 @@
 'use strict';
 // Телефон: управление пальцем. На ПК файл ничего не делает
 (function(){
-if(location.protocol.indexOf('http')==0){var ml=document.createElement('link');ml.rel='manifest';ml.href='manifest.json';document.head.appendChild(ml)}
-el('gl').addEventListener('webglcontextlost',function(e){e.preventDefault();var d=document.createElement('div');d.id='lost';d.innerHTML='<b>Картинка пропала</b><p>Браузеру не хватило видеопамяти. Закройте лишние вкладки и загрузите игру заново: сохранение дома цело.</p><button class="am">Загрузить заново</button>';d.querySelector('button').onclick=function(){location.reload()};document.body.appendChild(d)});
 if(!MOB)return;
 var B=document.body,SEL=null,PASS=false,q=function(s){return document.querySelector(s)};B.classList.add('touch');
 var TXT={

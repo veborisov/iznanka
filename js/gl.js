@@ -85,6 +85,8 @@ var R=(function(){
   T.addTex=function(n,img,sz){if(tex[n])return;var t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+9);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAX_LEVEL,2);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);tex[n]={t:t,w:sz?sz[0]:img.width,h:sz?sz[1]:img.height}};
+  // видеокарта забыла всё: список того, что было, и чистый лист
+  T.forget=function(){var L=Object.keys(tex);tex={};layerN={};cTex=mTex=fbo=null;nq=0;units=[];return L};
   T.hasTex=function(n){return !!tex[n]};
   T.dropTex=function(n){if(tex[n]){gl.deleteTexture(tex[n].t);delete tex[n]}};
   T.setArray=function(list,S){S=S||512;arr=gl.createTexture();gl.activeTexture(gl.TEXTURE0+8);gl.bindTexture(gl.TEXTURE_2D_ARRAY,arr);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texStorage3D(gl.TEXTURE_2D_ARRAY,8,gl.RGBA8,S,S,list.length);

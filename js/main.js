@@ -4,7 +4,8 @@ Object.keys(CON).forEach(function(k){CON[k].id=k});
 var FLOORS=['f_parquet','f_lino','f_kitchen','f_asphalt','f_grass','f_dirt','f_concrete','f_metal','f_hosp','f_paving','f_marble','f_carpet'],WALLS=['w_paper','w_stair','w_brick','w_panel','w_archive','w_factory','w_hospital','w_metro','w_ortos','w_door','w_doorm'];
 // ---------- загрузка: <script> вместо fetch, чтобы работало с file://
 var _at={},_ab={};
-function script(src){return new Promise(function(r,j){var s=document.createElement('script');s.src=src;s.onload=function(){s.remove();r()};s.onerror=function(){s.remove();j(Error('Не загрузился файл '+src))};document.head.appendChild(s)})}
+function script(src,n){return script1(src).catch(function(e){n=n||0;if(n>=2||location.protocol=='file:'||navigator.onLine===false)throw e;return new Promise(function(r){setTimeout(r,900+n*2200)}).then(function(){return script(src,n+1)})})}
+function script1(src){return new Promise(function(r,j){var s=document.createElement('script');s.src=src;s.onload=function(){s.remove();r()};s.onerror=function(){s.remove();j(Error('Не загрузился файл '+src))};document.head.appendChild(s)})}
 function ATLIN(n,j,uri,sz){ATL[n]=j;var im=new Image();im.onload=function(){window.NODRAW||R.addTex(n,im,sz);if(n=='props')propMask(im,sz);if(sz){im.onload=im.onerror=null;im.src='data:,'}_ab[n]&&_ab[n]();delete _ab[n]};im.onerror=function(){console.error('атлас '+n);_ab[n]&&_ab[n]()};im.src=uri}
 function atlas(n){if(R.hasTex(n)||window.NODRAW&&ATL[n])return Promise.resolve();if(_at[n])return _at[n];return _at[n]=new Promise(function(r,j){_ab[n]=function(){delete _at[n];r()};(MOB&&n!='litter'?script('data/m/a_'+n+'.js').catch(function(){return script('data/a_'+n+'.js')}):script('data/a_'+n+'.js')).catch(function(e){delete _at[n];delete _ab[n];console.error(e.message);r()})})}
 // уменьшенный силуэт предметов: нажатие ловится по картинке, а не по рамке
@@ -14,16 +15,23 @@ function heroAtl(){var p=G.sex=='f'?'v_':'w_',L=[heroLook()];G.eq.w.forEach(func
 function needHero(){return atlases(heroAtl())}
 function im(src){return new Promise(function(r){var i=new Image();i.onload=function(){r(i)};i.onerror=function(){r(null)};i.src=src})}
 async function boot(){
- function pr(k){el('bootb').style.width=k*100+'%';el('bootp').textContent='Загрузка '+Math.round(k*100)+' %'}
  var cv=el('gl');if(!R.init(cv)){el('berr').textContent='Браузер не дал игре WebGL 2. Включите аппаратное ускорение в настройках браузера или откройте игру в свежем Edge или Chrome.';return}
  document.title=GAME.title;document.querySelector('.logo').textContent=GAME.title;document.querySelector('.sub').textContent=GAME.subtitle;el('ver').textContent='Версия '+GAME.version+' · '+GAME.date;document.querySelector('#boot b').textContent=GAME.title;
- // всё нужное качается и распаковывается разом, порядок слоёв текстур сохраняется
- resize();window.TEX={};var pA=atlas('props'),pS=script('data/'+SND.dir+'sfx.js').catch(function(){});try{await script('data/tex.js')}catch(e){}pr(.3);
- var L=[],S=MOB?384:512,TN=FLOORS.concat(WALLS),dn=0,TI=window.NODRAW?[]:await Promise.all(TN.map(function(n){return TEX[n]?im(TEX[n]).then(function(i){pr(.3+.3*(++dn)/TN.length);return i}):null}));if(!window.NODRAW)for(var k=0;k<TN.length;k++){var n=TN[k],i=TI[k];var c=document.createElement('canvas');c.width=c.height=S;var x=c.getContext('2d');if(i)x.drawImage(i,0,0,S,S);else{x.fillStyle=n[0]=='f'?'#8a7f6c':'#7d8a86';x.fillRect(0,0,S,S)}L.push([n,c])}
- window.NODRAW||R.setArray(L,S);TEX=null;pr(.7);await pA;pr(.9);await pS;pr(1);
- // титул открывается сразу целиком: шрифты и картина уже здесь
+ // меню открывается сразу; текстуры, предметы и звуки догружаются, пока игрок читает (core)
+ resize();CORE=core1();CORE.catch(function(){CORE=null});
+ // титул открывается целиком: шрифты и картина уже здесь
  await Promise.race([Promise.all([UI.pics(['img/title.webp','img/b/choice.webp','img/p/gleb.webp','img/p/kira.webp'])].concat(document.fonts?['Narrow','Hand','Rus','PTS'].map(function(f){return document.fonts.load('17px '+f,'Ая₽').catch(function(){})}):[])),wait(3000)]);
- el('boot').hidden=true;requestAnimationFrame(loop);toTitle();window.READY=1;setTimeout(warm,400)}
+ el('boot').hidden=true;requestAnimationFrame(loop);toTitle();
+ SFXP=core().catch(function(e){console.error('загрузка: '+e.message)}).then(function(){return script('data/'+SND.dir+'sfx.js')}).catch(function(){});await core();var hv=!M&&!LAUNCH&&load();if(hv&&!window.NODRAW)atlas(heroLook(hv));await SFXP;window.READY=1;setTimeout(warm,400)}
+var CORE=null,COREK=0,SFXP=null;
+function core(){return CORE||(CORE=core1().catch(function(e){CORE=null;throw e}))}
+async function texArr(pr){var L=[],S=MOB?384:512,TN=FLOORS.concat(WALLS),dn=0;window.TEX={};try{await script('data/tex.js')}catch(e){}pr(.6);var TI=await Promise.all(TN.map(function(n){return TEX[n]?im(TEX[n]).then(function(i){pr(.6+.3*(++dn)/TN.length);return i}):null}));
+ for(var k=0;k<TN.length;k++){var n=TN[k],i=TI[k],c=document.createElement('canvas');c.width=c.height=S;var x=c.getContext('2d');if(i)x.drawImage(i,0,0,S,S);else{x.fillStyle=n[0]=='f'?'#8a7f6c':'#7d8a86';x.fillRect(0,0,S,S)}L.push([n,c])}
+ R.setArray(L,S);TEX=null;L.forEach(function(a){a[1].width=a[1].height=0})}
+async function core1(){function pr(k){COREK=k;bar()}await Promise.all([atlas('props').then(function(){pr(Math.max(COREK,.3))}),window.NODRAW?0:texArr(pr)]);if(!ATL.props)throw Error('нет предметов');pr(1)}
+function bar(){el('bootb').style.width=COREK*100+'%';el('bootp').textContent='Загрузка '+Math.round(COREK*100)+' %'}
+// перед самой игрой: если ещё не догрузилось — та же полоса; нет сети — объяснить и дать повторить
+async function ready(){if(COREK>=1)return;var B=el('boot');el('berr').textContent='';bar();B.hidden=false;for(;;){try{await core();break}catch(e){await new Promise(function(r){el('berr').innerHTML='Не получилось загрузить игру: похоже, пропала связь. <button class="am">Попробовать ещё раз</button>';el('berr').querySelector('button').onclick=function(){el('berr').textContent='';r()}})}}B.hidden=true}
 function dollPics(s){var L=['a0','a1','a2'];Object.keys(IT).forEach(function(k){var t=IT[k];if(t.set&&/^(head|hands|back|legs|feet)$/.test(t.sl))L.push(t.set+'_'+t.sl)});return L.map(function(n){return 'img/doll/'+s+'_'+n+'.webp'})}
 function warm(){var I=function(d,L){return L.map(function(n){return 'img/'+d+'/'+n+'.webp'})},P=[],B=['choice'];Object.keys(CH).forEach(function(k){var p='';try{p=CH[k].p}catch(e){}if(p&&p.indexOf('{')<0)P.push(p)});Object.keys(CON).forEach(function(k){if(CON[k].bg)B.push(CON[k].bg)});
  var s=load()?(load().sex=='f'?'f':'m'):'';var D=s?dollPics(s):[];
@@ -33,7 +41,7 @@ function resize(){DPR=Math.min(2,Math.max(.6,(window.devicePixelRatio||1)*dprK))
 addEventListener('resize',resize);
 // ---------- кадр
 var ltF=0,hvK='';
-function loop(now){requestAnimationFrame(loop);if(document.hidden)return;var ms=now-ltF;ltF=now;if(M&&ms<200){slow=slow*.98+ms*.02;if(slow>30&&dprK>.6&&!FAST){dprK*=.8;slow=16;fast=0;resize()}else if(dprK<1&&slow<18.5&&T.mode!='c'){if(++fast>600){fast=-1800;dprK=Math.min(1,dprK*1.25);resize()}}else if(fast>0)fast=0}
+function loop(now){requestAnimationFrame(loop);if(document.hidden||window.GLOST)return;var ms=now-ltF;ltF=now;if(M&&ms<200){slow=slow*.98+ms*.02;if(slow>30&&dprK>.6&&!FAST){dprK*=.8;slow=16;fast=0;resize()}else if(dprK<1&&slow<18.5&&T.mode!='c'){if(++fast>600){fast=-1800;dprK=Math.min(1,dprK*1.25);resize()}}else if(fast>0)fast=0}
  if(!M||!H||!el('title').hidden)return;
  var g=V.glT?1-(now-V.glT)/900:0;R.glitch=Math.max(0,g);
  R.flash=V.flashT?Math.max(0,1-(now-V.flashT)/500):0;R.sat=H.hp<H.max*.3?.55:1;
@@ -192,11 +200,11 @@ function toTitle(){if(M&&(!M.base||T.busy||T.dlg)){location.reload();return}T.ov
 el('bnew').onclick=function(){SND.un();SND.play('click');UI.lock(350);el('tmain').hidden=true;el('choice').hidden=false;el('wipe').hidden=!load()};el('cback').onclick=function(){UI.lock(350);el('choice').hidden=true;el('tmain').hidden=false};
 el('bset').onclick=function(){SND.un();if(!G)G=newGame();UI.opt=false;UI.open('help')};el('bopt').onclick=function(){SND.un();if(!G)G=newGame();UI.open('menu')};
 var LAUNCH=0;async function once(f){if(LAUNCH)return;LAUNCH=1;try{await f()}finally{LAUNCH=0}}
-el('bcont').onclick=function(){SND.un();once(function(){SND.play('click');G=load();warm();return cont()})};
+el('bcont').onclick=function(){SND.un();once(async function(){SND.play('click');G=load();warm();await ready();return cont()})};
 async function cont(){if(G.step=='t0')return begin();G.hp=G.hp||hpMax();await UI.fade(1);if(G.flags.homeTalk)return home1();toBase()}
 document.querySelectorAll('[data-sex]').forEach(function(b){b.onclick=function(){SND.un();once(function(){SND.play('click');return newRun(b.dataset.sex)})}});
 function newRun(s){G=newGame();G.sex=s;UI.warm(dollPics(s));return begin()}
-async function begin(){await UI.fade(1);UI.title(false);SND.music('layer');if(MOB)atlas(heroLook());var p=UI.cine(INTRO);await UI.fade(0);await p;await startRun(CON.t0)}
+async function begin(){await UI.fade(1);UI.title(false);SND.music('layer');var pre=heroLook();core().then(function(){return atlas(pre)}).then(function(){return atlas('nabrosok')}).catch(function(){});var p=UI.cine(INTRO);await UI.fade(0);await p;await ready();await startRun(CON.t0)}
 // ---------- клавиши и кнопки
 function key(k){if(k=='Escape'){if(V.aim){V.aim=null;V.aoe=null;return}if(UI.win())UI.close();else if(M&&!UI.busy())UI.open('menu');return}
  if(UI.win()){if({KeyI:'inv',KeyK:'perks',KeyJ:'log',KeyM:'map'}[k]==UI.win())UI.close();return}if(!M||UI.busy())return;
@@ -212,6 +220,6 @@ el('dlg').addEventListener('click',function(e){SND.un();var b=e.target.closest('
 el('hud').addEventListener('click',function(e){var b=e.target.closest('[data-k]');if(b){SND.play('ui');b.blur&&b.blur();key(b.dataset.k);return}var s=e.target.closest('.slot');if(s){var n=+s.id[1];key('Digit'+(s.id[0]=='w'?n+1:n+3))}});
 addEventListener('beforeunload',function(){if(G&&M&&M.base&&G.step!='t0')save()});
 addEventListener('error',function(e){(window.ERR=window.ERR||[]).push(String(e.message)+' '+(e.filename||'').split('/').pop()+':'+e.lineno+':'+e.colno)});addEventListener('unhandledrejection',function(e){(window.ERR=window.ERR||[]).push('promise '+(e.reason&&e.reason.stack||e.reason))});
-boot();
+boot().catch(function(e){console.error('загрузка: '+e.message)});
 
 addEventListener('error',function(e){var t=e.target;if(t&&t.tagName=='IMG'&&t.getAttribute('src'))t.style.visibility='hidden'},true);addEventListener('load',function(e){var t=e.target;if(t&&t.tagName=='IMG')t.style.visibility=''},true);

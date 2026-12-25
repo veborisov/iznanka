@@ -23,7 +23,7 @@ function impOn(k){return !!(G.imps[k]&&!G.impOff&&!(M&&M.rule=='dark'))}
 function curW(){var i=G.eq.w[G.eq.cur];return i||null}
 function wdef(u){if(u===H){var i=curW();return i?(window.GEAR?GEAR.wd(i):IT[i.id]):IT.fists}return u.wd}
 function heroArm(){var a=G.eq.a;return (a?IT[a.id].arm:0)+(impOn('shell')?3:0)+gx('arm')}
-function heroLook(){var a=G.eq.a,l=a?IT[a.id].lk:'hero';return G.sex=='f'?l.replace('hero','hera'):l}
+function heroLook(g){g=g||G;var a=g.eq.a,l=a?IT[a.id].lk:'hero';return g.sex=='f'?l.replace('hero','hera'):l}
 function price(i){var t=IT[i.id];return Math.max(1,Math.round((t.price||0)*(i.rr==3?2.4:i.rr==2?1.5:1)*(1+.12*(i.up||0))*i.q))}
 function gainXp(n){n=Math.round(n*(1+gx('xp')/100));G.xp+=n;while(G.xp>=XPL(G.lvl)){G.xp-=XPL(G.lvl);G.lvl++;G.pts++;if(H){H.max=hpMax();H.hp=Math.min(H.max,H.hp+12)}UI.toast&&UI.toast('Уровень '+G.lvl+'. Можно взять умение (K)','lvl');SND.play('level')}}
 // настройки живут отдельно от сохранения: их не сбрасывает новая игра
@@ -31,12 +31,19 @@ var OPT;
 function optTo(g){if(OPT){g.vol={m:OPT.vol.m,s:OPT.vol.s,a:OPT.vol.a};['noshake','notut','tap1'].forEach(function(k){g[k]=OPT[k]})}return g}
 function optSave(){OPT={vol:{m:G.vol.m,s:G.vol.s,a:G.vol.a==null?.7:G.vol.a},noshake:G.noshake?1:0,notut:G.notut?1:0,tap1:G.tap1?1:0};try{localStorage.setItem('iznanka_opt',JSON.stringify(OPT))}catch(e){}}
 function optLoad(){var o=null;try{o=JSON.parse(localStorage.getItem('iznanka_opt'))}catch(e){}if(!o||!o.vol)o=load()||{};var v=o.vol||{};OPT={vol:{m:v.m>=0?+v.m:.5,s:v.s>=0?+v.s:.8,a:v.a>=0?+v.a:.7},noshake:o.noshake?1:0,notut:o.notut?1:0,tap1:o.tap1?1:0}}
-function save(slot,force){if(!G||M&&!M.base&&!slot&&!force)return;G.stats.time+=(Date.now()-G.t0)/1000;G.t0=Date.now();try{localStorage.setItem(GAME.saveKey+(slot||''),JSON.stringify(G))}catch(e){}}
+function save(slot,force){if(!G||M&&!M.base&&!slot&&!force)return;G.stats.time+=(Date.now()-G.t0)/1000;G.t0=Date.now();keep(slot,JSON.stringify(G))}
 // финал пройден: отдельный флаг, «Новая игра» его не стирает; открывает вторую часть комикса
 function finMark(e){try{if(e||!localStorage.getItem('iznanka_fin'))localStorage.setItem('iznanka_fin',e||'1')}catch(x){}}
 // старые сохранения: вещи Эха возвращаются в шкаф, импланты включены, заказы раздаются заново
 function calmSave(s){var ok=function(i){return i&&IT[i.id]};s.stash=(s.stash||[]).filter(ok);s.inv=(s.inv||[]).filter(ok);if(!ok(s.eq.a))s.eq.a=null;s.eq.w=[0,1].map(function(k){return ok(s.eq.w[k])?s.eq.w[k]:null});if(s.eq.g)Object.keys(s.eq.g).forEach(function(k){if(!ok(s.eq.g[k]))s.eq.g[k]=null});if(s.echo){s.stash=(s.stash||[]).concat(s.echo);s.echo=null}s.impOff=0;s.sf=null;if(s.offers)s.offers.forEach(function(o){if(o.k=='kills')o.k='pick'});(s.stash||[]).concat(s.inv||[],s.eq.w,[s.eq.a]).forEach(function(i){if(i&&i.dur!=null)i.dur=100})}
-function load(){try{var s=JSON.parse(localStorage.getItem(GAME.saveKey));if(s&&s.v==1){if(s.step=='end')finMark();calmSave(s);s.t0=Date.now();return optTo(s)}}catch(e){}return null}
+// запись с проверкой; раз в пять минут прежнее целое сохранение уходит в запасное. STALE — игру продолжили в другой вкладке, старая её не затирает
+var STALE=0,bakT=0,saveBad=0;
+function keep(slot,s){var K=GAME.saveKey,ok=0;if(window.STALE)return 0;if(!slot&&Date.now()-bakT>3e5)try{var o=localStorage.getItem(K);if(good(o)){localStorage.setItem(K+'_b',o);bakT=Date.now()}}catch(e){}
+ for(var k=0;k<2&&!ok;k++)try{localStorage.setItem(K+(slot||''),s);ok=localStorage.getItem(K+(slot||''))===s}catch(e){try{localStorage.removeItem(K+'_b')}catch(x){}}
+ if(ok)saveBad=0;else if(!slot&&!saveBad){saveBad=1;window.UI&&UI.toast&&UI.toast('Сохранение не записалось: у браузера нет места или закрыта память. Сделайте копию: меню → «Копия сохранения»','bad')}return ok}
+function good(t){try{var s=JSON.parse(t);return s&&s.v==1&&s.eq&&s.flags?s:null}catch(e){return null}}
+function raw(){var K=GAME.saveKey,t=null;try{t=localStorage.getItem(K);if(t!=null&&!good(t)){var b=localStorage.getItem(K+'_b');if(good(b)){console.warn('сохранение испорчено, взято запасное');return b}}}catch(e){}return t}
+function load(){try{var s=JSON.parse(raw());if(s&&s.v==1){if(s.step=='end')finMark();calmSave(s);s.t0=Date.now();return optTo(s)}}catch(e){}return null}
 optLoad();
 // ---------- линии и обзор
 function opq(x,y){return !M.in(x,y)||M.o[y*M.w+x]}
