@@ -56,7 +56,7 @@ var SND=(function(){var S={},NA=/[?&]noogg=1/.test(location.search)||!new Audio(
  function scene(){if(!ac||FAST||document.hidden)return;if(md&&M&&!M.base&&T.mode=='c'&&cur!='boss'&&cur!='final'&&battle()=='boss')S.music('boss');var o=el('title').hidden?S.bed():{},k=JSON.stringify(o),n=performance.now();if(k!=key){key=k;S.loop(o)}
   if(!M||T.mode=='c'||T.dlg||!el('title').hidden){nx=Math.max(nx,n+6000);return}if(!nx){nx=n+9000;return}if(n<nx)return;nx=n+14e3+Math.random()*22e3;
   var L=(SPOT[here()]||[]).filter(function(q){return window.SFX&&SFX[q]}),i=L[Math.random()*L.length|0];if(!i)return;if(i==ls&&L.length>1)i=L[(L.indexOf(i)+1)%L.length];ls=i;if(i=='s_tick')for(var t=0;t<4;t++)setTimeout(spot,t*1000,i,.5);else spot(i,.3+Math.random()*.2)}
- S.scene=scene;S.state=function(){return{ctx:ac&&ac.state,loops:Object.keys(loops).filter(function(k){return loops[k].s.buffer}),cur:cur,want:want,buf:Object.keys(buf).length}};
+ S.tone=function(f,d){if(ac)try{tone(f,f,d||.4,.12,"triangle",0)}catch(e){}};S.scene=scene;S.state=function(){return{ctx:ac&&ac.state,loops:Object.keys(loops).filter(function(k){return loops[k].s.buffer}),cur:cur,want:want,buf:Object.keys(buf).length}};
  // поверхность под ногами
  var FL={f_grass:'grass',f_dirt:'dirt',f_parquet:'wood',f_metal:'metal',f_carpet:'soft',f_hosp:'tile',f_kitchen:'tile',f_marble:'tile'};
  S.surf=function(i){return'step_'+(M.pud&&M.pud[i]?'wet':FL[M.f[i]]||'hard')};
