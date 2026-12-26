@@ -105,3 +105,4 @@ h1,h2,h3,h4,label{font-family:Narrow;font-weight:700;line-height:1.15}
 body.off #win{z-index:30}
 
 #ver{position:absolute;right:calc(10px + env(safe-area-inset-right));bottom:calc(6px + env(safe-area-inset-bottom));font:14px Narrow;color:#fff9;text-shadow:0 1px 3px #000;pointer-events:none}
+#ver.old{bottom:auto;top:calc(6px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));color:#fff;background:#0009;padding:4px 8px}

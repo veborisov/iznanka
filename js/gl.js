@@ -2,7 +2,7 @@
 'use strict';
 var TW=64,TH=32,ZK=78.4;
 var R=(function(){
-  var cv,gl,prog,post,vao,vbo,ibo,MAXQ=9000,buf=new Float32Array(MAXQ*4*12),nq=0,units=[],tex={},arr=null,layerN={},fbo,cTex,mTex,fw=0,fh=0,U={},P={};
+  var cv,gl,prog,post,vao,vbo,ibo,MAXQ=9000,buf=new Float32Array(MAXQ*4*12),nq=0,units=[],tex={},arr=null,blank=null,layerN={},fbo,cTex,mTex,fw=0,fh=0,U={},P={};
   var T={W:0,H:0,cam:{x:0,y:0,z:1},paper:[.5,.55,.6],shake:0,glitch:0,flash:0,flashCol:[1,1,1],erase:0,time:0,vig:.55,inkworld:1,sat:1};
   var VS=`#version 300 es
   layout(location=0)in vec2 p;layout(location=1)in vec2 uv;layout(location=2)in vec2 t;layout(location=3)in vec3 l;layout(location=4)in vec3 e;
@@ -81,6 +81,7 @@ var R=(function(){
     [[0,2,0],[1,2,2],[2,2,4],[3,3,6],[4,3,9]].forEach(function(a){gl.enableVertexAttribArray(a[0]);gl.vertexAttribPointer(a[0],a[1],gl.FLOAT,false,48,a[2]*4)});
     var ix=new Uint16Array(MAXQ*6);for(var i=0;i<MAXQ;i++){var o=i*4;ix.set([o,o+1,o+2,o,o+2,o+3],i*6)}
     ibo=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ix,gl.STATIC_DRAW);gl.bindVertexArray(null);
+    blank=gl.createTexture();gl.activeTexture(gl.TEXTURE0+9);gl.bindTexture(gl.TEXTURE_2D,blank);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
     T.gl=gl;return true};
   T.addTex=function(n,img,sz){if(tex[n])return;var t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+9);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAX_LEVEL,2);
@@ -98,6 +99,8 @@ var R=(function(){
     cTex=mk();mTex=mk();fbo=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,cTex,0);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT1,gl.TEXTURE_2D,mTex,0);gl.drawBuffers([gl.COLOR_ATTACHMENT0,gl.COLOR_ATTACHMENT1]);gl.bindFramebuffer(gl.FRAMEBUFFER,null)};
   T.begin=function(ink,voidc){nq=0;units=[];gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.viewport(0,0,T.W,T.H);gl.clearBufferfv(gl.COLOR,0,ink?(T.ink0?[.8,.8,.8,1]:[0,0,0,1]):voidc.concat(1));gl.clearBufferfv(gl.COLOR,1,[ink?1:0,0,0,1]);
     gl.useProgram(prog);gl.uniform4f(U.cam,T.cam.x+T.sx|0,T.cam.y+T.sy|0,T.cam.z,0);gl.uniform2f(U.vp,T.W,T.H);for(var i=0;i<7;i++)gl.uniform1i(U['s'+i],i);gl.uniform1i(U.sa,8);gl.uniform1f(U.wet,T.wet||0);gl.activeTexture(gl.TEXTURE0+8);gl.bindTexture(gl.TEXTURE_2D_ARRAY,arr);
+    // в ячейках 0 и 1 после T.end лежит сам кадр: рисовать в него и читать его нельзя, Safari такой вызов отбрасывает
+    for(i=0;i<2;i++){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,blank)}
     gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);T.quads=0;T.calls=0};
   function flush(){if(!nq)return;for(var i=0;i<units.length;i++){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,tex[units[i]].t)}
     gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferSubData(gl.ARRAY_BUFFER,0,buf,0,nq*48);gl.drawElements(gl.TRIANGLES,nq*6,gl.UNSIGNED_SHORT,0);T.quads+=nq;T.calls++;nq=0;units=[]}

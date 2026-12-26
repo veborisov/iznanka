@@ -167,18 +167,22 @@ var tk0=talk;talk=async function(k){if(!M||!M.base||window.FAST)return tk0.apply
  if(!quest&&ready(k).length){await deliver(k);return}
  var r=await tk0.apply(this,arguments);if(quest||!M||!M.base||M.over||!giftOk(k)||!settled())return r;
  if(await ask(['Подарить что-нибудь из слоя','До встречи'])==0){U.open('gift',k)}return r};
-var tb0=toBase;toBase=async function(){if(G&&G.tea&&G.tea.r)G.tea=null;GE.dirty();var r=await tb0.apply(this,arguments);btns();if(G&&M&&M.base&&!T.busy)owed();if(M&&M.base&&settled()&&!T.busy&&!window.FAST)U.tut('cozy');return r};
+var tb0=toBase;toBase=async function(){if(G&&G.tea&&G.tea.r)G.tea=null;GE.dirty();var r=await tb0.apply(this,arguments);btns();if(G&&M&&M.base&&!T.busy)owed();if(G&&G.trio&&M&&M.base&&settled()&&!T.busy&&!window.FAST){await say(null,'Соседи ждали вас с вылазки и не разошлись. Возьмите одно.');await trioHome()}if(M&&M.base&&settled()&&!T.busy&&!window.FAST)U.tut('cozy');return r};
 var sr0=startRun;startRun=async function(){if(!T.starting&&G&&G.tea)G.tea.r=1;var r=await sr0.apply(this,arguments);btns();if(G&&G.tea&&G.tea.r&&M&&!M.base)U.toast('Чай с собой: '+low(fxs(TEA[G.tea.k].fx)),'good');return r};
 var bd0=W.board;W.board=function(){bd0();if(!settled())return;var p=document.createElement('p');p.className='note';p.innerHTML=G.tea?'Чай налит: '+esc(low(TEA[G.tea.k].n))+'. '+esc(fxs(TEA[G.tea.k].fx))+'.':'Чай ещё не налит. Чайник на кухне: кружка помогает всю вылазку.';el('wb').appendChild(p)};
 
 // ---------- одно из трёх
 function offers3(){var L=[['lukich','Капля на дорожку','fixage',2],['asya','Горсть деталей','parts',6],['tikhon','Вещь с прилавка','gear',2]];if(npcHere('vera'))L.push(['vera','Из шкафчика','medkit',1]);if(npcHere('rita'))L.push(['rita','Чтобы не скучали','frag',2]);if(npcHere('marta'))L.push(['marta','Со старой службы',pick(Math.random,GE.DIDS),1]);
  L=L.filter(function(x){return npcHere(x[0])}).sort(function(){return Math.random()-.5}).slice(0,3);return L.map(function(x){var i=x[2]=='gear'?GE.mk(anyG(),2):newItem(x[2],x[3]);if(x[2]=='gear')i.fixd=1;return {k:x[0],t:x[1],i:i}})}
-var rs0=U.result;U.result=function(ok,why){var p=rs0.apply(this,arguments);if(window.FAST||!ok||why!='Вылазка удалась'||!settled())return p;var O=offers3(),rk=el('rok');if(!O.length||!rk)return p;
+var rs0=U.result;U.result=function(ok,why){var p=rs0.apply(this,arguments);if(window.FAST||!ok||why!='Вылазка удалась'||!settled())return p;var O=offers3(),rk=el('rok');if(!O.length||!rk)return p;G.trio=O;
  var d=document.createElement('div'),got=0,ask1=0;d.className='trio';d.innerHTML='<h3>Соседи встречают. Возьмите одно</h3><div>'+O.map(function(o,n){var t=IT[o.i.id];return '<button data-n="'+n+'">'+port(o.k)+'<span><b>'+esc(t.n)+(o.i.q>1?' ×'+o.i.q:'')+'</b><small>'+esc(t.fx?fxs(GE.own(o.i)):t.d)+'</small><em>'+esc(CH[o.k].n)+'</em></span>'+img(ic(o.i.id),'ti')+'</button>'}).join('')+'</div>';rk.before(d);U.soft(d);
- d.onclick=function(v){var c=v.target.closest('button');if(!c||got)return;got=1;var o=O[+c.dataset.n];put1(o.i);SND.play('find');d.classList.add('done');c.classList.add('on');d.querySelector('h3').textContent='Ваше: '+X(IT[o.i.id].n);save('',1)};
+ d.onclick=function(v){var c=v.target.closest('button');if(!c||got)return;got=1;var o=O[+c.dataset.n];G.trio=null;put1(o.i);SND.play('find');d.classList.add('done');c.classList.add('on');d.querySelector('h3').textContent='Ваше: '+X(IT[o.i.id].n);save('',1)};
  // дверь домой не закрывает выбор случайно: первое нажатие напоминает
- rk.addEventListener('click',function(e){if(got||ask1)return;ask1=1;e.stopImmediatePropagation();d.classList.add('call');d.querySelector('h3').textContent='Сначала возьмите одно. Или уходите так, никто не обидится';d.scrollIntoView&&d.scrollIntoView({block:'nearest'})},true);return p};
+ rk.addEventListener('click',function(e){if(got)return;if(ask1){G.trio=null;return}ask1=1;e.stopImmediatePropagation();d.classList.add('call');d.querySelector('h3').textContent='Сначала возьмите одно. Или уходите так, никто не обидится';d.scrollIntoView&&d.scrollIntoView({block:'nearest'})},true);return p};
+
+// закрыли игру прямо на итогах: соседи предложат то же самое дома
+async function trioHome(){var O=(G.trio||[]).filter(function(o){return o&&CH[o.k]&&o.i&&IT[o.i.id]});if(!O.length){G.trio=null;return}
+ T.busy++;try{var a=await ask(O.map(function(o){return CH[o.k].n+': '+low(IT[o.i.id].n)+(o.i.q>1?' ×'+o.i.q:'')}).concat('Спасибо, ничего не нужно'));G.trio=null;if(O[a]){put1(O[a].i);SND.play('find');U.toast('Получено: '+IT[O[a].i.id].n,'good')}}finally{T.busy=Math.max(0,T.busy-1)}save()}
 
 // ---------- кнопки и клавиши
 function btns(){var on=!!(G&&G.flags&&G.flags.cam);['bcam','ncam'].forEach(function(i){var e=el(i);if(e)e.hidden=!on})}
