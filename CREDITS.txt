@@ -51,6 +51,6 @@ Z-Image Turbo (Alibaba, Apache 2.0).
 Музыка, в том числе боевые мелодии (двор, цеха, холодные места,
 хозяева слоёв): ACE-Step 1.5 (MIT).
 Лица хозяев закрытых слоёв: Z-Image Turbo (Alibaba, Apache 2.0).
-Комикс, обе части (папка comic): панели нарисованы моделью Qwen Image 2.1
-(Alibaba, лицензия Qwen Research License, только некоммерческое
-использование), чёткость поднята моделью SeedVR2 (ByteDance, Apache 2.0).
+Комикс, обе части (папка comic): панели нарисованы моделями
+Qwen-Image-Edit 2511 и Z-Image Turbo (Alibaba, Apache 2.0), чёткость
+поднята моделью SeedVR2 (ByteDance, Apache 2.0).
