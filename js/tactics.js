@@ -4,8 +4,8 @@ var PMUL=1.5,DIR8={};DIRV.forEach(function(v,k){DIR8[v[0]+','+v[1]]=k});
 function dirTo(a,t){var dx=t.x-a.x,dy=t.y-a.y,b=0,m=-9;for(var k=0;k<8;k++){var v=DIRV[k],q=(dx*v[0]+dy*v[1])/Math.hypot(v[0],v[1]);if(q>m){m=q;b=k}}return b}
 function hAt(x,y){return M&&M.hz&&M.in(x,y)?M.hz[y*M.w+x]:0}
 // ---------- точный урон: один выстрел, целый залп
-function shots(a,o){var w=wdef(a);if(w.melee)return 1;if(a===H){var it=curW();return Math.min(o&&o.burst?w.burst+(G.perks.s4?1:0):1,it&&w.mag?it.am:1)}return w.burst||1}
-function exact(a,t,o){if(a.fake)return 0;var w=wdef(a),p=hitCh(a,t,o).p,R=dmgRange(a,t,o);if(p<15)return 0;return Math.max(1,Math.round((R[0]+R[1])/2*(1+(w.crit||5)*.006)*p/100*(t.open&&(a===H||a.ally)?1.5:1)))}
+function shots(a,o){var w=wdef(a);if(w.melee)return 1;if(a===H){var it=curW();return Math.min(o&&o.burst?w.burst+(SH.perks.s4?1:0):1,it&&w.mag?it.am:1)}return w.burst||1}
+function exact(a,t,o){if(a.fake)return 0;var w=wdef(a),p=hitCh(a,t,o).p,R=dmgRange(a,t,o);if(p<15)return 0;return Math.max(1,Math.round((R[0]+R[1])/2*(1+(w.crit||5)*.006)*p/100*(t.open&&ownerSide(a)?1.5:1)))}
 function volley(a,t,o){return exact(a,t,o)*Math.max(1,shots(a,o))}
 // ---------- замахи
 function planCells(u){var p=u.plan,C=[],Z={},k,x,y,v;if(!p||u.dead)return C;
@@ -54,8 +54,8 @@ async function strike(u){u.open=0;var C=planCells(u),p=u.plan,w=wdef(u),A=ATL[u.
  if(u.k=='lastik'&&u.e.eat&&V0.length){L('Ластик оставляет белый след.','dim')}
  if(window.PROPHIT)C.forEach(function(c){PROPHIT(c[0],c[1],u,gun)});
  u.supp=Math.max(0,(u.supp||0)-1);if(pr)await pr;if(see)await wait(60);u.aimT=0;V.cam.fol=null;UI.hud()}
-async function land(u,t,d,w){if(t.dead)return;if(t.fake){hurt(t,99,u);return}SND.play('hit_'+(t.e?t.e.sn:'human'),.8);fxBlood(t,t.e?t.e.sn:'human');if(t.at!='lastik')play(t,'hit');var arm=t===H&&G.eq.a;t.lp='torso';var h=t.hp;hurt(t,d,u,{});if(t.team&&h>t.hp)L(un(u)+' задевает своего: '+un(t)+'.','good');
- if(!t.dead){if(w.stun&&!(w.el&&M.rule=='dark'))stun(t,w.stun);if(w.bleed)t.bleed=Math.max(t.bleed,2);if((w.burst||w.supp)&&!(t.e&&t.e.boss))t.supp=Math.min(3,(t.supp||0)+1);if(w.kb||u.e.kb)await push(t,DIRV[dirTo(u,t)],Math.min(2,w.kb||u.e.kb),u,4)}
+async function land(u,t,d,w){if(t.dead||t.down)return;if(t.fake){hurt(t,99,u);return}SND.play('hit_'+(t.e?t.e.sn:'human'),.8);fxBlood(t,t.e?t.e.sn:'human');if(t.at!='lastik')play(t,'hit');t.lp='torso';var h=t.hp;hurt(t,d,u,{});if(t.team&&h>t.hp)L(un(u)+' задевает своего: '+un(t)+'.','good');
+ if(!t.dead&&!t.down){if(w.stun&&!(w.el&&M.rule=='dark'))stun(t,w.stun);if(w.bleed)t.bleed=Math.max(t.bleed,2);if((w.burst||w.supp)&&!(t.e&&t.e.boss))t.supp=Math.min(3,(t.supp||0)+1);if(w.kb||u.e.kb)await push(t,DIRV[dirTo(u,t)],Math.min(2,w.kb||u.e.kb),u,4)}
  if(afterHit&&!T.over)afterHit(u,t,h-t.hp)}
 // рывок Ластика: едет по прямой, сносит людей, о стену оглушается
 async function charge(u,p,V0,C){var v=DIRV[p.d];for(var k=1;k<=p.r;k++){var x=u.x+v[0],y=u.y+v[1],o=unitAt(x,y);
@@ -64,7 +64,7 @@ async function charge(u,p,V0,C){var v=DIRV[p.d];for(var k=1;k<=p.r;k++){var x=u.
   if(!pass(u,x,y)){var pp=M.props.filter(function(z){return !z.gone&&x>=z.x&&x<z.x+(z.w||1)&&y>=z.y&&y<z.y+(z.d||1)})[0];if(pp&&!pp.goal&&!pp.hl&&!pp.exit&&!pp.loot&&!pp.gear&&!pp.relay&&!pp.must&&!pp.act&&!pp.dev){M.rem(pp);fxPaper(x,y,10);SND.play('thud',.7)}else return;if(!pass(u,x,y))return}
   await slide(u,x,y,80)}}
 // ---------- толчок и столкновения: v — направление, n — клеток, dm — урон о преграду
-async function push(t,v,n,a,dm){if(t.dead||T.over||t.npc)return;if((t.at=='lastik'||t.e&&t.e.boss)&&!(M.rule=='light'&&t.at=='lastik'))return;if(M.rule=='light')n+=2;dm=dm==null?6:dm;
+async function push(t,v,n,a,dm){if(t.dead||t.down||T.over||t.npc)return;if((t.at=='lastik'||t.e&&t.e.boss)&&!(M.rule=='light'&&t.at=='lastik'))return;if(M.rule=='light')n+=2;dm=dm==null?6:dm;
  for(var i=0;i<n;i++){var X=t.x+v[0],Y=t.y+v[1],j=Y*M.w+X;if(!M.in(X,Y))return;
   if(M.pit&&M.pit[j]){await slide(t,X,Y,90);return fall(t,a)}
   var o=unitAt(X,Y),d=doorAt(X,Y),up=hAt(X,Y)-hAt(t.x,t.y);
@@ -72,22 +72,22 @@ async function push(t,v,n,a,dm){if(t.dead||T.over||t.npc)return;if((t.at=='lasti
   if(o&&!o.npc){SND.play('thud',.7);shake(.25);bump(t,dm,a);bump(o,dm,a);return}
   if(up>.6||o||(!pass(t,X,Y)&&!M.er[j])||d&&!d.open){SND.play('thud',.7);shake(.25);bump(t,dm,a);if(window.PROPHIT)PROPHIT(X,Y,t,0,1);return}
   await slide(t,X,Y,75);if(t.plan)dgK='';
-  if(up<-.6){L(un(t)+(t===H?': вы срываетесь вниз.':' летит вниз.'),t===H?'bad':'good');SND.play('thud',.8);bump(t,10,a);return}
+  if(up<-.6){L(un(t)+(t.hero?': вы срываетесь вниз.':' летит вниз.'),mine(t)?'bad':'good');SND.play('thud',.8);bump(t,10,a);return}
   if(t.team&&M.er[j]&&!(t.e&&t.e.boss))return fall(t,a)}
- if(t===H||a===H)relight()}
-function bump(t,n,a){if(t.dead)return;if(t===H&&gx('soft'))n=Math.ceil(n/2);hurt(t,n,a);if(!t.dead&&t!==H&&!t.ally){dropPlan(t,'замах сорван')}else if(t===H)H.stun=Math.min(3,(H.stun||0)+1)}
-function fall(t,a){if(t===H||t.ally){hurt(t,12,a,{});var p=freeNear(t.x,t.y,3);if(p&&!T.over){t.x=t.fx=p[0];t.y=t.fy=p[1];relight()}return}L(un(t)+': больше нет. Там не было пола.','good');t.rz=0;t.fadeP=1;hurt(t,999,a,{raw:1});t.gone=1;fxPaper(t.x,t.y,16)}
+ if(mine(t)||mine(a))relight()}
+function bump(t,n,a){if(t.dead)return;if(mine(t)&&as(t,function(){return gx('soft')}))n=Math.ceil(n/2);hurt(t,n,a);if(!t.dead&&!mine(t)&&!t.ally){dropPlan(t,'замах сорван')}else if(mine(t)&&!t.down)t.stun=Math.min(3,(t.stun||0)+1)}
+function fall(t,a){if(mine(t)||t.ally){hurt(t,12,a,{});var p=freeNear(t.x,t.y,3);if(p&&!T.over){t.x=t.fx=p[0];t.y=t.fy=p[1];relight()}return}L(un(t)+': больше нет. Там не было пола.','good');t.rz=0;t.fadeP=1;hurt(t,999,a,{raw:1});t.gone=1;fxPaper(t.x,t.y,16)}
 function canShove(t){return t&&t.team&&!t.dead&&!t.npc&&adj(H,t)&&meleeOk(H,t)&&Math.abs(hAt(H.x,H.y)-hAt(t.x,t.y))<.8&&!(t.e.boss||t.at=='lastik'&&M.rule!='light')}
-function shoveTo(t){var v=DIRV[dirTo(H,t)],n=1+(M.rule=='light'?2:0)+(G.perks.m2?1:0)+gx('push'),x=t.x,y=t.y,r={x:x,y:y,k:'go',v:v,n:n};for(var i=0;i<n;i++){var X=x+v[0],Y=y+v[1],j=Y*M.w+X;if(!M.in(X,Y))break;if(M.pit&&M.pit[j]||M.er[j]){r.k='fall';r.x=X;r.y=Y;return r}var o=unitAt(X,Y);if(o||!pass(t,X,Y)||doorAt(X,Y)&&!doorAt(X,Y).open||hAt(X,Y)-hAt(x,y)>.6){r.k='hit';r.o=o;return r}if(hAt(X,Y)-hAt(x,y)<-.6){r.k='drop';r.x=X;r.y=Y;return r}x=X;y=Y;r.x=x;r.y=y}return r}
+function shoveTo(t){var v=DIRV[dirTo(H,t)],n=1+(M.rule=='light'?2:0)+(SH.perks.m2?1:0)+gx('push'),x=t.x,y=t.y,r={x:x,y:y,k:'go',v:v,n:n};for(var i=0;i<n;i++){var X=x+v[0],Y=y+v[1],j=Y*M.w+X;if(!M.in(X,Y))break;if(M.pit&&M.pit[j]||M.er[j]){r.k='fall';r.x=X;r.y=Y;return r}var o=unitAt(X,Y);if(o||!pass(t,X,Y)||doorAt(X,Y)&&!doorAt(X,Y).open||hAt(X,Y)-hAt(x,y)>.6){r.k='hit';r.o=o;return r}if(hAt(X,Y)-hAt(x,y)<-.6){r.k='drop';r.x=X;r.y=Y;return r}x=X;y=Y;r.x=x;r.y=y}return r}
 async function shove(t){if(!heroCan()||!t||t.dead)return false;if(t.e&&(t.e.boss||t.at=='lastik'&&M.rule!='light')){UI.toast('Не сдвинуть: слишком тяжёлый','bad');SND.play('no');return false}
  if(!canShove(t)){UI.toast('Толкнуть можно только вплотную','bad');SND.play('no');return false}
- return act(2,async function(){if(T.mode!='c'){T.amb=1;tick(2)}var was=t.al;face(H,t);play(H,'punch');await wait(120);SND.play('swing',.6);if(t.fake){hurt(t,99,H);return}var v=DIRV[dirTo(H,t)];await push(t,v,1+(G.perks.m2?1:0)+gx('push'),H,6);if(!t.dead&&!was)alert(t,'толчок');noise(H.x,H.y,4,'возня');if(T.mode!='c')T.want=foes().some(function(u){return u.al})?1:T.want;calcVis()})}
+ return act(2,async function(){if(T.mode!='c'){T.amb=1;tick(2)}var was=t.al;face(H,t);play(H,'punch');await wait(120);SND.play('swing',.6);if(t.fake){hurt(t,99,H);return}var v=DIRV[dirTo(H,t)];await push(t,v,1+(SH.perks.m2?1:0)+gx('push'),H,6);if(!t.dead&&!was)alert(t,'толчок');noise(H.x,H.y,4,'возня');if(T.mode!='c')T.want=foes().some(function(u){return u.al})?1:T.want;calcVis()})}
 // ---------- мир ходит вместе с героем: обходы, проверка шума
 function inCone(u,x,y){var v=DIRV[u.dir],dx=x-u.x,dy=y-u.y,d=Math.hypot(dx,dy)||1;return (dx*v[0]+dy*v[1])/d/Math.hypot(v[0],v[1])>=.45}
 function seesCell(u,x,y,s){var d=dist(u,{x:x,y:y});if(d>(s||sightOf(u)))return false;if(!inCone(u,x,y)&&d>1.2)return false;return los(u,{x:x,y:y})}
 function lure(u,x,y,t){if(u.al||u.dead||u.npc||u.dummy)return;if(u.sleep){u.sleep=0;u.crouch=0;t=(t||5)-2;flt(u,'проснулся','#e7c27a')}else if(!u.inv)flt(u,'?','#ffd98a',1);u.inv={x:x,y:y,t:t||5};u.pp=null;if(u.seen)SND.play('ui',.3)}
 function stepPath(u,x,y){if(!u.pp||!u.pp.length||u.ppk!=x+','+y||!adj(u,{x:u.pp[0][0],y:u.pp[0][1]})){var F=flood(u,90,1,1);u.ppk=x+','+y;var P=pathTo(F,x,y);if(!P){var b=null,m=1e9;for(var a=-2;a<3;a++)for(var c=-2;c<3;c++)if(M.in(x+a,y+c)){var q=F.d[(y+c)*M.w+x+a]+Math.hypot(a,c)*3;if(q<m){m=q;b=[x+a,y+c]}}if(b&&m<1e8)P=pathTo(F,b[0],b[1])}u.pp=P||[]}
- if(!u.pp.length)return 0;var n=u.pp[0],o=unitAt(n[0],n[1]);if(o===H)return -1;if(o){u.pp=null;return 0}u.pp.shift();u.stp=stepTo(u,n,0).then(function(){u.mv=0});return 1}
+ if(!u.pp.length)return 0;var n=u.pp[0],o=unitAt(n[0],n[1]);if(mine(o)&&!o.down)return -1;if(o){u.pp=null;return 0}u.pp.shift();u.stp=stepTo(u,n,0).then(function(){u.mv=0});return 1}
 function worldStep(){if(!M||M.base||T.mode=='c'||T.over)return;foes().forEach(function(u){if(u.al||u.dummy||u.k=='x_dummy')return;if(u.stun>0){u.stun--;return}if(u.sleep)return;var r;
   if(u.inv){r=dist(u,u.inv)>1.4?stepPath(u,u.inv.x,u.inv.y):0;if(r==-1){alert(u,'столкнулись');return}if(!r){if(--u.inv.t<=0){u.inv=null;u.pp=null;if(u.seen)flt(u,'показалось','#b8c4c8')}else if(u.inv.t%2==0)u.dir=(u.dir+(u.id%2?2:6))%8}return}
   if(u.pat&&u.pat.length){var w=u.pat[u.pi||0];if(u.x==w[0]&&u.y==w[1]){if(u.pw>0){u.pw--;return}u.pi=((u.pi||0)+1)%u.pat.length;u.pw=1;w=u.pat[u.pi]}r=stepPath(u,w[0],w[1]);if(r==-1)alert(u,'столкнулись');else if(!r&&(u.pbad=(u.pbad||0)+1)>5){u.pbad=0;u.pi=((u.pi||0)+1)%u.pat.length}return}

@@ -23,7 +23,7 @@ var VO={s:['СТРЕЛОК',{cover:'За укрытием одно плечо. �
  m:['БЛИЖНИЙ БОЙ',{near:'Он в шаге. Не думай, бей.',back:'Стоит спиной. Такое не упускают.',bleed:'Кровь тёплая. Значит, ещё наша.'}],
  t:['ТЕХНИК',{dark:'Тока нет. Дубинка сейчас просто палка.',relay:'Маяк гудит на полтона ниже. Живой.',arm:'Три слоя брони. Электричеству всё равно.'}],
  p:['ПРОХОДЧИК',{ow:'Кто-то держит проход. Сядь и ползи.'}]},vs={},vr=-9;
-function voice(b,k){if(quiet()||vs[k])return;var n=0;for(var q in G.perks)if(q[0]==b&&G.perks[q])n++;if(!n||T.mode=='c'&&T.round-vr<2)return;vr=T.round||0;vs[k]=1;UI.log(VO[b][0]+': '+X(VO[b][1][k]),'voice v'+b)}
+function voice(b,k){if(quiet()||vs[k])return;var n=0;for(var q in SH.perks)if(q[0]==b&&SH.perks[q])n++;if(!n||T.mode=='c'&&T.round-vr<2)return;vr=T.round||0;vs[k]=1;UI.log(VO[b][0]+': '+X(VO[b][1][k]),'voice v'+b)}
 var sc0=startCombat;startCombat=function(){if(T.mode!='c'&&!T.over&&!M.base){vr=-9;var n=foes().filter(function(u){return u.seen}).length;rita(n>3?'many':'first',.7)}return sc0.apply(this,arguments)};
 var ht0=heroTurn;heroTurn=function(){if(!quiet()&&T.mode=='c'){var E=foes().filter(function(u){return u.seen&&!u.dead}),w=wdef(H),cw=curW();
  if(H.bleed>0)voice('m','bleed');if(E.some(function(u){return u.ow}))voice('p','ow');if(E.some(function(u){return adj(u,H)}))voice('m','near');if(E.some(function(u){return !u.al&&behind(H,u)}))voice('m','back');

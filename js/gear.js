@@ -72,17 +72,17 @@ var FN={arm:['Броня'],hp:['Здоровье'],cap:['Места в рюкз�
 function fxt(k,v){if(FB[k])return typeof FB[k]=='string'?FB[k]:FB[k][Math.min(v,FB[k].length-1)];var f=FN[k];return f?f[0]+' '+(v>0?'+':'−')+(k=='throw'?Math.abs(v)*2:Math.abs(v))+(f[1]?' %':''):k}
 function good(k,v){return LOW[k]?v<0:v>0}
 // ---------- надетое
-function eqg(){return G.eq.g||(G.eq.g={head:null,hands:null,legs:null,feet:null,back:null,x1:null,x2:null})}
-function worn(){var e=eqg();return SLOTS.map(function(s){return e[s]}).concat([G.eq.a]).filter(Boolean)}
+function eqg(){return SH.eq.g||(SH.eq.g={head:null,hands:null,legs:null,feet:null,back:null,x1:null,x2:null})}
+function worn(){var e=eqg();return SLOTS.map(function(s){return e[s]}).concat([SH.eq.a]).filter(Boolean)}
 function shown(i){return i.af?i.fixd?i.af:[]:[]}
 function own(i,o){o=o||{};var t=IT[i.id];if(t.fx)for(var k in t.fx)o[k]=(o[k]||0)+t.fx[k];if(t.k=='a')o.arm=(o.arm||0)+t.arm;shown(i).forEach(function(a){o[a[0]]=(o[a[0]]||0)+a[1]});return o}
 function setN(){var c={};worn().forEach(function(i){var s=IT[i.id].set;if(s)c[s]=(c[s]||0)+1});return c}
 var S=null,St=0,Sg=null;
-function calc(){S={};Sg=G;St=performance.now();worn().forEach(function(i){var o=own(i);if(IT[i.id].k=='a')o.arm-=IT[i.id].arm;for(var k in o)S[k]=(S[k]||0)+o[k]});
+function calc(){S={};Sg=SH;St=performance.now();worn().forEach(function(i){var o=own(i);if(IT[i.id].k=='a')o.arm-=IT[i.id].arm;for(var k in o)S[k]=(S[k]||0)+o[k]});
  var c=setN();for(var s in c)[2,4].forEach(function(n){if(c[s]>=n){var b=SETS[s].b[n];for(var k in b)S[k]=(S[k]||0)+b[k]}});
  for(var t in COL)if(colN(t)==3)for(var k in COL[t].b)S[k]=(S[k]||0)+COL[t].b[k];if(window.COZY)COZY.add(S)}
-function sum(k){if(!S||Sg!==G||performance.now()-St>400)calc();return S[k]||0}
-function dirty(){S=null;if(typeof H!='undefined'&&H&&!H.dead){var m=hpMax();if(H.max!=m){H.hp=Math.max(1,Math.min(m,H.hp+Math.max(0,m-H.max)));H.max=m}}}
+function sum(k){if(!S||Sg!==SH||performance.now()-St>400)calc();return S[k]||0}
+function dirty(){S=null;if(typeof H!='undefined'&&H&&!H.dead&&sheet(H)===SH){var m=hpMax();if(H.max!=m){H.hp=Math.max(1,Math.min(m,H.hp+Math.max(0,m-H.max)));H.max=m}}}
 window.gearNoise=function(q){return q*Math.max(.25,1+sum('noise')/100)};window.gearSpeed=function(){return Math.max(.8,1+sum('run')/100)*(M.pud&&M.pud[H.y*M.w+H.x]&&sum('dry')?1.38:1)};
 // оружие с обвесом, свойствами и улучшениями
 var WC=typeof WeakMap!='undefined'?new WeakMap():null;
@@ -94,7 +94,7 @@ function props(P,n,skip){var L=P.filter(function(p){return !skip||!skip[p[0]]}),
 function mk(id,rr){var i=newItem(id,1),t=IT[id];i.rr=rr||1;if(i.rr>1){i.af=props(t.k=='w'?PW:PG,i.rr-1,t.fx);i.nw=1}return i}
 function rare(p){var l=M&&M.c0&&M.c0.lvl||{c1:1,c2:2,c3:3,c4:4,fin:5}[M&&M.c0&&M.c0.id]||2,u=sum('luck'),x=Math.random()*100;return x<5+l*2.5+u*.4+(p&&p.safe?14:0)?3:x<32+l*5+u?2:1}
 var TS={yard:'dv',flat:'ti',xthin:'ti',final:'ti',archive:'ar',xcopy:'ar',factory:'pr',xlate:'pr',metro:'kur',xmetro:'kur',hospital:'ti',xcold:'pr',pier:'ry',model:'ar',ortos:'pr'};
-function has(id){return worn().concat(G.inv,G.stash).some(function(i){return i.id==id})}
+function has(id){return worn().concat(SH.inv,G.stash).some(function(i){return i.id==id})}
 function choose(){var s=TS[M.c0.theme],r=Math.random(),L=r<.22?XIDS:r<.62&&s?GIDS.filter(function(i){return IT[i].set==s}):GIDS,F=L.filter(function(i){return !has(i)});return pick(Math.random,F.length&&Math.random()<.65?F:L)}
 // что добавить в тайник: в первых трёх за вылазку вещь будет обязательно
 function drop(p){var r=[];if(p.gear)[].concat(p.gear).forEach(function(k){if(IT[k])r.push(mk(k,p.rr||2))});M.gd=M.gd||0;M.gn=(M.gn||0)+1;
@@ -103,8 +103,8 @@ var lf0=lootFor;lootFor=function(p){var r=lf0(p);if(M.c0.id=='t0')return r.conca
 // пустое место занимается сразу, остальное выбирает игрок
 function slotFor(i){var t=IT[i.id],e=eqg();if(t.k!='g')return null;if(t.sl!='x')return t.sl;return !e.x1?'x1':!e.x2?'x2':'x1'}
 function auto(i){if(!i||!IT[i.id]||IT[i.id].k!='g')return false;var s=slotFor(i),e=eqg();if(e[s])return false;e[s]=i;dirty();return true}
-function wear(i,s){var e=eqg();s=s||slotFor(i);var o=e[s];[G.inv,G.stash].forEach(function(L){var k=L.indexOf(i);if(k>=0)L.splice(k,1)});e[s]=i;if(o)G.inv.push(o);i.nw=0;dirty();return o}
-function off(s){var e=eqg(),i=e[s];if(!i)return true;if(G.inv.length>=cap()-(own(i).cap||0))return false;e[s]=null;G.inv.push(i);dirty();return true}
+function wear(i,s){var e=eqg();s=s||slotFor(i);var o=e[s];[SH.inv,G.stash].forEach(function(L){var k=L.indexOf(i);if(k>=0)L.splice(k,1)});e[s]=i;if(o)SH.inv.push(o);i.nw=0;dirty();return o}
+function off(s){var e=eqg(),i=e[s];if(!i)return true;if(SH.inv.length>=cap()-(own(i).cap||0))return false;e[s]=null;SH.inv.push(i);dirty();return true}
 // ---------- коллекции: по три мелочи на каждый слой
 var COL={yard:{n:'Двор',b:{run:4},L:[['c_yard1','Ключик от птицы','Заводит всё, что заводится.'],['c_yard2','Секретик','Стёклышко, под которым кто-то хранил лето.'],['c_yard3','Мелок','Классики начерчены до небес и обратно.']]},
  metro:{n:'Метро',b:{cap:1},L:[['c_metro1','Жетон','Турникет узнаёт его на ощупь.'],['c_metro2','Плитка со звездой','Отвалилась сама, когда станцию закрыли.'],['c_metro3','Щипцы контролёра','Дырка выходит в форме облака.']]},
@@ -130,7 +130,7 @@ function place(){var F=flood(H,900).d,W=M.w,L=[],busy={},t=CT[M.c0.theme];M.find
 window.placeFinds=place;
 window.GEARS=Object.keys(N).filter(function(k){return N[k].k=='g'});
 window.onHeroCell=function(x,y){if(M.base)return;var L=M.finds||[];for(var i=0;i<L.length;i++){var f=L[i];if(f.x!=x||f.y!=y)continue;L.splice(i,1);take(f);break}
- var s=sum('scout');if(s||G.perks.p3){var r=3+s*1.6;M.props.forEach(function(p){if(p.loot&&!p.done&&!p.hl&&Math.hypot(p.x-x,p.y-y)<=r){p.hl=1;M.seen[p.y*M.w+p.x]=1}})}};
+ var s=sum('scout');if(s||SH.perks.p3){var r=3+s*1.6;M.props.forEach(function(p){if(p.loot&&!p.done&&!p.hl&&Math.hypot(p.x-x,p.y-y)<=r){p.hl=1;M.seen[p.y*M.w+p.x]=1}})}};
 function take(f){V.fx.push({k:'ring',x:f.x,y:f.y,z:.1,s:performance.now(),d:900,r:190,c:f.k=='n'?[.3,.8,.7]:[.9,.6,.25]});
  if(f.k=='n'){T.picked=(T.picked||0)+1;SND.play('find');card([{id:'n_neg',q:1}],'Негатив '+Math.min(T.picked,M.c0.pick||T.picked)+' из '+(M.c0.pick||T.picked));if(T.picked==M.c0.pick)L('Негативов хватает. Можно идти к двери или погулять ещё.','good')}
  else if(f.k=='c'){G.col=G.col||{};G.col[f.id]=1;dirty();SND.play('find');var t=null;for(var k in COL)if(COL[k].L.some(function(c){return c[0]==f.id}))t=k;var n=colN(t);card([{id:f.id,q:1}],'Коллекция «'+COL[t].n+'», '+n+' из 3');if(n==3){var b=COL[t].b;L('Коллекция «'+COL[t].n+'» собрана: '+Object.keys(b).map(function(k){return fxt(k,b[k]).toLowerCase()}).join(', ')+'.','good')}gainXp(5)}

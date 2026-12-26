@@ -21,7 +21,7 @@ function plate(t,x,y,sz){ox.font='700 '+sz+'px Narrow';var w=ox.measureText(t).w
  panel().forEach(function(r){if(x+w/2>r.left-6&&x-w/2<r.right+6&&y+h/2>r.top-4&&y-h/2<r.bottom+4){if(r.left-w-14>4&&r.left>innerWidth*.45)x=r.left-10-w/2;else y=r.bottom+8+h/2}});
  var hp=cell2scr(H.fx,H.fy,.9),z=V.cam.z;if(Math.abs(x-hp[0])<w/2+20*z&&Math.abs(y-hp[1])<h/2+58*z&&Math.hypot(x-hp[0],y-hp[1])>1)y=y<hp[1]+10?hp[1]-66*z-h/2:hp[1]+70*z+h/2;ox.fillStyle='rgba(11,17,20,.88)';ox.strokeStyle='#f0a23a';ox.lineWidth=1.5;ox.beginPath();ox.roundRect(x-w/2,y-h/2,w,h,3);ox.fill();ox.stroke();ox.fillStyle='#ffd98a';ox.textAlign='center';ox.fillText(t,x,y+sz*.35);return[x-w/2,y-h/2,w,h]}
 function steps(n){return n+' '+pl(n,'шаг','шага','шагов')}
-function paint(now){HIT=null;if(V.cine||UI.busy()||T.mode=='c'||!el('res').hidden)return;var g=target();if(!g)return;var p=g.p,W=innerWidth,Hh=innerHeight,z=V.cam.z,P=g.ex?way(p):null;
+function paint(now){HIT=null;if(V.cine||UI.busy()||T.mode=='c'||!el('res').hidden)return;var g=target();if(!g)return;var p=g.p,W=innerWidth,Hh=VH(),z=V.cam.z,P=g.ex?way(p):null;
  // пока до цели есть дверь, указываем на дверь: по прямой через стену не пройти
  var wp=null;if(g.path&&P&&!(M.vis[p.y*M.w+p.x]&&P.length<9))for(var k=1;k<P.length;k++)if(doorAt(P[k][0],P[k][1])){wp=P[k];break}
  var c=wp?cell2scr(wp[0],wp[1],0):cell2scr(p.cx,p.cy,0),h=cell2scr(H.fx,H.fy,.8),l=MOB?74:70,r=W-(MOB?74:W>1100?250:90),t=MOB?(W>Hh?96:138):140,b=Hh-(MOB?(W>Hh?92:176):120),sz=MOB?15:17,n=P?P.length:0,tb=el('toasts');

@@ -17,7 +17,7 @@ function stop(){end(false);vx=vy=0;hold=null;if(H&&!hop)H.mv=0}
 function enter(x,y){var ox=H.x,oy=H.y,u=unitAt(x,y);
  if(u&&u!==H){if(u.ally){u.x=ox;u.y=oy}else return false}
  H.x=x;H.y=y;edge=0;
- if(!M.base){if(T.mask>0)T.mask--;var q=(H.crouch?1:gait>1?3.4:2)*(G.perks.p1?.5:1)*(impOn('quiet')?.5:1)*(G.eq.a&&IT[G.eq.a.id].loud&&!H.crouch?1.35:1);noiseQ(x,y,window.gearNoise?gearNoise(q):q);if(window.stepped)stepped(H,ox,oy)}
+ if(!M.base){if(T.mask>0)T.mask--;var q=(H.crouch>1?.55:H.crouch?1:gait>1?3.4:2)*(SH.perks.p1?.5:1)*(impOn('quiet')?.5:1)*(SH.eq.a&&IT[SH.eq.a.id].loud&&!H.crouch?1.35:1);noiseQ(x,y,window.gearNoise?gearNoise(q):q);if(window.stepped)stepped(H,ox,oy)}
  relight();if(T.over||H.dead)return true;var b=bagAt(x,y);if(b)takeBag(b);if(window.onHeroCell)onHeroCell(x,y);allies().forEach(follow);if(T.want)return true;
  if(M.warps){var w=M.warps[y*M.w+x];if(w&&(!P||P.i>=P.p.length-1)){end(false);vx=vy=0;H.fx=x;H.fy=y;T.busy++;warp(w).then(function(){T.busy=Math.max(0,T.busy-1);UI.hud()})}}
  return true}
@@ -41,7 +41,7 @@ function input(){if(T.busy||UI.busy())return null;var x=0,y=0,k=KEYS;
  // кнопка ещё зажата, но герой уже идёт по щелчку: вести за курсором, только если курсор сдвинули. Иначе долгое нажатие обрывало путь
  if(hold&&MS.in&&performance.now()-hold.t>230&&(!hold.o&&!P||Math.hypot(MS.x-hold.x,MS.y-hold.y)>26)){hold.o=0;hold.on=1;var c=scr2cell(MS.x,MS.y);x=c.wx-H.fx;y=c.wy-H.fy;n=Math.hypot(x,y);if(n>.45)return{x:x/n,y:y/n,k:n<1.4?.5:1};return{x:0,y:0,k:0}}
  return null}
-function speed(){var s=H.crouch?2.7:RUN;if(M.rule=='light')s*=1.08;if(M.pud&&M.pud[H.y*M.w+H.x])s*=.72;if(H.legs>0)s*=.7;return window.gearSpeed?s*gearSpeed():s}
+function speed(){var s=H.crouch>1?1.35:H.crouch?2.7:RUN;if(M.rule=='light')s*=1.08;if(M.pud&&M.pud[H.y*M.w+H.x])s*=.72;if(H.legs>0)s*=.7;return window.gearSpeed?s*gearSpeed():s}
 function steer(dt){ // вдоль дороги, срезая углы там, где видно насквозь
  var p=P.p,z=p[p.length-1],i,q;while(P.i<p.length-1&&Math.hypot(p[P.i][0]-H.fx,p[P.i][1]-H.fy)<.3)P.i++;
  if(M.b[p[P.i][1]*M.w+p[P.i][0]]&&P.i<p.length-1){q=p[P.i+1];P.i++;leap(q[0],q[1],.75,430);return null}
@@ -57,7 +57,7 @@ function frame(dt){if(!on()){if(P&&!FAST)end(false);vx=vy=0;return}
  var v=Math.hypot(vx,vy);if(!I&&v<.25)vx=vy=v=0;
  if(v>.05){if(I&&I.k||v>1)H.dir=dirV(I&&I.k?I.x:vx,I&&I.k?I.y:vy);gait=H.crouch?1:(I&&I.k>.6||v>3.2)?2:1;var X=H.x,Y=H.y,m=move(vx*dt,vy*dt),full=v*dt;H.mv=m>full*.12?gait:0;V.cam.free=0;
   if(m<full*.3)still+=dt;else still=Math.max(0,still-dt*2);
-  if(m>1e-4&&performance.now()-snd>(gait>1?330:H.crouch?620:470)){snd=performance.now();SND.play(SND.surf(H.y*M.w+H.x),H.crouch?.22:gait>1?.6:.42)}
+  if(m>1e-4&&performance.now()-snd>(gait>1?330:H.crouch>1?900:H.crouch?620:470)){snd=performance.now();SND.play(SND.surf(H.y*M.w+H.x),H.crouch>1?.12:H.crouch?.22:gait>1?.6:.42)}
   if(!P&&I&&still>.12){edge+=dt;var a=Math.round(H.fx+I.x*.75),b=Math.round(H.fy+I.y*.75),a2=2*a-H.x,b2=2*b-H.y;if(still>.16&&(a==H.x||b==H.y)&&jumpable(a,b)&&pass(H,a2,b2)&&!solid(a2,b2)){still=0;leap(a2,b2,.75,430)}}
   if(P&&still>.3){still=0;var q=P.p[P.i],F,N;if(!solid(q[0],q[1])&&Math.hypot(q[0]-H.fx,q[1]-H.fy)<1.9&&pass(H,q[0],q[1])&&!P.j){P.j=1;leap(q[0],q[1],0,260)}else{F=flood(H,600);q=P.p[P.p.length-1];N=pathTo(F,q[0],q[1]);if(N&&N.length&&(P.n=(P.n||0)+1)<4){P.p=N;P.i=0;P.j=0}else end(false)}}
  }else{H.mv=0;still=0}

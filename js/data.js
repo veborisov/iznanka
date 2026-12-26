@@ -72,6 +72,7 @@ var EN={
  echo:{n:'Эхо',at:'hero',hp:42,ap:8,arm:1,acc:70,dmg:[7,11],rng:9,cost:4,ai:'range',sight:10,xp:50,tint:2,human:1,sn:'human',wp:'pistol',d:'Вы, {который не вышел|которая не вышла} в прошлый раз. Ваши вещи всё ещё там.'},
  first:{n:'{Первый|Первая}',at:'first',hp:205,ap:9,arm:2,acc:78,dmg:[12,17],rng:12,wp:'eraser',cost:5,ai:'boss',sight:20,xp:200,sn:'human',boss:1,d:'{Тот, кто остался|Та, кто осталась}.'},
  rita:{n:'Рита',at:'rita',hp:46,ap:8,arm:1,acc:78,dmg:[8,12],rng:11,cost:4,ai:'ally',sight:12,xp:0,human:1,sn:'human',snd:'pistol',d:'Напарница. Стреляет реже, чем шутит.'},
+ tikhon:{n:'Тихон «Лом»',at:'tikhon',hp:68,ap:8,arm:0,acc:72,dmg:[8,12],rng:8,cost:4,ai:'ally',sight:12,xp:0,human:1,sn:'human',snd:'shotgun',d:'Сосед и скупщик. Говорит, что пошёл только присмотреть за товаром.'},
  marta:{n:'Марта Кройц',at:'marta',hp:66,ap:9,arm:2,acc:74,dmg:[4,6],rng:12,burst:3,cost:4,ai:'range',sight:14,xp:120,human:1,sn:'human',snd:'smg',d:'Капитан взыскателей. Не промахивается из вежливости.'}
 };
 // особые враги: приставка меняет одно свойство

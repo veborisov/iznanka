@@ -16,7 +16,7 @@ var CHUNK={
  hall:{m:['%%%%%+%%%%%','%.........%','%.O.ww..O.%','%.........%','%..o...tt.%','+....G....+','%.tt...o..%','%.........%','%.O..ww.O.%','%$........%','%%%%%+%%%%%']},
  stack:{m:['%%%%%+%%%%%','%.........%','%.tt.w.tt.%','%....w....%','%.ww...tt.%','+.........+','%.tt...ww.%','%....G....%','%.ww.w.tt.%','%....w...$%','%%%%%+%%%%%']},
  vault:{m:['%%%%%+%%%%%','%.........%','%.%%%&%%%.%','%.%_____%.%','%.%_o_$_%.%','+.&__G__+.+','%.%_____%.%','%.%_o_w_%.%','%.%%%%%w%.%','%b........%','%%%%%+%%%%%']},
- gallery:{m:['%%%%%+%%%%%','%^HHHHHHH^%','%.........%','%.O.....O.%','%...ww....%','+....G....+','%....o....%','%.O.....O.%','%......ww.%','%^HHHLHHH^%','%%%%%+%%%%%']},
+ gallery:{m:['%%%%%+%%%%%','%^HHH^HHH^%','%.........%','%.O.....O.%','%...ww....%','+....G....+','%....o....%','%.O.....O.%','%......ww.%','%^HHL^HHH^%','%%%%%+%%%%%']},
  court:{m:['%%%%%+%%%%%','%___+,,,,,%','%_o_%,O,,,%','%___%,,,ww%','%%&%%,,,,,%','+,,,,,G,,,+','%,,,,,,%+%%','%,ww,,,%__%','%,,,O,,%_$%','%,,,,,,%__%','%%%%%+%%%%%']}
 };
 // вещи по теме: низкие, длинные, высокие, пол крыши
@@ -91,8 +91,13 @@ function chBuild(c,seed){var Q=chMap(c,seed),r=Q.r,g=Q.g,W=Q.W,H=Q.H,S=Q.S,x,y,i
   D=M.D=M.bfs(M.start.x,M.start.y);var ok=1;function acc(q){for(var a=-1;a<=q.w;a++)for(var b=-1;b<=q.d;b++)if(M.in(q.x+a,q.y+b)&&D[M.i(q.x+a,q.y+b)]>=0)return true;return false}
   M.props.forEach(function(q){if((q.goal||q.relay||q.must)&&!acc(q))ok=0;if(q.loot&&!acc(q)){q.loot=0;q.safe=0}});if(!ok)M.bad=1;M.units=M.units.filter(function(u){return D[M.i(u.x,u.y)]>=0});M.units.forEach(function(u){if(u.pat)u.pat=u.pat.filter(function(p){return D[M.i(p[0],p[1])]>=0})});M.names=Q.names;M.form=Q.form;M.K0=K};
  var L0=window.LVERR;window.LVERR=[];LV._r=V0;var c2=Object.create(c);c2.lv='_r';var M;try{M=lvBuild(c2,seed)}finally{V0.err=window.LVERR;window.LVERR=L0}M.c0=c;return M.bad||V0.err.length&&V0.err.some(function(s){return /нет знака|нет вещи/.test(s)})?null:M}
+// Ловушка: с помоста можно спрыгнуть туда, откуда уже не выбраться, или до цели не дойти ногами. Такую карту не берём.
+function chTrap(M){var W=M.w,n=W*M.h,z=M.hz,lt=M.rule=='light',free=function(i){return !M.b[i]&&!M.wl[i]&&M.f[i]},s=M.start.y*W+M.start.x;
+ function walk(back){var S=new Uint8Array(n),q=[s];S[s]=1;while(q.length){var i=q.pop(),x=i%W,y=i/W|0;for(var a=0;a<8;a++){var X=x+DIRV[a][0],Y=y+DIRV[a][1],j=Y*W+X;if(!M.in(X,Y)||S[j]||!(free(j)||lt&&!back&&!M.wl[j]&&M.b[j]==1)||a%2==0&&!lt&&(M.b[y*W+X]||M.b[Y*W+x]))continue;if(z&&(back?z[i]-z[j]:z[j]-z[i])>.6)continue;S[j]=1;q.push(j)}}return S}
+ var F=walk(0),B=walk(1);for(var i=0;i<n;i++)if(F[i]&&!B[i]&&free(i))return 1;
+ return M.props.some(function(p){if(!p.goal&&!p.exit&&!p.must)return 0;for(var y=p.y-1;y<=p.y+(p.d||1);y++)for(var x=p.x-1;x<=p.x+(p.w||1);x++)if(M.in(x,y)&&F[y*W+x])return 0;return 1})}
 // какие слои собирать из кусков: случайные заказы и всё, что не написано вручную
-var gm1=genMap;genMap=function(c,seed){if(!LV[c.lv||c.id]&&!c.oldgen){for(var t=0;t<40;t++){var M=chBuild(c,seed+t*7919);if(M)return M}window.CHFAIL=(window.CHFAIL||0)+1}return gm1(c,seed)};
+var gm1=genMap;genMap=function(c,seed){if(!LV[c.lv||c.id]&&!c.oldgen){var M0=null;for(var t=0;t<40;t++){var M=chBuild(c,seed+t*7919);if(M&&!chTrap(M))return M;M0=M0||M}if(M0)return M0;window.CHFAIL=(window.CHFAIL||0)+1}return gm1(c,seed)};
 // ---------- подсказки там, где механика впервые встретилась
 var LVTIP={c2:'fuse',c3:'grav',c4:'tape'};
 function tips(){if(!H||!M||M.base||T.over||!G||G.notut||!UI.tut||!el('tut').hidden||UI.inDlg&&UI.inDlg())return;

@@ -46,7 +46,7 @@ window.TIDE={set:tide,init:tideInit,WET:WET};
 // рисунок воды: берег ползёт, а не щёлкает
 var fm2=fmarks;fmarks=function(now,k){if(k==0&&M&&!M.base&&M.wet&&M.tT!=null)water(now);if(k==0&&M&&!M.base&&T.mode=='c')pairLine(now);return fm2(now,k)};
 function hsh(i){var s=Math.sin(i*12.9898)*43758.5453;return s-Math.floor(s)}
-function water(now){var W=M.w,p=Math.min(1,(now-M.tT)/2200),lv=M.tide?p:1-p,C=V.cam,i,k,A={},c0=[C.x,C.y],rx=innerWidth*.62/C.z+90,ry=innerHeight*.62/C.z+90;
+function water(now){var W=M.w,p=Math.min(1,(now-M.tT)/2200),lv=M.tide?p:1-p,C=V.cam,i,k,A={},c0=[C.x,C.y],rx=innerWidth*.62/C.z+90,ry=VH()*.62/C.z+90;
  function on(i){var t=M.wet[i];if(!t)return 0;if(t>2)return 1;var h=hsh(i);return Math.max(0,Math.min(1,(lv-(t==1?.55+.35*h:.05+.4*h))*4+(p>=1&&M.tide?1:0)))}
  for(k in M.wet){i=+k;var t=M.wet[i],a=M.sv[i];if(a<.04)continue;var x=i%W,y=i/W|0,q=iso(x,y);if(Math.abs(q[0]-c0[0])>rx||Math.abs(q[1]-c0[1])>ry)continue;var o=on(i),h=hsh(i);if(o<=0)continue;
   var B=.55+.75*M.rv[i],sw=.5+.5*Math.sin(now/2300+x*.55-y*.8),cc=t==1?[.12+.03*sw,.2+.04*sw,.22+.04*sw]:[.035+.02*sw,.085+.035*sw,.105+.04*sw];wq(x,y,.505,[cc[0]*B,cc[1]*B,cc[2]*B],a*o*(t==1?.55:t==2?.84:.93));
@@ -83,7 +83,7 @@ var lt2=layerTurn;layerTurn=async function(){await lt2();if(!M||T.over)return;
 
 // ---------- связь с текстами: бой, напарник, подарки
 CH2.fight=function(k){var u=M.units.filter(function(v){return v.k==k&&!v.dead})[0];if(!u){var p=freeNear(H.x,H.y,4)||[H.x+1,H.y];u=mkUnit(k,p[0],p[1]);M.units.push(u)}u.npc=0;u.meetF=null;u.mark=0;u.team=1;u.seen=1;u.al=1;if(u.max>1&&!u.cut2){u.cut2=1}T.want=1;alert(u);setTimeout(function(){if(T.mode!='c'&&!T.over&&!u.dead)startCombat()},0)};
-CH2.ally=function(k){var u=M.units.filter(function(v){return v.k==k})[0];if(!u){var p=beside();if(!p)return;u=mkUnit(k,p[0],p[1]);M.units.push(u)}u.npc=0;u.meetF=null;u.mark=0;u.team=0;u.ally=1;u.al=1;u.seen=1;UI.hud()};
+CH2.ally=function(k){if(SQD[k]){SQ.join(k);return}var u=M.units.filter(function(v){return v.k==k})[0];if(!u){var p=beside();if(!p)return;u=mkUnit(k,p[0],p[1]);M.units.push(u)}u.npc=0;u.meetF=null;u.mark=0;u.team=0;u.ally=1;u.al=1;u.seen=1;UI.hud()};
 CH2.fx=function(k,n){if(k=='heal'){var h=Math.round(H.max*n);H.hp=Math.min(H.max,H.hp+h);flt(H,'+'+h,'#a8e0a0',1)}else if(k=='xp')gainXp(n);else if(k=='time'&&n>0){M.props.forEach(function(q){if((q.loot||q.gear)&&!q.done)M.seen[q.y*M.w+q.x]=1});L('Теперь понятно, где здесь что лежит.','good')}UI.hud()};
 function mid(k){var f=CH2.STORY.mid[k];if(!f||F('m_'+k))return Promise.resolve();F('m_'+k,1);T.busy++;return Promise.resolve(f()).finally(function(){T.busy--;UI.hud();refreshRange()})}
 window.CH2mid=mid;

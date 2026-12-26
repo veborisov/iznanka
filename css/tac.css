@@ -1,0 +1,71 @@
+/* отряд: вкладки бойцов, портреты */
+.sqt{display:flex;gap:6px;margin:0 0 12px}.sqt button{position:relative;display:grid;grid-template-columns:46px auto;grid-template-rows:auto auto;column-gap:10px;align-items:center;min-width:150px;padding:0 14px 5px 0;background:var(--bg2);border:1px solid var(--ln2);text-align:left;overflow:hidden}
+.sqt img{grid-row:1/3;width:46px;height:52px;object-fit:cover;object-position:50% 12%;filter:saturate(.7) brightness(.8)}.sqt b{font:700 17px/1 Narrow;align-self:end}.sqt small{font-size:14px;color:var(--dim);align-self:start}.sqt i{color:var(--am);font-style:normal;font-weight:700}
+.sqt u{position:absolute;left:0;bottom:0;height:3px;background:var(--tl2)}.sqt .on{border-color:var(--am);box-shadow:inset 0 -3px var(--am)}.sqt .on img{filter:none}.sqt button:hover{border-color:var(--pa)}
+.fig .por{position:absolute;inset:8% 14%;width:72%;height:84%;object-fit:cover;object-position:50% 10%}
+#order div{cursor:pointer;pointer-events:auto}#order .dn{filter:grayscale(1) brightness(.55)}#order .dn::after{content:'лежит';position:absolute;inset:auto 0 4px;text-align:center;font:700 13px Narrow;color:#ff9a78}
+#order .a b{position:absolute;right:2px;top:1px;font:700 15px/1 Narrow;color:var(--am);text-shadow:0 0 3px #000,0 0 3px #000}#order .a kbd{position:absolute;left:3px;top:2px;font-size:12px;line-height:1;text-shadow:0 0 3px #000}
+.touch #order kbd{display:none}.touch .sqt{gap:4px;margin-bottom:8px;position:sticky;top:0;z-index:3}.touch .sqt button{flex:1;min-width:0;grid-template-columns:36px auto;column-gap:6px;padding-right:4px}.touch .sqt img{width:36px;height:42px}.touch .sqt b{font-size:15px;overflow:hidden;text-overflow:ellipsis}.touch .sqt small{font-size:12.5px}
+
+/* приборная панель (ПК) */
+body.dock canvas#gl,body.dock canvas#ovl{height:calc(100% - var(--dk));bottom:auto}
+#dock{left:0;right:0;bottom:0;height:var(--dk);display:flex;gap:0;background:var(--grid),linear-gradient(#18242a,#0e1619 22%,#0b1114);border-top:3px solid var(--ink);box-shadow:inset 0 2px 0 var(--ln2),0 -6px 18px #0009;font-family:Narrow}
+.dock.fight.mine #dock{box-shadow:inset 0 2px 0 var(--am),0 -6px 18px #0009}
+#dock[hidden]{display:none!important}
+#dock>section{position:relative;padding:11px 12px 10px;border-right:1px solid var(--ink);box-shadow:1px 0 0 #ffffff0d}
+#dock>section:last-child{border:0;box-shadow:none}
+body.talk #dock,body.cin #dock{visibility:visible;pointer-events:none}body.talk #dock>*,body.cin #dock>*{opacity:.3}
+.dock #hud::before{background:linear-gradient(#0b1114d9,transparent) top/100% 120px no-repeat}.dock #hud::after{bottom:calc(var(--dk) + 9px)}
+.dock #bar,.dock #bl,.dock #order .me{display:none}
+/* отряд */
+#dsq{display:flex;gap:7px}.dc{position:relative;width:104px;height:100%;background:var(--ink);border:1px solid var(--ln2);cursor:pointer;overflow:hidden}
+.dc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 8%;filter:saturate(.6) brightness(.62);mask:linear-gradient(#000 52%,transparent 88%);-webkit-mask:linear-gradient(#000 52%,transparent 88%)}
+.dc.on{border-color:var(--am);box-shadow:inset 0 3px var(--am)}.dc.on img,.dc:hover img{filter:none}.dc:hover{border-color:var(--pa)}.dc.on:hover{border-color:var(--am)}
+.dc kbd{position:absolute;left:0;top:3px;padding:3px 6px;background:var(--ink);color:var(--pa);font-size:14px}
+.dc em{position:absolute;right:5px;top:6px;font:20px/1 Rus;color:var(--am);text-shadow:0 0 4px #000,0 0 4px #000}.dc em small{font:12px Narrow;margin-left:2px}
+.dc .pt{position:absolute;right:4px;top:6px;padding:2px 6px;background:var(--am);color:#160d02;font:700 15px/1.1 Narrow}
+.dc strong{position:absolute;left:7px;right:4px;bottom:39px;font:700 17px/1 Narrow;text-shadow:0 1px 3px #000,0 0 5px #000}
+.dh{position:absolute;left:6px;right:6px;bottom:20px;height:16px;background:#05090a;border:1px solid var(--ln2)}.dh u{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#ffffff2e,transparent 45%),#2b8a86}.dh.low u{background:var(--rd)}.dh i{position:relative;display:block;text-align:center;font:700 13px/14px Narrow;font-style:normal;text-shadow:0 0 3px #000,0 0 2px #000}
+.dc .s{position:absolute;left:7px;right:2px;bottom:4px;font:13px/1 Narrow;color:var(--dim);white-space:nowrap}.dc.hurt .s,.dc.dn .s{color:var(--bad)}.dc.dn img{filter:grayscale(1) brightness(.45)}
+/* выбранный боец и оружие */
+#dwp{width:372px;flex:none;display:flex;flex-direction:column;justify-content:space-between}
+#dwho .vit{width:100%;display:grid;grid-template-columns:128px 1fr;column-gap:12px;align-items:center}#dwho .hp{height:24px;clip-path:none}#dwho .hp b{font:16px/22px Rus}#dwho #st{grid-column:2;grid-row:1;text-align:right;overflow:hidden;white-space:nowrap}#dwho .xp{display:none}
+#dwho #ap{grid-column:1/3;min-height:24px;margin-top:3px}#dwho #ap i{width:auto;flex:0 1 20px;height:16px}#dwho #ap b{font:20px/1 Rus}
+#dgun{display:flex;gap:6px}#dgun .slot{width:84px;height:66px;flex:none;transform:none}#dock .slot:hover{transform:none}
+#dinfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}#bfm{display:flex;align-items:center;gap:0;font:700 15px Narrow;color:var(--pa);opacity:1;white-space:nowrap}#bfm kbd{color:var(--tl2);margin-right:6px}#bfm span{padding:2px 7px;border:1px solid var(--ln2);color:var(--dim);margin-right:-1px}#bfm span.on{background:var(--am);border-color:var(--am);color:#160d02}#bfm span:last-of-type{margin-right:8px}#bfm:hover:not(:disabled){color:var(--am)}
+#dhit{font:15px/1.2 Narrow;color:var(--dim)}#dhit b{font:21px/1 Rus;margin-right:4px}#dhit .g{color:#a8e8a0}#dhit .m{color:#ffc95e}#dhit .r,#dhit i{color:var(--bad)}#dhit i{font-style:normal}
+/* пояс и действия */
+#dbelt{display:grid;grid-template-columns:58px 58px;grid-template-rows:1fr 1fr;gap:6px}#dbelt .slot{width:58px;height:auto;min-height:0}#dbelt .slot em{font-size:16px}
+#dact{display:grid;grid-template-columns:104px 104px;grid-auto-rows:32px;gap:6px;align-content:start}#dst{grid-column:1/3;grid-row:1/3;display:grid;grid-template-columns:1fr 1fr 1fr;height:50px}
+#dact{grid-template-rows:22px 22px 32px 32px}
+#dact button{border:1px solid var(--ln2);background:#131c20;font:700 15px/1 Narrow;padding:0 8px;white-space:nowrap;text-align:left}#dact button:hover{border-color:var(--am);background:#1d2a2f}#dact button:active{transform:translateY(1px)}#dact kbd{color:var(--tl2);margin-right:6px}#dact .na{opacity:.4}#dact .need{border-color:var(--rd);color:var(--bad)}
+#dst button{padding:3px 0 0;text-align:center;font-size:13px;margin-right:-1px}#dst svg{display:block;width:25px;height:25px;margin:0 auto 2px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}#dact .on{background:var(--tl);border-color:var(--tl2);color:#fff}
+/* журнал */
+#dlog{flex:1;min-width:0}#dlog #log{position:absolute;inset:9px 12px 9px;width:auto;padding:0;border:0;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;font:15px/1.28 PTS}#dlog #log::before{display:none}#dlog #log div{background:none;width:auto;flex:none}
+/* конец хода и меню */
+#dend{width:222px;flex:none;display:flex;flex-direction:column;gap:8px}#dend #bend{flex:1;width:100%;text-align:center;padding:4px 12px;display:grid;grid-template-columns:auto auto;align-content:center;justify-content:center;column-gap:12px;font:22px/1.1 Rus}#dend #bend kbd{margin:0;align-self:center}#dend #bnum{grid-column:1/3;margin-top:3px}
+.dock:not(.fight) #bend{visibility:hidden}
+#dend #nav{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}#dend #nav button{height:26px;font:700 14px/1 Narrow;padding:0 2px;border:1px solid var(--ln);background:#131c20;text-align:center;transform:none}#dend #nav button:hover{border-color:var(--am)}#dend #nav kbd{display:none}
+@media(max-width:1500px){#dock>section{padding-left:9px;padding-right:9px}.dc{width:92px}#dwp{width:330px}#dgun .slot{width:70px}#dact{grid-template-columns:94px 94px}#dact button{font-size:14px;padding:0 6px}#dend{width:190px}}
+@media(max-width:1330px){.dc{width:80px}#dwp{width:290px}#dgun .slot{width:58px}#bfm{font-size:0!important}#bfm span,#bfm kbd{font-size:15px}#dact{grid-template-columns:82px 82px}#dact kbd{display:none}#dbelt{grid-template-columns:50px 50px}#dbelt .slot{width:50px}#dend{width:168px}#dend #bend{font-size:18px}}
+@media(max-width:1180px){#dlog{position:static!important;flex:0!important;padding:0!important;border:0!important}#dlog #log{position:fixed;inset:auto auto calc(var(--dk) + 12px) 14px;width:320px;text-shadow:0 0 3px #000}#dend{margin-left:auto}}
+#dlog #log{mask:linear-gradient(transparent,#000 26px);-webkit-mask:linear-gradient(transparent,#000 26px)}
+#dend #bend{grid-template-columns:auto;row-gap:5px;white-space:nowrap}#dend #bend kbd{justify-self:center}#dend #bnum{grid-column:1;margin:0;position:absolute;right:9px;bottom:5px}
+
+/* телефон: отряд строкой под здоровьем, свои крупнее (под палец), враги мельче */
+.touch #order,.port.touch #order{left:calc(8px + var(--sl));right:auto;top:calc(66px + var(--st));transform:none;max-width:calc(100vw - 76px - var(--sl) - var(--sr));flex-wrap:nowrap;justify-content:flex-start;align-items:flex-start;gap:4px}
+.port.touch #order{top:calc(108px + var(--st))}
+.touch #order .me{width:44px;height:48px}.touch #order .me b{font-size:17px}.touch #order .cur{transform:none;margin:0}.touch #order .me+.e,.touch #order .me+.a:not(.me){margin-left:6px}
+.touch #order .e{pointer-events:auto}
+
+/* сборы перед вылазкой */
+.prep{display:grid;grid-template-columns:minmax(260px,.62fr) 1fr;gap:22px}.ph{height:150px;background:#131c20 50% 40%/cover;border:1px solid var(--ln2);display:flex;align-items:flex-end}.ph small{padding:5px 10px;background:#0b1114d9;font-size:15px}
+.pbr dl{margin:12px 0 0;display:grid;gap:2px}.pbr dt{font:700 16px/1.2 Narrow;color:var(--am);margin-top:8px}.pbr dd{margin:0;font:16px/1.35 PTS}.pbr dd b{color:var(--am);font-weight:700;white-space:nowrap}
+.pf{display:flex;flex-wrap:wrap;gap:6px 14px;padding-top:4px}.pf span{display:flex;align-items:center;gap:7px;font:15px Narrow}.pf img,.pf em{width:34px;height:38px;object-fit:cover;object-position:50% 12%;border:1px solid var(--ln2);background:#131c20;font:20px/36px Rus;text-align:center;color:var(--dim)}.pf .un{color:var(--dim)}
+.psq{display:flex;flex-direction:column;gap:12px}.pcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:10px;flex:1}.prc{position:relative;border:1px solid var(--ln2);background:var(--bg2);display:flex;flex-direction:column;overflow:hidden}
+.prc>img{width:100%;height:128px;object-fit:cover;object-position:50% 10%;filter:grayscale(.85) brightness(.5)}.prc.on{border-color:var(--am)}.prc.on>img{filter:none}
+.pn{display:flex;justify-content:space-between;align-items:baseline;padding:7px 10px 5px}.pn b{font:700 20px/1 Narrow}.pn small{font-size:14px;color:var(--dim)}.prc .dh{position:relative;left:0;right:0;bottom:0;margin:0 10px;height:18px}.prc .dh i{line-height:16px}
+.pw{display:flex;gap:5px;padding:8px 10px 0}.pw .pi{width:44px;height:auto;aspect-ratio:1;min-width:0;min-height:0;flex:0 1 44px;cursor:default}.prc p{margin:0;padding:7px 10px;font:14px/1.3 PTS;color:var(--dim);flex:1}.pb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:0 10px 10px}.pb button{padding:7px 4px;font-size:15px;text-align:center}.pb button i{font-style:normal}.pb button:nth-child(3){grid-column:1/3}
+.pgo{display:flex;gap:8px;position:sticky;bottom:0;z-index:3;background:#0f171b;padding:6px 0 0}.pgo .go{flex:1;text-align:center;font-size:20px}
+.port.touch .prep{grid-template-columns:minmax(0,1fr);gap:12px}.port.touch .ph{height:92px}.port.touch .pcs{grid-template-columns:1fr}.port.touch .prc{display:grid;grid-template-columns:96px 1fr;column-gap:0}.port.touch .prc>img{grid-row:1/4;height:100%;min-height:118px}.port.touch .prc p{grid-column:1/3}.port.touch .pb{grid-column:1/3;grid-template-columns:1fr 1fr 1.4fr}.port.touch .pb button:nth-child(3){grid-column:auto}.port.touch .prc:first-child .pb{grid-template-columns:1fr 1fr}.touch .pgo{position:sticky;bottom:0;z-index:3;background:#0f171b;padding:6px 0}
+.land.touch .prep{grid-template-columns:.7fr 1fr;gap:14px}.land.touch .ph{height:64px}.land.touch .prc>img{height:84px}.land.touch .pcs{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}.land.touch .prc p{display:none}.land.touch .pb{padding-top:8px}

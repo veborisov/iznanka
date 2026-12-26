@@ -26,7 +26,7 @@
 
 ПЕРСОНАЖИ
 Модели и анимации: Quaternius (quaternius.com), лицензия CC0.
-Кадры для игры отрисованы с этих моделей.
+Кадры для игры, в том числе стойка «лёжа», отрисованы с этих моделей.
 
 ШРИФТЫ
 PT Sans, Russo One, Neucha. Лицензия SIL Open Font License 1.1
@@ -34,8 +34,17 @@ PT Sans, Russo One, Neucha. Лицензия SIL Open Font License 1.1
 
 КАРТИНКИ И МУЗЫКА
 Сгенерированы нейросетями.
-Картинки игры, вещи, сцены и лица второй главы: Z-Image Turbo
-(Alibaba, Apache 2.0). Одежда на кукле: Qwen-Image-Edit 2511
+Картинки игры, вещи, сцены и лица второй главы, кроме названных ниже:
+Z-Image Turbo (Alibaba, Apache 2.0).
+Моделью Qwen Image 2.1 (Alibaba, лицензия Qwen Research License, только
+некоммерческое использование) сделаны:
+  лица Первой, Эха, бумажных Киры и Глеба (img/p: first, first_f, echo,
+  echo_f, kira_paper, gleb_paper);
+  лица с другим выражением и гости случаев (asya_sad, asya_surprise,
+  kira_fear, kira_smile, marta_angry, marta_shaken, rita_sad, rita_smile,
+  vera_smile, vera_tired, dispatcher, nurse, vahter) и картинка file47;
+  фактура предметов обстановки первых мест (свои модели в Blender).
+Одежда на кукле: Qwen-Image-Edit 2511
 (Alibaba, Apache 2.0).
 Мебель больницы, архива и копировального зала: свои модели в Blender,
 фактура дорисована Qwen-Image-Edit 2511 (Alibaba, Apache 2.0).
