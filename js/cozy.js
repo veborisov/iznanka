@@ -154,8 +154,8 @@ A.phs=function(i){var p=album()[+i];if(!p)return;var a=document.createElement('a
 A.album=function(){BIG=null;U.open('album')};
 var lg0=W.log;W.log=function(){lg0();if(!G.flags.cam)return;var d=document.createElement('div');d.className='btns';d.innerHTML=b('album','Альбом · '+album().length);el('wb').insertBefore(d,el('wb').firstChild)};
 U.TUT.cozy=['Квартира ваша','Доска в коридоре подскажет, что здесь можно сделать. Чайник на кухне: одна кружка помогает всю вылазку. Находки из слоёв можно дарить соседям.'];
-async function giveCam(){var f=G.flags;f.cam=1;await say('lukich','Погоди, сосед. На моих карточках ты не выходишь, это мы проверили. А вот наоборот мы не пробовали.');await say(null,'Он снимает с гвоздя «Смену» в потёртом чехле и вешает её вам на шею.');await say('lukich','Снимай ты. Что увидишь, то и снимай. Я туда уже не дойду, а посмотреть хочется. Да и всем хочется, они просто стесняются просить.');
- jrn('Лука Ильич отдал мне «Смену». Соседи просят снимки из слоёв, список в альбоме.');U.toast(MOB?'Фотоаппарат: кнопка справа вверху':'Фотоаппарат: клавиша P','good');btns();save()}
+async function giveCam(){await say('lukich','Погоди, сосед. На моих карточках ты не выходишь, это мы проверили. А вот наоборот мы не пробовали.');await say(null,'Он снимает с гвоздя «Смену» в потёртом чехле и вешает её вам на шею.');await say('lukich','Снимай ты. Что увидишь, то и снимай. Я туда уже не дойду, а посмотреть хочется. Да и всем хочется, они просто стесняются просить.');
+ G.flags.cam=1;jrn('Лука Ильич отдал мне «Смену». Соседи просят снимки из слоёв, список в альбоме.');U.toast(MOB?'Фотоаппарат: кнопка справа вверху':'Фотоаппарат: клавиша P','good');btns();save()}
 async function deliver(k){var L=ready(k);for(var n=0;n<L.length;n++){var a=L[n];ph()[a.id]=2;if(a.r[0]=='₽')pay(a.r[1],CH[k].n);else if(a.r[0]=='gear'){var i=GE.mk(anyG(),a.r[1]);i.fixd=1;put1(i);U.toast('Получено: '+IT[i.id].n,'good')}else give(a.r[0],a.r[1]);await say(k,a.say)}save()}
 function anyG(){var L=GE.GIDS.concat(GE.XIDS),h={};all().concat(GE.worn()).forEach(function(i){h[i.id]=1});var F=L.filter(function(i){return !h[i]});return pick(Math.random,F.length?F:L)}
 

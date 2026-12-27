@@ -11,7 +11,7 @@ U.pics=function(L,ms){var p=Promise.all(L.map(function(u){return pic1(u)}));retu
 U.hasPic=function(u){return !!(PC[u]&&PC[u].ok)};
 // остальное тихо подтягивается, пока игрок смотрит на титул
 function rt(ms){return new Promise(function(r){setTimeout(r,ms)})}
-U.warm=async function(L){if(navigator.connection&&navigator.connection.saveData)return;L=L.filter(function(u,i){return !PC[u]&&L.indexOf(u)==i});var i=0;await Promise.all([0,1,2,3,4,5].map(async function(){while(i<L.length){while(T.starting)await rt(300);if(i>=L.length)break;await Promise.race([pic1(L[i++],1),rt(8000)])}}))};
+U.warm=async function(L){if(navigator.connection&&navigator.connection.saveData)return;L=L.filter(function(u,i){return !PC[u]&&L.indexOf(u)==i});var i=0;await Promise.all([0,1,2,3,4,5].map(async function(){while(i<L.length){while(T.starting||U.hold)await rt(300);if(i>=L.length)break;await Promise.race([pic1(L[i++],1),rt(8000)])}}))};
 // фон недогруженной картины проявляется, а не выскакивает
 function soft(r){r.querySelectorAll('img').forEach(function(i){if(i.complete)return;i.classList.add('im0');var f=function(){i.classList.remove('im0')};i.addEventListener('load',f);i.addEventListener('error',f)});r.querySelectorAll('[style*="url("]').forEach(function(e){var m=/url\(["']?(.+?)["']?\)/.exec(e.style.backgroundImage);if(!m||U.hasPic(m[1]))return;e.classList.add('ld');pic1(m[1]).then(function(){e.classList.remove('ld');e.classList.add('ldd')})})}
 U.soft=soft;

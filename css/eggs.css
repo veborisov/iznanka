@@ -28,3 +28,6 @@
 #wb#wb .br i{width:6px;margin-left:-3px;top:-5px;bottom:-5px;border-radius:3px;box-shadow:0 0 0 2px #0b1114}#wb#wb .br.hit i{background:#fff;box-shadow:0 0 0 3px #2f7d32,0 0 14px #8fbf62}#wb#wb .br.miss i{background:#ff7a62;box-shadow:0 0 0 3px #7d2418}
 #wb#wb .g-bar #egt{min-height:2.7em}#wb#wb #egt b{font-size:22px}#wb#wb #egt.hit b{color:#a5dc7c}#wb#wb #egt.miss b{color:#ff8f78}
 #wb#wb .g-bar .btns{width:min(420px,100%)}#wb#wb .g-bar .btns button{width:100%;min-height:72px;font-size:20px}#wb#wb .g-bar .btns button.wt{opacity:.45}
+
+/* окно «Управление» — таблица с тем же именем класса, что и кнопки мини-игр */
+#wb#wb table.keys{line-height:1.3}#wb#wb table.keys td{vertical-align:top}

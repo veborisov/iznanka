@@ -23,3 +23,10 @@
 .touch #difs .difd{margin:0;padding:6px 10px}.land.touch #difs{width:min(760px,92vw)}.land.touch #choice .ch img{height:min(40dvh,190px)}.land.touch #choice{gap:7px}
 .paper #wn .btns button.am{color:#160d02}
 body:has(#tut:not([hidden])).port.touch:not(.nav) #picks{bottom:calc(345px + var(--sb))}
+
+/* настройки: ход врагов и крупный текст (prefs.js) */
+.pfm{display:grid;grid-template-columns:3fr 2fr;gap:12px;max-width:640px}.pfm .difs button{padding:8px 6px}@media(max-width:520px){.pfm{grid-template-columns:1fr}}
+.big #wb,.big #dt,.big #do,.big #dn,.big #toasts,.big #tut,.big #log,.big #goal,.big #tip,.big #ctxt,.big .rc{zoom:1.14}
+.big.touch .rc{width:min(520px,82vw);max-height:none}.big.land.touch .rc{max-height:calc((100dvh - 10px)/1.14)}
+.pfm>div{min-width:0}body:not(.touch) .pfm{gap:10px}body:not(.touch) .pfm .difs button{padding:8px 2px;font-size:14px}
+.big.touch .sqt img{display:none}.big.touch .sqt button{grid-template-columns:minmax(0,1fr);padding-left:6px}

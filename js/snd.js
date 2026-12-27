@@ -35,7 +35,9 @@ var SND=(function(){var S={},NA=/[?&]noogg=1/.test(location.search)||!new Audio(
  function track(n){var a=new Audio(NA?'snd/a/'+n+'.m4a':'snd/'+n+'.ogg');a.preload='auto';if(/^(layer|base|title)$/.test(n))a.onended=function(){a._rest=1;setTimeout(function(){a._rest=0;a.currentTime=0;if(cur==n&&!document.hidden){setV(a,0);go(a);fade(a,mv(),3000)}},25e3+Math.random()*2e4)};else{a.loop=true;if(/^(f_|boss)/.test(n))a.onerror=function(){NO[n]=1;if(cur==n)S.music('fight')}}
   a.volume=.5;if(a.volume!=.5&&ac)try{a._g=ac.createGain();ac.createMediaElementSource(a).connect(a._g);a._g.connect(ac.destination)}catch(e){a._g=null}return a}
  function go(a){if(a._rest)return;var p=a.play();if(p)p.catch(function(){})}
- S.music=function(n){want=n;if(FAST||!ac)return;if(cur==n)return;var old=mus[cur];cur=n;if(old)fade(old,0,900,function(){old.pause()});if(!n)return;var a=mus[n]||(mus[n]=track(n));setV(a,0);go(a);fade(a,mv(),1400)};
+ // дорожка смолкла, не успев доехать: дальше её не качаем, канал нужнее слою
+ function drop(k,a){if(cur==k||mus[k]!==a)return;var b=a.buffered,n=b.length;if(!(a.duration>0)||n&&b.end(n-1)>=a.duration-1)return;a.onerror=a.onended=null;a.removeAttribute('src');a.load();delete mus[k]}
+ S.music=function(n){want=n;if(FAST||!ac)return;if(cur==n)return;var old=mus[cur],cur0=cur;cur=n;if(old){var ok=cur0;fade(old,0,900,function(){old.pause();drop(ok,old)})};if(!n)return;var a=mus[n]||(mus[n]=track(n));setV(a,0);go(a);fade(a,mv(),1400)};
  function fade(a,to,ms,cb){clearInterval(a._f);var from=a._v==null?a.volume:a._v,s=performance.now();a._f=setInterval(function(){var k=Math.min(1,(performance.now()-s)/ms);setV(a,Math.max(0,Math.min(1,from+(to-from)*k)));if(k>=1){clearInterval(a._f);a._f=0;cb&&cb()}},50)}
  // бой звучит по месту; рядом хозяин слоя — своя тема. Файлы грузятся только к первому такому бою
  var FT={yard:'f_yard',pier:'f_yard',flat:'f_yard',factory:'f_works',metro:'f_works',xmetro:'f_works',xlate:'f_works',hospital:'f_cold',ortos:'f_cold',xcold:'f_cold',xthin:'f_cold'};

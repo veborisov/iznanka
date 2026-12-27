@@ -1,5 +1,5 @@
 /* мастерская: полоска материалов, рецепты, улучшения */
-.mts{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0 0 10px}#wb .mts button{display:grid;grid-template-columns:34px auto;column-gap:8px;align-items:center;justify-content:start;text-align:left;padding:5px 8px;min-height:46px;background:#131c20cc;border:1px solid var(--ln)}#wb .mts button.on{border-color:var(--am)}.mts img{width:34px;height:34px;object-fit:contain;grid-row:1/3}.mts b{font:700 19px/1 Narrow;color:var(--pa)}.mts small{font-size:13px;line-height:1.1;color:var(--dim);white-space:nowrap}
+.mts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:0 0 10px}#wb .mts button{display:grid;grid-template-columns:34px auto;column-gap:8px;align-items:center;justify-content:start;text-align:left;padding:5px 8px;min-height:46px;background:#131c20cc;border:1px solid var(--ln)}#wb .mts button.on{border-color:var(--am)}.mts img{width:34px;height:34px;object-fit:contain;grid-row:1/3}.mts b{font:700 19px/1 Narrow;color:var(--pa)}.mts small{font-size:13px;line-height:1.1;color:var(--dim);white-space:nowrap}
 .bag .mts{margin:10px 0 4px}.mwh{margin:-4px 0 10px!important}
 .tabs em,.sf em{font-style:normal;display:inline-block;min-width:20px;padding:0 5px;background:var(--am);color:#14100a;font:700 14px/20px Narrow;text-align:center}
 .sf{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}#wb .sf button{min-height:40px;padding:4px 12px;border:1px solid var(--ln2);background:none;color:var(--dim)}#wb .sf button.on{color:var(--pa);border-color:var(--tl2);background:#17282c}
@@ -12,3 +12,5 @@
 .port.touch .mts small{font-size:11.5px;grid-column:1/3;white-space:normal;text-align:center;overflow-wrap:anywhere}.port.touch #wb .mts button{grid-template-columns:28px auto;column-gap:4px;padding:4px 3px;justify-content:center}.port.touch .mts img{width:28px;height:28px;grid-row:1}
 .port.touch .cr:not(.up):not(.all)>button{grid-column:1/4}.port.touch .cr.lk{grid-template-columns:50px minmax(0,1fr)}.port.touch .cr .ops{grid-template-columns:1fr}.port.touch .sf{gap:5px}.port.touch #wb .sf button{flex:1 1 auto;padding:4px 5px;font-size:14px}
 .land.touch .bag .mts small{display:none}.land.touch .mts{margin-bottom:6px}.land.touch .bag .mts{grid-column:1/-1}
+
+@media(max-width:640px){.mts small{white-space:normal;font-size:12px;line-height:1}#wb .mts button{padding:5px 6px;column-gap:6px;grid-template-columns:28px minmax(0,1fr)}.mts img{width:28px;height:28px}}

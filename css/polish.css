@@ -72,7 +72,7 @@ body.low #hud>#bl .hp{animation:lw 1s infinite}@keyframes lw{50%{border-color:va
 #stk{position:fixed;left:0;top:0;width:0;height:0;z-index:6;pointer-events:none}
 #stk::before{content:"";position:absolute;left:-52px;top:-52px;width:104px;height:104px;border-radius:50%;border:1.5px solid rgba(255,226,170,.42);background:rgba(11,17,20,.24);box-sizing:border-box}
 #stk i{position:absolute;left:-23px;top:-23px;width:46px;height:46px;border-radius:50%;background:rgba(255,226,170,.42)}
-#bact{position:absolute;left:50%;bottom:112px;transform:translateX(-50%);max-width:min(360px,70vw);display:flex;align-items:center;gap:9px;padding:9px 16px 9px 11px;font:600 17px/1.2 Narrow,sans-serif;color:#ffe2aa;background:rgba(11,17,20,.86);border:1px solid rgba(240,162,58,.6);border-radius:4px;pointer-events:auto;cursor:pointer}
+#bact{position:absolute;left:50%;bottom:156px;transform:translateX(-50%);max-width:min(360px,70vw);display:flex;align-items:center;gap:9px;padding:9px 16px 9px 11px;font:600 17px/1.2 Narrow,sans-serif;color:#ffe2aa;background:rgba(11,17,20,.86);border:1px solid rgba(240,162,58,.6);border-radius:4px;pointer-events:auto;cursor:pointer}
 #bact[hidden],body.fight #bact{display:none}
 #bact span{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3}
 body.touch #bact{min-height:52px;padding:8px 18px;font-size:18px}

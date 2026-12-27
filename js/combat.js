@@ -102,7 +102,7 @@ function slide(u,X,Y,ms){var x0=u.fx!=null&&Math.abs(u.fx-u.x)<.6?u.fx:u.x,y0=u.
 // ---------- ходьба
 function doorOpen(d,q){if(d.open)return;d.open=1;M.o[d.y*M.w+d.x]=0;SND.play('door',.5);M.sl=null;if(!M.base&&!q)noise(d.x,d.y,H.crouch?2:4,'дверь')}
 async function stepTo(u,p,run){var X=p[0],Y=p[1],d=doorAt(X,Y),i=u.y*M.w+u.x,j=Y*M.w+X;u.dir=dirOf(X-u.x,Y-u.y);if(d&&!d.open)doorOpen(d,u!==H);
- u.mv=run?2:1;u.hop=M.b[j]||M.b[i]?.7:0;var ms=u.crouch>1?520:u.crouch?300:(run?165:250);if(X!=u.x&&Y!=u.y)ms*=1.3;if(M.rule=='light'){ms*=1.05;u.hop=u.hop||.12}await slide(u,X,Y,ms);
+ u.mv=run?2:1;u.hop=M.b[j]||M.b[i]?.7:0;var ms=u.crouch>1?520:u.crouch?300:(run?165:250);if(X!=u.x&&Y!=u.y)ms*=1.3;if(M.rule=='light'){ms*=1.05;u.hop=u.hop||.12}await slide(u,X,Y,ms*foeK());
  if((u===H||u.seen)&&stepSnd(u))SND.play(SND.surf(j),u===H?(u.crouch>1?.18:u.crouch?.35:.9):.35)}
 // шаг слышен не чаще раза в ~330 мс на человека; чужие шаги молчат, пока идёт герой, и не накладываются друг на друга
 var stepT=-1e4;function stepSnd(u){var n=performance.now();if(n-(u.stT||-1e4)<320||u!==H&&(H.mv||n-stepT<320))return false;u.stT=stepT=n;return true}
@@ -170,7 +170,7 @@ async function goWhere(u,score,lim){var F=flood(u,lim!=null?lim:u.ap),best=null,
 async function chase(u,t){var F=flood(u,70,1),bi=null,bd=1e9;for(var d=0;d<8;d++){var x=t.x+DIRV[d][0],y=t.y+DIRV[d][1];if(!M.in(x,y))continue;var i=y*M.w+x,o=unitAt(x,y);var fd=F.d[i]+(dangers()[i]?4:0)-(u.team&&dfOn()&&behind({x:x,y:y},t)?1.6:0);if(fd<bd&&(!o||o===u)&&meleeOk({x:x,y:y},t)){bd=fd;bi=[x,y]}}if(!bi)return false;var P=pathTo(F,bi[0],bi[1]);if(!P||!P.length)return false;var mvd=false;for(var k=0;k<P.length;k++){var c=stepCost(u,P[k][0],P[k][1]);if(u.ap<c)break;if(unitAt(P[k][0],P[k][1]))break;u.ap-=c;mvd=true;await eStep(u,P[k]);if(u.dead||T.over)return true;if(wdef(u).melee&&adj(u,t)&&meleeOk(u,t))break}u.mv=0;return mvd}
 async function enemyTurn(u){u.ap=Math.max(1,u.apMax-Math.min(2,u.supp||0)*2-(u.stun||0));if(u.stun)u.stun=0;u.ow=0;if(u.bleed>0){u.bleed--;hurt(u,4,null,{raw:1});if(u.dead)return}
  var ts=targets(u),t=ts.map(function(q){return[q,dist(u,q)+(los(u,q)?0:6)+(mine(q)?0:1.5)-(dfOn()?DIF.want(u,q):0)]}).sort(function(a,b){return a[1]-b[1]})[0][0],vis=los(u,t),ai=u.e.ai;
- if(u.seen&&!FAST){V.cam.fol=u;await wait(180)}
+ if(u.seen&&!FAST){V.cam.fol=u;await wait(180*foeK())}
  u.plan=null;var g=0,hf=u.half;u.half=0;if(hf)u.ap=Math.ceil(u.ap/2);else u.ap=Math.max(1,u.ap-1);
  if(u.k=='marta'&&u.hp<u.max*.35&&u.onLow&&!u.lowed){u.lowed=1;await u.onLow(u);if(u.dead||u.gone||T.mode!='c')return}
  if(ai=='boss'){if(!u.ph2&&u.hp<u.max*.55){u.ph2=1;L(un(u)+' рвёт бумагу под ногами.','bad');bubble(u,u.k=='first'?'Это МОЯ квартира!':'Хватит. Теперь по-моему.');if(ATL[u.at].cast)await play(u,'cast');SND.play('warp');V.glT=performance.now();for(var k=0;k<2;k++){var p=freeNear(u.x,u.y,3);if(p){var nu=mkUnit(k?'klyaksa':'nabrosok',p[0],p[1]);nu.al=1;M.units.push(nu);fxPaper(p[0],p[1],14)}}tick(8);u.ap-=2}
@@ -180,7 +180,7 @@ async function enemyTurn(u){u.ap=Math.max(1,u.apMax-Math.min(2,u.supp||0)*2-(u.s
  else{var sc=function(x,y,d){var P={x:x,y:y,crouch:0},v=los(P,t),D=dist(P,t),s=-d*.35;if(v){s+=30;var cc=0,sv=[u.x,u.y];u.x=x;u.y=y;cc=coverOf(t,u);s+=hitCh(u,t).p*.4+cc*(dfOn()?14:9);if(!mkPlan(u,t))s-=26;u.x=sv[0];u.y=sv[1];if(D<2.5)s-=14;if(ai=='sniper')s+=D*.8}else s-=D*1.4;if(M.er[y*M.w+x])s-=30;if(dangers()[y*M.w+x])s-=14;return s};
   var bt=u.bt,mv=await goWhere(u,sc,u.ap);u.bt=bt;if(!mv&&!vis)await chase(u,t);if(!u.dead&&!T.over)u.plan=mkPlan(u,t);if(dfOn()&&!u.dead&&!T.over){if(!hf)await DIF.snap(u,t);if(!u.dead&&!T.over)DIF.trick(u,t)}}
  if(u.dead||T.over)return;if(u.plan){face(u,t);if(!u.wd.melee)u.aimT=1}else u.aimT=0;
- u.crouch=!u.wd.melee&&ATL[u.at]&&ATL[u.at].crouch&&coverOf(t,u)==1?1:0;u.mv=0;u.supp=Math.max(0,(u.supp||0)-1);u.arms=Math.max(0,u.arms-1);u.legs=Math.max(0,u.legs-1);u.blind=Math.max(0,(u.blind||0)-1);V.cam.fol=null;if(u.seen)await wait(90)}
+ u.crouch=!u.wd.melee&&ATL[u.at]&&ATL[u.at].crouch&&coverOf(t,u)==1?1:0;u.mv=0;u.supp=Math.max(0,(u.supp||0)-1);u.arms=Math.max(0,u.arms-1);u.legs=Math.max(0,u.legs-1);u.blind=Math.max(0,(u.blind||0)-1);V.cam.fol=null;if(u.seen)await wait(90*foeK())}
 async function flee(u,t){await goWhere(u,function(x,y,d){return dist({x:x,y:y},t)*2-d*.2-(los({x:x,y:y},t)?4:0)})}
 async function allyTurn(a){a.ap=a.apMax=8;a.ow=0;a.crouch=0;var g=0;if(dangers()[a.y*M.w+a.x])await goWhere(a,function(x,y,d){return -d-(dangers()[y*M.w+x]?40:0)-(M.er[y*M.w+x]?40:0)},4);if(wdef(a).melee){while(g++<4&&!T.over){var m=foes().filter(function(u){return u.al&&!u.dead&&!u.fake}).sort(function(p,q){return dist(p,a)-dist(q,a)})[0];if(!m)break;if(adj(a,m)&&meleeOk(a,m)){if(a.ap<apCost(a))break;V.cam.fol=a;a.ap-=apCost(a);await attack(a,m)}else if(!await chase(a,m))break}a.mv=0;a.supp=0;V.cam.fol=null;return}while(g++<4&&!T.over){var es=foes().filter(function(u){return u.al&&(u.seen||los(a,u))&&!u.dead});if(!es.length)break;var b=null,bs=-1;es.forEach(function(e){if(!los(a,e))return;var p=hitCh(a,e).p+(e.hp<12?15:0)-(e.fake?20:0);if(p>bs){bs=p;b=e}});var c=apCost(a);
   if(b&&bs>=38&&a.ap>=c){V.cam.fol=a;if(chance(18))bubble(a,pick(Math.random,['Держу!','Левее возьми.','Не высовывайся.','Этот мой.','Дыши. Стреляй на выдохе.']));await attack(a,b);a.ap-=c;continue}

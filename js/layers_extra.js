@@ -127,10 +127,10 @@ var rr0=UI.result;UI.result=function(ok,why,rows){var c=M&&M.c0,l=c&&c.xl;if(l&&
   if(!f){G.flags['imp_'+l.imp]=1;syncImp();rows.push(['Терминал «Ортоса» принял пропуск','имплант '+XIMP[l.imp].n]);jr('Закрытый слой «'+l.n+'» пройден. В терминале появился имплант '+XIMP[l.imp].n+'.');
    if(LAY.every(done)&&!G.flags.xl_all){G.flags.xl_all=1;G.stash.push(newItem('x_coat'));rows.push(['Шесть пропусков собраны','в схроне пальто'])}}}
  return rr0.apply(this,arguments)};
-var tb0=toBase;toBase=async function(){var r=await tb0.apply(this,arguments);if(G&&G.flags.xl_all==1&&M&&M.base){G.flags.xl_all=2;T.busy++;try{
+var tb0=toBase;toBase=async function(){var r=await tb0.apply(this,arguments);if(G&&G.flags.xl_all==1&&M&&M.base){T.busy++;try{
   await say(null,'Шесть пропусков лежат на столе. Если сдвинуть их краями, прорези складываются в план этажа. В центре дверь, а на ней сорок семь.');
   await say('me','Нулевой отдел. Они не изучали слои. Они их держали, каждый свой.');
-  await say(null,'В схроне висит пальто, которого вы туда не вешали. Шесть подкладок, и ни на одной нет бирки.');jr('Шесть пропусков нулевого отдела сложились в план. В схроне нашлось пальто.')}finally{T.busy--}save();UI.hud()}return r};
+  await say(null,'В схроне висит пальто, которого вы туда не вешали. Шесть подкладок, и ни на одной нет бирки.');jr('Шесть пропусков нулевого отдела сложились в план. В схроне нашлось пальто.');G.flags.xl_all=2}finally{T.busy--}save();UI.hud()}return r};
 var op0=UI.open;UI.open=function(id,a){syncImp();op0(id,a);if(id!='board'||!UI._bl)return;var E=document.querySelectorAll('#wb .cc');UI._bl.forEach(function(c,i){if(!c.xl||!E[i])return;var s=E[i].querySelector('small'),p=E[i].querySelector('p');if(s)s.textContent='Закрытый слой · опасность '+c.lvl;if(p&&!done(c.xl))p.textContent+=' Награда: имплант '+XIMP[c.xl.imp].n+', у хозяина слоя редкое оружие.'})};
 var cd0=UI.card;UI.card=function(c){cd0(c);if(c.xl){var s=el('card').querySelector('small');if(s)s.textContent='Закрытый слой'}};
 // ---------- вид: перекраска, портреты, подписи

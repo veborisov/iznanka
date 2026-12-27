@@ -23,7 +23,10 @@ async function boot(){
  // титул открывается целиком: шрифты и картина уже здесь
  await Promise.race([Promise.all([UI.pics(['img/title.webp','img/b/choice.webp','img/p/gleb.webp','img/p/kira.webp'])].concat(document.fonts?['Narrow','Hand','Rus','PTS'].map(function(f){return document.fonts.load('17px '+f,'Ая₽').catch(function(){})}):[])),wait(3000)]);
  el('boot').hidden=true;requestAnimationFrame(loop);toTitle();
- SFXP=core().catch(function(e){console.error('загрузка: '+e.message)}).then(function(){return script('data/'+SND.dir+'sfx.js')}).catch(function(){});await core();var hv=!M&&!LAUNCH&&load();if(hv&&!window.NODRAW)atlas(heroLook(hv));await SFXP;window.READY=1;setTimeout(warm,400)}
+ SFXP=core().catch(function(e){console.error('загрузка: '+e.message)}).then(function(){return script('data/'+SND.dir+'sfx.js')}).catch(function(){});await core();var hv=!M&&!LAUNCH&&load();if(hv&&!window.NODRAW)atlas(heroLook(hv));await SFXP;window.READY=1;
+ // новая игра: враг и нож первой вылазки едут раньше портретов для остальных слоёв
+ if(MOB&&!hv&&!M&&!LAUNCH&&!window.NODRAW&&!(navigator.connection&&navigator.connection.saveData))await FIRSTA.reduce(function(p,n){return p.then(function(){return atlas(n)})},Promise.resolve());setTimeout(warm,400)}
+var FIRSTA=['nabrosok','v_knife'];
 var CORE=null,COREK=0,SFXP=null;
 function core(){return CORE||(CORE=core1().catch(function(e){CORE=null;throw e}))}
 async function texArr(pr){var L=[],S=MOB?384:512,TN=FLOORS.concat(WALLS),dn=0;window.TEX={};try{await script('data/tex.js')}catch(e){}pr(.6);var TI=await Promise.all(TN.map(function(n){return TEX[n]?im(TEX[n]).then(function(i){pr(.6+.3*(++dn)/TN.length);return i}):null}));
@@ -206,7 +209,8 @@ el('bcont').onclick=function(){SND.un();once(async function(){SND.play('click');
 async function cont(){if(G.step=='t0')return begin();G.hp=G.hp||hpMax();await UI.fade(1);if(G.flags.homeTalk)return home1();toBase()}
 document.querySelectorAll('[data-sex]').forEach(function(b){b.onclick=function(){SND.un();once(function(){SND.play('click');return newRun(b.dataset.sex)})}});
 function newRun(s){G=newGame();G.sex=s;UI.warm(dollPics(s));return begin()}
-async function begin(){await UI.fade(1);UI.title(false);SND.music('layer');var pre=heroLook();core().then(function(){return atlas(pre)}).then(function(){return atlas('nabrosok')}).catch(function(){});var p=UI.cine(INTRO);await UI.fade(0);await p;await ready();await startRun(CON.t0)}
+// пока идёт вступление, канал отдан героине или герою: портреты следующих слоёв и новая музыка ждут (UI.hold)
+async function begin(){UI.hold=1;try{await UI.fade(1);UI.title(false);if(COREK<1)SND.music('');/* медленная сеть: титульная дорожка дальше не качается */var pre=heroLook();core().then(function(){return atlas(pre)}).then(function(){return Promise.all(FIRSTA.map(atlas))}).then(function(){if(el('title').hidden)SND.music('layer')}).catch(function(){});var p=UI.cine(INTRO);await UI.fade(0);await p;await ready();await startRun(CON.t0)}finally{UI.hold=0}}
 // ---------- клавиши и кнопки
 function key(k){if(k=='Escape'){if(V.aim){V.aim=null;V.aoe=null;return}if(UI.win())UI.close();else if(M&&!UI.busy())UI.open('menu');return}
  if(UI.win()){if({KeyI:'inv',KeyK:'perks',KeyJ:'log',KeyM:'map'}[k]==UI.win())UI.close();return}if(!M||UI.busy())return;
