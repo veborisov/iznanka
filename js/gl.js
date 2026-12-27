@@ -90,6 +90,9 @@ var R=(function(){
   T.forget=function(){var L=Object.keys(tex);tex={};layerN={};cTex=mTex=fbo=null;nq=0;units=[];return L};
   T.hasTex=function(n){return !!tex[n]};
   T.dropTex=function(n){if(tex[n]){gl.deleteTexture(tex[n].t);delete tex[n]}};
+  // телефон: место под все покрытия сразу (ровный цвет), сами картинки приходят по одной; уменьшенные копии считаются разом перед кадром
+  var mip=0;T.texSlots=function(names,S){T.setArray(names.map(function(n){var c=document.createElement('canvas');c.width=c.height=S;var x=c.getContext('2d');x.fillStyle=n[0]=='f'?'#8a7f6c':'#7d8a86';x.fillRect(0,0,S,S);return[n,c]}),S)};
+  T.putTex=function(n,c){if(layerN[n]==null)return;gl.activeTexture(gl.TEXTURE0+8);gl.bindTexture(gl.TEXTURE_2D_ARRAY,arr);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texSubImage3D(gl.TEXTURE_2D_ARRAY,0,0,0,layerN[n],c.width,c.height,1,gl.RGBA,gl.UNSIGNED_BYTE,c);mip=1};
   T.setArray=function(list,S){S=S||512;arr=gl.createTexture();gl.activeTexture(gl.TEXTURE0+8);gl.bindTexture(gl.TEXTURE_2D_ARRAY,arr);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texStorage3D(gl.TEXTURE_2D_ARRAY,8,gl.RGBA8,S,S,list.length);
     list.forEach(function(a,i){layerN[a[0]]=i;gl.texSubImage3D(gl.TEXTURE_2D_ARRAY,0,0,0,i,S,S,1,gl.RGBA,gl.UNSIGNED_BYTE,a[1])});gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
     gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_WRAP_T,gl.REPEAT)};
@@ -98,7 +101,7 @@ var R=(function(){
     function mk(){var t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+9);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t}
     cTex=mk();mTex=mk();fbo=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,cTex,0);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT1,gl.TEXTURE_2D,mTex,0);gl.drawBuffers([gl.COLOR_ATTACHMENT0,gl.COLOR_ATTACHMENT1]);gl.bindFramebuffer(gl.FRAMEBUFFER,null)};
   T.begin=function(ink,voidc){nq=0;units=[];gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.viewport(0,0,T.W,T.H);gl.clearBufferfv(gl.COLOR,0,ink?(T.ink0?[.8,.8,.8,1]:[0,0,0,1]):voidc.concat(1));gl.clearBufferfv(gl.COLOR,1,[ink?1:0,0,0,1]);
-    gl.useProgram(prog);gl.uniform4f(U.cam,T.cam.x+T.sx|0,T.cam.y+T.sy|0,T.cam.z,0);gl.uniform2f(U.vp,T.W,T.H);for(var i=0;i<7;i++)gl.uniform1i(U['s'+i],i);gl.uniform1i(U.sa,8);gl.uniform1f(U.wet,T.wet||0);gl.activeTexture(gl.TEXTURE0+8);gl.bindTexture(gl.TEXTURE_2D_ARRAY,arr);
+    gl.useProgram(prog);gl.uniform4f(U.cam,T.cam.x+T.sx|0,T.cam.y+T.sy|0,T.cam.z,0);gl.uniform2f(U.vp,T.W,T.H);for(var i=0;i<7;i++)gl.uniform1i(U['s'+i],i);gl.uniform1i(U.sa,8);gl.uniform1f(U.wet,T.wet||0);gl.activeTexture(gl.TEXTURE0+8);gl.bindTexture(gl.TEXTURE_2D_ARRAY,arr);if(mip){mip=0;gl.generateMipmap(gl.TEXTURE_2D_ARRAY)}
     // в ячейках 0 и 1 после T.end лежит сам кадр: рисовать в него и читать его нельзя, Safari такой вызов отбрасывает
     for(i=0;i<2;i++){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,blank)}
     gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);T.quads=0;T.calls=0};
@@ -109,10 +112,11 @@ var R=(function(){
   T.quad=function(xy,uv,t,ly,l,a,sk,fl){if(nq>=MAXQ)flush();var o=nq*48,b=buf,m=l.length===12,ska=sk.length;for(var i=0;i<4;i++){b[o++]=xy[i*2];b[o++]=xy[i*2+1];b[o++]=uv[i*2];b[o++]=uv[i*2+1];b[o++]=t;b[o++]=ly;var k=m?i*3:0;b[o++]=l[k];b[o++]=l[k+1];b[o++]=l[k+2];b[o++]=a.length?a[i]:a;b[o++]=ska?sk[i]:sk;b[o++]=fl||0}nq++};
   var _x=new Array(8),_u=new Array(8);
   // спрайт из атласа: fr=[x,y,w,h,ox,oy]; X,Y — точка ног на экране мира
-  T.spr=function(n,fr,X,Y,sc,l,a,sk,fl,flip,mode,sq){var T0=tex[n];if(!T0||!fr)return;if(window.ATK&&ATK[n])sc/=ATK[n];var u=unit(n),w=fr[2]*sc,h=fr[3]*sc*(sq||1),x0=X+(flip?-(fr[4]+fr[2])*sc:fr[4]*sc),y0=Y+fr[5]*sc*(sq||1),u0=fr[0]/T0.w,u1=(fr[0]+fr[2])/T0.w,v0=fr[1]/T0.h,v1=(fr[1]+fr[3])/T0.h;if(flip){var q=u0;u0=u1;u1=q}
+  // седьмой элемент -1: кадр боя, на телефоне он в отдельной картинке ИМЯ~ (js/load.js)
+  T.spr=function(n,fr,X,Y,sc,l,a,sk,fl,flip,mode,sq){if(!fr)return;if(window.ATK&&ATK[n])sc/=ATK[n];if(fr[6]===-1)n+='~';var T0=tex[n];if(!T0)return;var u=unit(n),w=fr[2]*sc,h=fr[3]*sc*(sq||1),x0=X+(flip?-(fr[4]+fr[2])*sc:fr[4]*sc),y0=Y+fr[5]*sc*(sq||1),u0=fr[0]/T0.w,u1=(fr[0]+fr[2])/T0.w,v0=fr[1]/T0.h,v1=(fr[1]+fr[3])/T0.h;if(flip){var q=u0;u0=u1;u1=q}
     _x[0]=x0;_x[1]=y0;_x[2]=x0+w;_x[3]=y0;_x[4]=x0+w;_x[5]=y0+h;_x[6]=x0;_x[7]=y0+h;_u[0]=u0;_u[1]=v0;_u[2]=u1;_u[3]=v0;_u[4]=u1;_u[5]=v1;_u[6]=u0;_u[7]=v1;T.quad(_x,_u,u,mode||0,l,a,sk,fl)};
   T.tq=function(n,fr,xy,l,a,sk,mode){var T0=tex[n];if(!T0||!fr)return;var u0=fr[0]/T0.w,u1=(fr[0]+fr[2])/T0.w,v0=fr[1]/T0.h,v1=(fr[1]+fr[3])/T0.h;T.quad(xy,[u0,v0,u1,v0,u1,v1,u0,v1],unit(n),mode||0,l,a,sk||0,0)};
-  T.shad=function(n,fr,X,Y,sc,dx,dy,a){if(window.ATK&&ATK[n])sc/=ATK[n];var x0=X+fr[4]*sc,x1=x0+fr[2]*sc,t=-fr[5]*sc,b=t-fr[3]*sc,yb=b<0?-b*.5:0,q=Math.max(0,b);T.tq(n,fr,[x0+t*dx,Y+t*dy,x1+t*dx,Y+t*dy,x1+q*dx,Y+q*dy+yb,x0+q*dx,Y+q*dy+yb],[0,0,0],a,0,1)};
+  T.shad=function(n,fr,X,Y,sc,dx,dy,a){if(window.ATK&&ATK[n])sc/=ATK[n];if(fr[6]===-1)n+='~';var x0=X+fr[4]*sc,x1=x0+fr[2]*sc,t=-fr[5]*sc,b=t-fr[3]*sc,yb=b<0?-b*.5:0,q=Math.max(0,b);T.tq(n,fr,[x0+t*dx,Y+t*dy,x1+t*dx,Y+t*dy,x1+q*dx,Y+q*dy+yb,x0+q*dx,Y+q*dy+yb],[0,0,0],a,0,1)};
   T.blob=function(X,Y,rx,ry,c,a,add,sk){_x[0]=X-rx;_x[1]=Y-ry;_x[2]=X+rx;_x[3]=Y-ry;_x[4]=X+rx;_x[5]=Y+ry;_x[6]=X-rx;_x[7]=Y+ry;T.quad(_x,[-1,-1,1,-1,1,1,-1,1],9,add?1:0,c,a,sk||0,0)};
   T.poly=function(xy,c,a,sk){T.quad(xy,[0,0,1,0,1,1,0,1],10,0,c,a,sk||0,0)};
   T.line=function(x0,y0,x1,y1,w,c,a){var dx=x1-x0,dy=y1-y0,d=Math.hypot(dx,dy)||1,nx=-dy/d*w/2,ny=dx/d*w/2;T.poly([x0+nx,y0+ny,x1+nx,y1+ny,x1-nx,y1-ny,x0-nx,y0-ny],c,a)};

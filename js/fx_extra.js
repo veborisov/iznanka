@@ -42,7 +42,7 @@ var HS={b:{},l:{},
   if(n=='thud'){HS.play('body',.6*v);HS.play('stone',.5*v,.02);return 1}if(n=='ric'){HS.play(FX.wm||'bwall',.9*v,.05);return 1}if(n=='wood'){HS.play('wood',.7*v);return 1}
   if(n=='alert'||n=='inter'||n=='ow'){_cl('cloth',.35);return 1}if(n=='calm')return 1;return 0}};
 function _cl(n,v){SND.play(n,v)}
-FX.HS=HS;(function(){var s=document.createElement('script');s.src='data/'+SND.dir+'hits.js';document.head.appendChild(s)})();
+FX.HS=HS;NET.idle(function(){var s=document.createElement('script');s.src='data/'+SND.dir+'hits.js';document.head.appendChild(s)});
 var LY={pistol:[['s',0,.11,.55,170,48],['h',0,.035,.5,3200],['n',.01,.22,.22,900,260,.7],['q',.09,.012,.05,1800,1200]],
  smg:[['s',0,.07,.42,190,60],['h',0,.025,.45,4200],['n',0,.09,.2,1500,500,.8]],
  shotgun:[['s',0,.32,.95,120,30],['n',0,.16,.75,700,160,.5],['h',0,.05,.6,2200],['n',.08,.75,.26,420,90,.5],['n',.36,.05,.35,1700,900,3],['n',.47,.06,.4,1100,1900,3]],
@@ -130,7 +130,7 @@ function corner(x,y,q,s,c,w){var p=isoH(x,y),P=[[0,-TH*s],[TW*s,0],[0,TH*s],[-TW
 
 // ---------- люди: контур вырезанной фигуры, выпад, отдача, пыль из-под ног
 var _spr=R.spr;R.spr=function(n,fr,X,Y,sc,l,a,sk,fl,flip,md,sq){var u=FX.out;if(u&&n===u.at){FX.out=null;if(!u.dead){var hv=hot(u)>.3;if(hv||u.team&&(M.th.amb[0]+M.th.amb[2])<.4){var w=1.2/Math.max(.8,V.cam.z);[[-w,0],[w,0],[0,-w]].forEach(function(o){_spr(n,fr,X+o[0],Y+o[1],sc,[.86,.84,.78],a*(1-(sk||0))*(hv?.5:.16),sk,1,flip,0,sq)})}}if(u.dk)return dying(u,(now()-u.dk.s)/u.dk.d,n,fr,X,Y,sc,l,a,sk,fl,flip,md)}return _spr(n,fr,X,Y,sc,l,a,sk,fl,flip,md,sq)};
-function cut(n,fr,X,Y,sc,l,a,sk,fl,md,k0,k1){var y=Math.floor(fr[3]*k0),h=Math.floor(fr[3]*k1)-y;if(h>0&&a>.02)_spr(n,[fr[0],fr[1]+y,fr[2],h,fr[4],fr[5]+y],X,Y,sc,l,a,sk,fl,0,md)}
+function cut(n,fr,X,Y,sc,l,a,sk,fl,md,k0,k1){var y=Math.floor(fr[3]*k0),h=Math.floor(fr[3]*k1)-y;if(h>0&&a>.02)_spr(n,[fr[0],fr[1]+y,fr[2],h,fr[4],fr[5]+y,fr[6]],X,Y,sc,l,a,sk,fl,0,md)}
 function dying(u,k,n,fr,X,Y,sc,l,a,sk,fl,flip,md){var w=u.dk.w,i,q;
  if(w=='eraser'){for(i=0;i<16;i++){q=k*1.35-i/16;if(q<0)cut(n,fr,X,Y,sc,l,a,sk,fl,md,i/16,(i+1)/16);else cut(n,fr,X+(i%2?1:-1)*Math.min(1,q*5)*26,Y,sc,[1.1,1.05,1],k<1?a*(1-Math.min(1,q*5)):0,sk,1,md,i/16,(i+1)/16)}if(k>=1)_spr(n,fr,X,Y,sc,[.95,.92,.85],a*.30*Math.min(1,(k-1)*3),sk,1,flip,md);return}
  return _spr(n,fr,X,Y,sc,l,a,sk,fl,flip,md)}

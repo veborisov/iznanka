@@ -11,7 +11,7 @@ var SND=(function(){var S={},NA=/[?&]noogg=1/.test(location.search)||!new Audio(
  function get(n,cb){if(buf[n])return cb(buf[n]);if(!ac)return;if(!window.SFX&&window.SFXP){if(/_loop$|^l_/.test(n))SFXP.then(function(){window.SFX&&get(n,cb)});return}if(!window.SFX||!SFX[n]){if(/^l_/.test(n)&&!miss[n]){miss[n]=1;add(n,function(){if(SFX[n])get(n,cb)},function(){miss[n]=0})}return}if(pend[n])return pend[n].push(cb);pend[n]=[cb];var b=atob(SFX[n]),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);ac.decodeAudioData(u.buffer).then(function(d){buf[n]=d;pend[n].forEach(function(f){f(d)});pend[n]=null}).catch(function(){pend[n]=null})}
  var miss={};function add(n,ok,no){var s=document.createElement('script');s.src='data/'+S.dir+n+'.js';s.onload=function(){s.remove();ok&&ok()};s.onerror=function(){s.remove();no&&no()};document.head.appendChild(s)}
  // вторая пачка звуков едет после первого нажатия в меню и загрузку игры не держит
- var m2=0;S.more=function(){if(m2||FAST)return;m2=1;add('sfx2',null,function(){m2=0})};
+ var m2=0;S.more=function(){if(m2||FAST)return;m2=1;NET.idle(function(){add('sfx2',null,function(){m2=0})})};
  // резкие звуки приглушены: тише, ниже и за мягким фильтром
  var HARSH=/^(pistol|smg|shotgun|rifle|taser|boom|flash|hit_|die_|swing|whiff|thud)/;
  function raw(n,v,r){get(n,function(d){var s=ac.createBufferSource(),g=ac.createGain(),h=HARSH.test(n),lp;s.buffer=d;s.playbackRate.value=(r||1)*(h?.9:1);g.gain.value=v*(h?.5:1);if(h){lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1900;lp.Q.value=.3;s.connect(lp);lp.connect(g)}else s.connect(g);g.connect(sg);s.start()})}
@@ -37,7 +37,7 @@ var SND=(function(){var S={},NA=/[?&]noogg=1/.test(location.search)||!new Audio(
  function go(a){if(a._rest)return;var p=a.play();if(p)p.catch(function(){})}
  // дорожка смолкла, не успев доехать: дальше её не качаем, канал нужнее слою
  function drop(k,a){if(cur==k||mus[k]!==a)return;var b=a.buffered,n=b.length;if(!(a.duration>0)||n&&b.end(n-1)>=a.duration-1)return;a.onerror=a.onended=null;a.removeAttribute('src');a.load();delete mus[k]}
- S.music=function(n){want=n;if(FAST||!ac)return;if(cur==n)return;var old=mus[cur],cur0=cur;cur=n;if(old){var ok=cur0;fade(old,0,900,function(){old.pause();drop(ok,old)})};if(!n)return;var a=mus[n]||(mus[n]=track(n));setV(a,0);go(a);fade(a,mv(),1400)};
+ var mt=0;S.music=function(n){want=n;if(FAST||!ac)return;if(cur==n)return;clearTimeout(mt);/* телефон: картинки важнее, дорожка начнёт качаться после них */if(n&&!mus[n]&&NET.wait()){S.music('');want=n;mt=setTimeout(function(){if(want==n)S.music(n)},600);return}var old=mus[cur],cur0=cur;cur=n;if(old){var ok=cur0;fade(old,0,900,function(){old.pause();drop(ok,old)})};if(!n)return;var a=mus[n]||(mus[n]=track(n));setV(a,0);go(a);fade(a,mv(),1400)};
  function fade(a,to,ms,cb){clearInterval(a._f);var from=a._v==null?a.volume:a._v,s=performance.now();a._f=setInterval(function(){var k=Math.min(1,(performance.now()-s)/ms);setV(a,Math.max(0,Math.min(1,from+(to-from)*k)));if(k>=1){clearInterval(a._f);a._f=0;cb&&cb()}},50)}
  // бой звучит по месту; рядом хозяин слоя — своя тема. Файлы грузятся только к первому такому бою
  var FT={yard:'f_yard',pier:'f_yard',flat:'f_yard',factory:'f_works',metro:'f_works',xmetro:'f_works',xlate:'f_works',hospital:'f_cold',ortos:'f_cold',xcold:'f_cold',xthin:'f_cold'};

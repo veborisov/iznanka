@@ -203,7 +203,7 @@ function dProp(p,now){var A=ATL.props[p.n];if(!A)return;var s=isoC(p.cx,p.cy,p.z
  R.spr(A[9]||'props',A,s[0],s[1],.75,l,a,1-p.rvv,M.ev[j],p.fl,4);
  if(p.relay&&p.on){var k=(now/1400)%1;R.blob(s[0],s[1]-70,16,16,[1.4,.8,.25],.9,1);for(var q=0;q<2;q++){var rr=((k+q*.5)%1);R.blob(s[0],s[1]-70,20+rr*90,20+rr*90,[1.2,.7,.2],.12*(1-rr),1)}}}
 function dUnit(u,now){var at0=u.at;if(prn(u)&&ATL[at0+'_p']&&R.hasTex(at0+'_p'))u.at=at0+'_p';try{dUnit1(u,now)}finally{u.at=at0}}
-function dUnit1(u,now){var A=ATL[u.at];if(!A||!R.hasTex(u.at))return;var f=frameOf(u,now);if(!f.fr)return;var s=isoH(u.fx,u.fy,u.z||0),g=isoH(u.fx,u.fy),l=unitLight(u),a=u.av,sc=u.sc||1,j=Math.round(u.fy)*M.w+Math.round(u.fx),md=u.tint||(u.fake&&u.fl2?3:0),sk=u.dead?1-M.rv[j]:u.pn||0;
+function dUnit1(u,now){var A=ATL[u.at];if(!A||!R.hasTex(u.at))return;var f=frameOf(u,now);if(!f.fr)return;/* кадры боя ещё едут: стоит на месте, упавшего не рисуем */if(f.fr[6]===-1&&!R.hasTex(u.at+'~')){if(u.dead)return;f={an:'idle',k:0,fr:(A.idle[u.dir]||A.idle[0])[0]}}var s=isoH(u.fx,u.fy,u.z||0),g=isoH(u.fx,u.fy),l=unitLight(u),a=u.av,sc=u.sc||1,j=Math.round(u.fy)*M.w+Math.round(u.fx),md=u.tint||(u.fake&&u.fl2?3:0),sk=u.dead?1-M.rv[j]:u.pn||0;
  if(u.hitT&&now-u.hitT<110)l=[2.4,2.2,2];if(u.fake){a*=.72+.2*Math.sin(now/130+u.id)*Math.sin(now/71)}
  if(u!==H&&!u.dead){var hx=u.fx-H.fx,hy=u.fy-H.fy;u.cv=(u.cv||0)+(((hx+hy>.4&&hx+hy<3.2&&Math.abs(hx-hy)<1.2)?1:0)-(u.cv||0))*.15;a*=1-(mine(u)?.15:.5)*u.cv}
  if(!u.dead){R.blob(g[0],g[1],34*sc*(u.at=='lastik'?1.6:u.e&&u.e.tall?1.4:1),17*sc*(u.at=='lastik'?1.6:u.e&&u.e.tall?1.4:1),[0,0,0],.5*a);

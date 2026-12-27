@@ -147,6 +147,6 @@ var rs0=UI.result;UI.result=function(){var r=rs0.apply(this,arguments),b=q('#res
 var shape='';function fit(){var W=innerWidth,Hh=innerHeight,p=Hh>W,n=p?'port':'land';B.classList.toggle('port',p);B.classList.toggle('land',!p);if(n!=shape){shape=n;V.cam.z=Math.max(.6,Math.min(1,Math.min(W,Hh)/(p?560:600)))}V.oy=p?Math.round(Hh*.07):6;scrollTo(0,0);hvK=''}
 addEventListener('resize',fit);addEventListener('orientationchange',function(){setTimeout(function(){fit();dispatchEvent(new Event('resize'))},350)});fit();
 // ход загрузки, когда на экране темно
-var ld=document.createElement('div');ld.id='mload';ld.hidden=true;ld.innerHTML='<b>Загрузка</b><u><i></i></u>';B.appendChild(ld);UI.onLoad=function(k){var on=k<1&&el('card').hidden&&el('cine').hidden;ld.hidden=!on;ld.querySelector('i').style.width=Math.max(4,k*100)+'%'};
+var ld=document.createElement('div');ld.id='mload';ld.hidden=true;ld.innerHTML='<b>Загрузка</b><u><i></i></u>';B.appendChild(ld);UI.onLoad=function(k,got,all){var on=k<1&&el('card').hidden&&el('cine').hidden&&el('title').hidden&&el('boot').hidden;ld.querySelector('b').textContent='Загрузка'+(all?' '+NET.mb(got,all):'');ld.hidden=!on;ld.querySelector('i').style.width=Math.max(4,k*100)+'%'};
 document.addEventListener('visibilitychange',function(){if(document.hidden){pt.clear();st=null;stick(0);clearTimeout(hT);if(G&&M&&M.base&&G.step!='t0'&&!window.TALKING)save();SND.pause&&SND.pause()}});
 })();
