@@ -47,7 +47,7 @@ html.touch body{position:fixed;inset:0;font-size:16px}
 .touch #do button{min-height:46px;padding:9px 12px;font-size:16px;transform:none!important}.touch #do kbd{display:none}.touch #do small{font-size:13px}.touch #do{max-height:48dvh;overflow:auto;margin-top:8px}.touch #dc{font-size:13px}
 .touch #dn{font-size:20px;padding-bottom:4px;margin-bottom:6px}
 .land.touch #dp{height:92dvh;left:var(--sl)}.land.touch .me #dp{left:auto;right:var(--sr)}
-.land.touch #db{left:calc(var(--sl) + 62dvh);right:calc(16px + var(--sr));bottom:calc(12px + var(--sb));min-height:0;max-width:none}.land.touch .me #db{left:calc(16px + var(--sl));right:calc(62dvh + var(--sr))}.land.touch .nar #db{left:50%;right:auto;width:min(680px,84vw)}
+.land.touch #db{left:calc(var(--sl) + 65.5dvh);right:calc(16px + var(--sr));bottom:calc(12px + var(--sb));min-height:0;max-width:none}.land.touch .me #db{left:calc(16px + var(--sl));right:calc(62dvh + var(--sr))}.land.touch .nar #db{left:50%;right:auto;width:min(680px,84vw)}
 .land.touch #dt{font-size:17px;line-height:1.35;min-height:2.7em}.land.touch #do{max-height:56dvh}
 .port.touch #dp,.port.touch .me #dp{height:58dvh;left:50%;right:auto;transform:translateX(-50%);bottom:30dvh}.port.touch #dp.in{animation:none}
 .port.touch #db,.port.touch .me #db,.port.touch .nar #db{left:16px;right:16px;width:auto;transform:none;bottom:calc(20px + var(--sb));min-height:27dvh;margin:0}.port.touch #dt{font-size:19px;min-height:4.2em}.port.touch #dlg{background:linear-gradient(transparent 30%,rgba(6,10,12,.96) 66%),linear-gradient(rgba(6,10,12,.42),rgba(6,10,12,.42))}
@@ -91,7 +91,7 @@ html.touch body{position:fixed;inset:0;font-size:16px}
 .land.touch #card>div{top:0;left:calc(var(--sl) + var(--bw));right:var(--sr);padding:12px 18px 12px 16px;display:flex;flex-direction:column;justify-content:center}.land.touch #card h1{font-size:27px}.land.touch #card h3{font-size:18px}.land.touch #card p{font-size:15px}.land.touch #ld{flex:none}
 @media(max-height:640px){.port.touch #ctxt{font-size:18px;padding-top:12px}.port.touch .cimg,.port.touch #cine,.port.touch #card,.port.touch .rb{--pt:calc(var(--st) + 4dvh)}}
 .touch .epip{aspect-ratio:7/9;background-size:cover}.land.touch .epip{left:calc(5vw + var(--sl));top:5dvh;bottom:auto;height:90dvh;width:auto}.land.touch .epi #ctxt{font-size:18px;left:46vw}
-.port.touch .epip{left:0;right:0;margin:auto;width:min(78vw,38dvh);top:calc(5dvh + var(--st));bottom:auto}.port.touch .epi #ctxt{left:0;top:calc(7dvh + var(--st) + min(100.3vw,48.9dvh));padding:0 22px 40px}
+.port.touch .epip{left:0;right:0;margin:auto;width:min(78vw,38dvh);top:calc(12dvh + var(--st));bottom:auto}.port.touch .epi #ctxt{left:0;top:calc(14.5dvh + var(--st) + min(100.3vw,48.9dvh));padding:0 22px 40px}
 /* итог вылазки: картина рядом с листком, а не под ним */
 .touch .rb{position:fixed;opacity:.85}.port.touch #res:has(.rb){place-items:end center}.port.touch .rb{--pt:calc(var(--st) + 3dvh)}
 .land.touch .rb{--bw:calc((100vw - var(--sl) - var(--sr))*.52)}.land.touch #res:has(.rb){place-items:center end;padding-right:calc(10px + var(--sr))}.land.touch #res .rb+.rc{width:calc((100vw - var(--sl) - var(--sr))*.48 - 12px)}
