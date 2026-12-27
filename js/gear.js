@@ -114,18 +114,34 @@ var COL={yard:{n:'Двор',b:{run:4},L:[['c_yard1','Ключик от птиц�
  arch:{n:'Архив',b:{sight:-6},L:[['c_arch1','Сургучная печать','Запечатывает разговоры.'],['c_arch2','Читательский билет','Книга до сих пор на руках.'],['c_arch3','Кленовый лист','Закладка на странице, которой нет.']]},
  pier:{n:'Набережная',b:{luck:8},L:[['c_pier1','Поплавок','Качается даже на столе.'],['c_pier2','Куриный бог','Через дырку видно воду.'],['c_pier3','Письмо в бутылке','Можно не открывать.']]},
  model:{n:'Макет',b:{scout:1},L:[['c_model1','Дерево с макета','Осенью облетает.'],['c_model2','Картонный дом','В третьем окне горит свет.'],['c_model3','Фонарик с макета','Светит на полсантиметра.']]},
- ort:{n:'«Ортос»',b:{money:10},L:[['c_ort1','Пустой пропуск','Пускает туда, где вас ещё нет.'],['c_ort2','Цепочка скрепок','Чьё-то совещание длилось долго.'],['c_ort3','Росток в стаканчике','Его поливали все по очереди.']]}};
+ ort:{n:'«Ортос»',b:{money:10},L:[['c_ort1','Пустой пропуск','Пускает туда, где вас ещё нет.'],['c_ort2','Цепочка скрепок','Чьё-то совещание длилось долго.'],['c_ort3','Росток в стаканчике','Его поливали все по очереди.']]},
+ // закрытые слои: ключ — id слоя, x:1 — свой набор; одна недостающая мелочь лежит в кладовой
+ x_stop:{x:1,n:'Станция «Замри»',b:{free:1},L:[['c_xstop1','Свисток дежурного','Если свистнуть, замирают даже голуби.'],['c_xstop2','Решётка громкоговорителя','Приложите ухо: там всё ещё просят отойти от края.'],['c_xstop3','Потерянная перчатка','Вторая уехала. Эта ждёт.']]},
+ x_ward:{x:1,n:'Холодная палата',b:{hp:5},L:[['c_xward1','Снежный шар','Внутри та же больница, и в ней топят.'],['c_xward2','Грелка','Тёплая без всякой воды.'],['c_xward3','Сосулька в пробирке','Не тает из принципа.']]},
+ x_print:{x:1,n:'Копировальный зал',b:{acc:3},L:[['c_xprint1','Валик с чернилами','Оставляет полосу, похожую на чью-то подпись.'],['c_xprint2','Лист копирки','Помнит всё, что на нём писали, кроме главного.'],['c_xprint3','Два одинаковых ключа','Подходит только один. Который, зависит от дня.']]},
+ x_paper:{x:1,n:'Черновой этаж',b:{amb:10},L:[['c_xpaper1','Журавлик в клетку','Девятьсот девяносто девять остальных ещё не сложены.'],['c_xpaper2','Циркуль','Чертит только круги, из которых есть выход.'],['c_xpaper3','Стёртый ластик','Сделал больше, чем осталось.']]},
+ x_yard:{x:1,n:'Круговая порука',b:{cap:1},L:[['c_xyard1','Клубок зелёной нити','Смотан жильцами всех подъездов.'],['c_xyard2','Замок на нитке','Держится на честном слове.'],['c_xyard3','Прищепка','Ею прищепили чьё-то обещание.']]},
+ x_shift1:{x:1,n:'Вчерашняя смена',b:{run:4},L:[['c_xshift1','Будильник','Звонит вчера, зато вовремя.'],['c_xshift2','Обед сменщика','Котлета. Ещё тёплая, уже вчерашняя.'],['c_xshift3','Стрелки от часов','Без циферблата показывают только «скоро».']]}};
 for(var ct in COL)COL[ct].L.forEach(function(c){IT[c[0]]={id:c[0],n:c[1],k:'z',d:c[2]}});IT.n_neg={id:'n_neg',n:'Негатив',k:'z',d:'На просвет видно комнату, где вы ещё не были.'};
 var CT={yard:'yard',metro:'metro',xmetro:'metro',flat:'flat',xthin:'flat',final:'flat',hospital:'hosp',xcold:'hosp',factory:'fact',xlate:'fact',archive:'arch',xcopy:'arch',pier:'pier',model:'model',ortos:'ort'};
 function colN(t){var n=0;if(G.col)COL[t].L.forEach(function(c){if(G.col[c[0]])n++});return n}
+// сколько мелочей найдено и сколько всего: [найдено, всего]
+function colAll(){var a=0,b=0;for(var t in COL){a+=colN(t);b+=COL[t].L.length}return[a,b]}
 // ---------- находки на полу
-function place(){var F=flood(H,900).d,W=M.w,L=[],busy={},t=CT[M.c0.theme];M.finds=[];if(M.c0.id=='t0')return;
+// свой набор закрытого слоя: одна недостающая мелочь в кладовой, остальные на полу. false — набор уже собран, тогда мелочи берутся из набора места
+function vaultCol(t){var C=COL[t].L.filter(function(c){return !(G.col&&G.col[c[0]])}).sort(function(){return Math.random()-.5});if(!C.length)return false;
+ var v=M.props.filter(function(p){return p.vault})[0],W=M.w,b=null;function busy(x,y){return M.props.some(function(p){return x>=p.x&&y>=p.y&&x<p.x+(p.w||1)&&y<p.y+(p.d||1)})}
+ if(v)for(var r=1;r<4&&!b;r++)for(var y=v.y-r;y<=v.y+r&&!b;y++)for(var x=v.x-r;x<=v.x+r;x++){var i=y*W+x;if(M.in(x,y)&&M.f[i]&&!M.wl[i]&&!M.b[i]&&!doorAt(x,y)&&!busy(x,y)&&M.room[i]==M.room[v.y*W+v.x]){b=[x,y];break}}
+ if(b)M.finds.push({x:b[0],y:b[1],k:'c',id:C.shift()[0],q:1,vlt:1});M.colq=C.map(function(c){return c[0]});return true}
+function place(){var F=flood(H,900).d,W=M.w,L=[],busy={},t=CT[M.c0.theme],own1=M.c0.id&&COL[M.c0.id]&&COL[M.c0.id].x?M.c0.id:0;M.finds=[];if(M.c0.id=='t0')return;
  M.props.forEach(function(p){if(p.warp||p.exit)busy[p.y*W+p.x]=1});M.units.forEach(function(u){busy[u.y*W+u.x]=1});
  for(var i=0;i<W*M.h;i++)if((F[i]<1e8&&F[i]>5||M.D&&M.D[i]>7)&&M.f[i]&&!M.wl[i]&&!M.b[i]&&!M.er[i]&&!(M.pit&&M.pit[i])&&!busy[i]&&!doorAt(i%W,i/W|0))L.push(i);
  function spot(){var b=-1,m=-1;for(var k=0;k<14&&L.length;k++){var i=L[ri(0,L.length-1)],x=i%W,y=i/W|0,d=9;M.finds.forEach(function(f){d=Math.min(d,Math.hypot(f.x-x,f.y-y))});d+=Math.random()*2;if(d>m){m=d;b=i}}return b}
  function put(k,id,q){var i=spot();if(i>=0)M.finds.push({x:i%W,y:i/W|0,k:k,id:id,q:q||1})}
  if(M.c0.pick)for(var n=0;n<M.c0.pick+2;n++)put('n','n_neg');
+ if(own1&&vaultCol(own1))t=null;
  if(t){var C=COL[t].L.filter(function(c){return !(G.col&&G.col[c[0]])});if(C.length)put('c',C[ri(0,C.length-1)][0]);if(C.length>1&&chance(35))put('c',C.filter(function(c){return !M.finds.some(function(f){return f.id==c[0]})})[0][0])}
+ if(M.colq){if(M.colq[0])put('c',M.colq[0]);if(M.colq[1]&&chance(35))put('c',M.colq[1]);M.colq=null}
  for(n=ri(3,5);n--;)chance(40)?put('s','parts',ri(1,3)):chance(45)?put('s',ammoFor(),ri(2,4)):put('s','rub',ri(4,14));if(window.CRAFT)CRAFT.place(put)}
 window.placeFinds=place;
 window.GEARS=Object.keys(N).filter(function(k){return N[k].k=='g'});
@@ -133,7 +149,7 @@ window.onHeroCell=function(x,y){if(M.base)return;var L=M.finds||[];for(var i=0;i
  var s=sum('scout');if(s||SH.perks.p3){var r=3+s*1.6;M.props.forEach(function(p){if(p.loot&&!p.done&&!p.hl&&Math.hypot(p.x-x,p.y-y)<=r){p.hl=1;M.seen[p.y*M.w+p.x]=1}})}};
 function take(f){V.fx.push({k:'ring',x:f.x,y:f.y,z:.1,s:performance.now(),d:900,r:190,c:f.k=='n'?[.3,.8,.7]:[.9,.6,.25]});
  if(f.k=='n'){T.picked=(T.picked||0)+1;SND.play('find');card([{id:'n_neg',q:1}],'Негатив '+Math.min(T.picked,M.c0.pick||T.picked)+' из '+(M.c0.pick||T.picked));if(T.picked==M.c0.pick)L('Негативов хватает. Можно идти к двери или погулять ещё.','good')}
- else if(f.k=='c'){G.col=G.col||{};G.col[f.id]=1;dirty();SND.play('find');var t=null;for(var k in COL)if(COL[k].L.some(function(c){return c[0]==f.id}))t=k;var n=colN(t);card([{id:f.id,q:1}],'Коллекция «'+COL[t].n+'», '+n+' из 3');if(n==3){var b=COL[t].b;L('Коллекция «'+COL[t].n+'» собрана: '+Object.keys(b).map(function(k){return fxt(k,b[k]).toLowerCase()}).join(', ')+'.','good')}gainXp(5)}
+ else if(f.k=='c'){G.col=G.col||{};G.col[f.id]=1;dirty();SND.play('find');var t=null;for(var k in COL)if(COL[k].L.some(function(c){return c[0]==f.id}))t=k;var n=colN(t);card([{id:f.id,q:1}],'Коллекция «'+COL[t].n+'», '+n+' из '+COL[t].L.length);if(n==COL[t].L.length){var b=COL[t].b;L('Коллекция «'+COL[t].n+'» собрана: '+Object.keys(b).map(function(k){return fxt(k,b[k]).toLowerCase()}).join(', ')+'.','good')}gainXp(5)}
  else if(f.id=='rub'){G.money+=f.q;SND.play('coin',.35);flt(H,'+ '+f.q+' ₽','#e8d3a0')}else if(addItem(f.id,f.q)){SND.play('pick',.6);flt(H,'+ '+IT[f.id].n.toLowerCase()+(f.q>1?' ×'+f.q:''),'#e8d3a0')}else M.finds.push(f);UI.hud&&UI.hud()}
 function card(L,sub){if(UI.pick1)UI.pick1(L,sub)}
 // мягкое сияние находок
@@ -141,5 +157,5 @@ var ov0=ovl;ovl=function(now){if(!M||M.base||!M.finds||V.cine){ov0(now);return}o
   ox.save();ox.globalCompositeOperation='lighter';var q=ox.createRadialGradient(p[0],p[1],0,p[0],p[1],r);q.addColorStop(0,'rgba('+c+','+(f.k=='s'?.4:.62)*a+')');q.addColorStop(.35,'rgba('+c+','+.2*a+')');q.addColorStop(1,'rgba('+c+',0)');ox.fillStyle=q;ox.beginPath();ox.ellipse(p[0],p[1],r,r*.62,0,0,7);ox.fill();
   if(f.k!='s')for(var k=0;k<3;k++){var t=(now/2600+k/3+f.x*.13)%1,y=p[1]-t*30*z,x=p[0]+Math.sin(t*5+k*2)*5*z;ox.fillStyle='rgba('+c+','+(1-t)*.6*Math.min(1,t*5)+')';ox.beginPath();ox.arc(x,y,(1.5-t*.7)*z,0,7);ox.fill()}
   ox.restore()})};
-window.GEAR={PG:PG,PW:PW,props:props,SL:SL,SLOTS:SLOTS,SETS:SETS,COL:COL,RN:RN,RC:RC,GIDS:GIDS,XIDS:XIDS,DIDS:DIDS,sum:sum,dirty:dirty,wd:wd,mk:mk,rare:rare,auto:auto,wear:wear,off:off,slotFor:slotFor,eqg:eqg,own:own,setN:setN,colN:colN,fxt:fxt,good:good,shown:shown,card:card,place:place,worn:worn};
+window.GEAR={PG:PG,PW:PW,props:props,SL:SL,SLOTS:SLOTS,SETS:SETS,COL:COL,RN:RN,RC:RC,GIDS:GIDS,XIDS:XIDS,DIDS:DIDS,sum:sum,dirty:dirty,wd:wd,mk:mk,rare:rare,auto:auto,wear:wear,off:off,slotFor:slotFor,eqg:eqg,own:own,setN:setN,colN:colN,colAll:colAll,fxt:fxt,good:good,shown:shown,card:card,place:place,worn:worn};
 })();

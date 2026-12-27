@@ -53,3 +53,4 @@ Z-Image Turbo, тон и карандаш доведены своей прогр
 Комикс, обе части (папка comic): панели нарисованы моделями
 Qwen-Image-Edit 2511 и Z-Image Turbo (Alibaba, Apache 2.0), чёткость
 поднята моделью SeedVR2 (ByteDance, Apache 2.0).
+Мелочи из коллекций закрытых слоёв: Z-Image Turbo (Alibaba, Apache 2.0).

@@ -62,8 +62,8 @@ function upd(){var h='',s=SEL,c=T.mode=='c';if(!T.busy&&!UI.busy()&&M&&!T.over){
   else if(s&&s.p)h='<div><b>'+UI.esc(lbl(s.p)||'Открыть')+'</b></div>'+btn('go','Подойти','am')+btn('x','×','x');
   else if(s&&s.c&&c&&V.path&&V.path.length){var n=Math.ceil(V.path[V.path.length-1][2]);h='<div><b>'+(n?n+' ОД':'Без ОД')+'</b><span>'+(n>H.ap?'дойдёте не до конца':'останется '+Math.max(0,Math.floor(H.ap-n)))+'</span></div>'+btn('go','Идти','am')+btn('x','×','x')}}
  if(h!=cardK){cardK=h;card.innerHTML=h;card.hidden=!h;B.classList.toggle('tact',!!h)}
- var w=H&&M&&wdef(H),bu=!!(w&&w.burst);if(bb.hidden==bu)bb.hidden=!bu;bb.classList.toggle('on',!!(H&&H.fm&&bu));
- if(H&&M&&!M.base&&V._w!==SH.eq.cur+'|'+T.mode){V._w=SH.eq.cur+'|'+T.mode}}
+ var w=G&&H&&M&&wdef(H),bu=!!(w&&w.burst);if(bb.hidden==bu)bb.hidden=!bu;bb.classList.toggle('on',!!(H&&H.fm&&bu));
+ if(G&&H&&M&&!M.base&&V._w!==SH.eq.cur+'|'+T.mode){V._w=SH.eq.cur+'|'+T.mode}}
 
 // ---------- точный выбор под палец
 var _pu=pickUnit,_pa=pickAt,_hov=hover;

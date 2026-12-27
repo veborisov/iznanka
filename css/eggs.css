@@ -22,3 +22,9 @@
 #wb#wb .arc{max-width:640px;margin:0 auto}#wb#wb .arc li{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid #0002}#wb#wb .arc li b{display:block;font-size:18px}#wb#wb .arc li small{display:block;font-size:14px}#wb#wb .arc li small.ok{color:#2f5a2c;font-weight:600}#wb#wb .arc li button{flex:none;min-height:44px;margin:0}
 .land.touch #wb#wb .prz ul{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}.land.touch #wb#wb .prz li img,.land.touch #wb#wb .prz li .rub{width:40px;height:40px}.land.touch #wb#wb .prz .nx{margin:8px 0}
 #wb#wb .prz button.am,#wb#wb .arc button.am{color:#14100a}#wb#wb .arc li button:not(.am){background:transparent;border:1px solid #14202a88;color:#14202a}
+/* метка и зона: бледные края зоны тоже засчитываются (3% с каждой стороны) */
+#wb#wb .g-bar{touch-action:none;width:100%}#wb#wb .br{height:56px;overflow:visible}#wb#wb .br b{background:#8fbf62;box-shadow:none}#wb#wb .br b::before,#wb#wb .br b::after{content:'';position:absolute;top:0;bottom:0;background:#8fbf6266}#wb#wb .br b::before{right:100%}#wb#wb .br b::after{left:100%}
+#wb#wb .br{container-type:inline-size}#wb#wb .br b::before,#wb#wb .br b::after{width:3cqw}
+#wb#wb .br i{width:6px;margin-left:-3px;top:-5px;bottom:-5px;border-radius:3px;box-shadow:0 0 0 2px #0b1114}#wb#wb .br.hit i{background:#fff;box-shadow:0 0 0 3px #2f7d32,0 0 14px #8fbf62}#wb#wb .br.miss i{background:#ff7a62;box-shadow:0 0 0 3px #7d2418}
+#wb#wb .g-bar #egt{min-height:2.7em}#wb#wb #egt b{font-size:22px}#wb#wb #egt.hit b{color:#a5dc7c}#wb#wb #egt.miss b{color:#ff8f78}
+#wb#wb .g-bar .btns{width:min(420px,100%)}#wb#wb .g-bar .btns button{width:100%;min-height:72px;font-size:20px}#wb#wb .g-bar .btns button.wt{opacity:.45}

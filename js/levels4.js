@@ -648,6 +648,7 @@ LV.y_tikhon={open:1,reveal:1,wall:'w_brick',wall2:'w_paper',decor:50,out:'сад
  key:{G:['sofa',{goal:'y_rug',hl:1}],m:['sketchtall'],h:['chair',{rest:'model'}]},
  rooms:[[22,15,26,23,'living','goal'],[16,15,20,23,'kitchen'],[28,15,30,18,'bed'],[28,20,30,23,'store'],[14,4,32,10,'yard',0,1],[3,14,11,28,'yard',0,1],[35,14,43,28,'yard',0,1],[14,28,32,40,'yard','start',1]],
  lights:[[24,18,[1.1,.8,.5],6,1.8],[18,19,[1,.8,.55],6,1.8],[29,17,[1,.76,.44],4,1.6],[29,22,[1,.76,.44],4,1.6],[23,7,[.7,.85,1],8,2.8],[7,20,[1,.8,.5],6,2.6],[40,20,[1,.8,.5],6,2.6],[13,12,[1,.8,.5],5,2.6],[33,12,[1,.8,.5],5,2.6],[13,27,[1,.8,.5],5,2.6],[33,27,[1,.8,.5],5,2.6]]};
+window.SIDEKB={KB:KB,side:side}; // то же берут закрытые слои (levels5.js)
 // у всех личных заказов общее: посты, просьба, первая строка журнала
 Object.keys(LV).forEach(function(id){var V0=LV[id];if(!V0.intro)return;V0.key=Object.assign({},KB,V0.key);V0.init=side;
  V0.opts=function(M){return[WISH[M.seed%WISH.length](M,40+20*(M.c0.lvl||1))]};

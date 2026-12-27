@@ -33,12 +33,12 @@ function paint(now){HIT=null;if(V.cine||UI.busy()||T.mode=='c'||!el('res').hidde
  var dx=Math.cos(an),dy=Math.sin(an),ox0=Math.max(l,Math.min(r,h[0])),oy0=Math.max(t,Math.min(b,h[1])),kx=dx>0?(r-ox0)/dx:dx<0?(l-ox0)/dx:1e9,ky=dy>0?(b-oy0)/dy:dy<0?(t-oy0)/dy:1e9,kk=Math.max(0,Math.min(Math.abs(dx)<1e-6?1e9:kx,Math.abs(dy)<1e-6?1e9:ky)),x=ox0+dx*kk,y=oy0+dy*kk,wob=Math.sin(now/260)*4;
  panel().forEach(function(q){if(x>q.left-26&&x<q.right+26&&y>q.top-24&&y<q.bottom+24){if(q.left>W*.45&&q.left>90)x=q.left-28;else y=q.bottom+28}});
  var tx=g.t+(g.ex?(n?' · '+steps(n):''):': в той стороне');ox.font='700 '+sz+'px Narrow';var hw=ox.measureText(tx).width/2+12,px=Math.max(hw+6,Math.min(W-hw-(MOB?60:W>1100?(y<340?244:12):10),x-dx*(hw*.4+20))),py=y-dy*30;if(Math.abs(dy)<.5)py=y+31;
- var e=plate(tx,px,py,sz);if(x>e[0]-18&&x<e[0]+e[2]+18&&y>e[1]-18&&y<e[1]+e[3]+18)y=e[1]-22>t-20&&dy<.3?e[1]-22:e[1]+e[3]+22;arrow(x+dx*wob,y+dy*wob,an,MOB?17:20);if(g.ex)HIT={x:Math.min(e[0],x-24),y:Math.min(e[1],y-24),w:Math.max(e[0]+e[2],x+24)-Math.min(e[0],x-24),h:Math.max(e[1]+e[3],y+24)-Math.min(e[1],y-24),p:p,g:g}}
+ var e=plate(tx,px,py,sz);if(x>e[0]-18&&x<e[0]+e[2]+18&&y>e[1]-18&&y<e[1]+e[3]+18)y=e[1]-22>t-20&&dy<.3?e[1]-22:e[1]+e[3]+22;arrow(x+dx*wob,y+dy*wob,an,MOB?17:20);if(g.ex)HIT={x:Math.min(e[0],x-24),y:Math.min(e[1],y-24),w:Math.max(e[0]+e[2],x+24)-Math.min(e[0],x-24),h:Math.max(e[1]+e[3],y+24)-Math.min(e[1],y-24),p:p,g:g,e:e,ar:[x,y]}}
 var ov0=ovl;ovl=function(now){ov0(now);if(M&&H&&(M.base||T.max)){paint(now);if(!M.base&&M.c0.id=='t0'&&M.goal&&!M.goal.done&&M.vis[M.goal.y*M.w+M.goal.x]&&!T.busy&&!UI.busy()&&crow(M.goal)<9)tip()}};
 var tipd=0;function tip(){if(G.tut.parcel||performance.now()-tipd<900)return;tipd=performance.now();UI.tut('parcel')}
 UI.gHit=function(){return HIT};
 // нажали на саму стрелку или подпись: идём к цели, но не дальше уже увиденного
-UI.gTap=function(x,y){var h=HIT;if(!h||x<h.x||y<h.y||x>h.x+h.w||y>h.y+h.h||!heroCan())return false;V.pend=null;V.cam.free=0;if(h.p.u){goTalk(h.p.u);return true}if(seenP(h.p)&&M.vis[h.p.y*M.w+h.p.x]){use(h.p);return true}
+UI.gTap=function(x,y){var h=HIT;if(!h||x<h.x||y<h.y||x>h.x+h.w||y>h.y+h.h||!heroCan()||h.e&&!(y>=h.e[1]-4&&y<=h.e[1]+h.e[3]+4&&x>=h.e[0]-4&&x<=h.e[0]+h.e[2]+4)&&Math.hypot(x-h.ar[0],y-h.ar[1])>26&&pickAt(x,y))return false;V.pend=null;V.cam.free=0;if(h.p.u){goTalk(h.p.u);return true}if(seenP(h.p)&&M.vis[h.p.y*M.w+h.p.x]){use(h.p);return true}
  var P=wayTo(h.p);if(P&&!P.length){use(h.p);return true}if(!P)return false;var k=0;while(k<P.length&&M.seen[P[k][1]*M.w+P[k][0]])k++;k=Math.max(k,Math.min(2,P.length));while(k>1&&doorAt(P[k-1][0],P[k-1][1])&&k<P.length)k++;go(P.slice(0,k));return true};
 setInterval(function(){if(M&&!M.base&&!MOB&&!UI.win()&&T.max&&!T.over)UI.map()},220);
 // ---------- от чего погиб герой
