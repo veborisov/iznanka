@@ -152,7 +152,7 @@ W.album=function(){if(U.win()!='album')BIG=null;var L=album(),q=open3(),rd=ASK.f
 A.ph=function(i){BIG=+i;U._phd=null};A.phx=function(){BIG=null;U._phd=null};A.phd=function(i){if(U._phd!==+i){U._phd=+i;return}album().splice(+i,1);keepAl();BIG=null;U._phd=null};
 A.phs=function(i){var p=album()[+i];if(!p)return;var a=document.createElement('a');a.href=p.i;a.download='iznanka-'+p.d+'-'+(+i+1)+'.jpg';document.body.appendChild(a);a.click();a.remove()};
 A.album=function(){BIG=null;U.open('album')};
-var lg0=W.log;W.log=function(){lg0();if(!G.flags.cam)return;var d=document.createElement('div');d.className='btns';d.innerHTML=b('album','Альбом · '+album().length);el('wb').insertBefore(d,el('wb').firstChild)};
+var lg0=W.log;W.log=function(){lg0();if(!G.flags.cam)return;var d=document.createElement('div');d.className='btns wbt';d.innerHTML=b('album','Альбом · '+album().length,0,'am');el('wb').insertBefore(d,el('wb').firstChild)};
 U.TUT.cozy=['Квартира ваша','Доска в коридоре подскажет, что здесь можно сделать. Чайник на кухне: одна кружка помогает всю вылазку. Находки из слоёв можно дарить соседям.'];
 async function giveCam(){await say('lukich','Погоди, сосед. На моих карточках ты не выходишь, это мы проверили. А вот наоборот мы не пробовали.');await say(null,'Он снимает с гвоздя «Смену» в потёртом чехле и вешает её вам на шею.');await say('lukich','Снимай ты. Что увидишь, то и снимай. Я туда уже не дойду, а посмотреть хочется. Да и всем хочется, они просто стесняются просить.');
  G.flags.cam=1;jrn('Лука Ильич отдал мне «Смену». Соседи просят снимки из слоёв, список в альбоме.');U.toast(MOB?'Фотоаппарат: кнопка справа вверху':'Фотоаппарат: клавиша P','good');btns();save()}

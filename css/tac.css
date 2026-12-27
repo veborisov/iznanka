@@ -69,3 +69,7 @@ body.talk #dock,body.cin #dock{visibility:visible;pointer-events:none}body.talk 
 .pgo{display:flex;gap:8px;position:sticky;bottom:0;z-index:3;background:#0f171b;padding:6px 0 0}.pgo .go{flex:1;text-align:center;font-size:20px}
 .port.touch .prep{grid-template-columns:minmax(0,1fr);gap:12px}.port.touch .ph{height:92px}.port.touch .pcs{grid-template-columns:1fr}.port.touch .prc{display:grid;grid-template-columns:96px 1fr;column-gap:0}.port.touch .prc>img{grid-row:1/4;height:100%;min-height:118px}.port.touch .prc p{grid-column:1/3}.port.touch .pb{grid-column:1/3;grid-template-columns:1fr 1fr 1.4fr}.port.touch .pb button:nth-child(3){grid-column:auto}.port.touch .prc:first-child .pb{grid-template-columns:1fr 1fr}.touch .pgo{position:sticky;bottom:0;z-index:3;background:#0f171b;padding:6px 0}
 .land.touch .prep{grid-template-columns:.7fr 1fr;gap:14px}.land.touch .ph{height:64px}.land.touch .prc>img{height:84px}.land.touch .pcs{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}.land.touch .prc p{display:none}.land.touch .pb{padding-top:8px}
+/* что будет, если попасть сюда */
+.parts em{display:block;font:italic 14.5px/1.2 PTS;color:var(--pa);margin-top:7px;white-space:normal}.touch .parts em{font-size:13.5px;margin-top:4px}
+/* невысокий экран ноутбука: враги слева вверху, пауза в две колонки */
+@media(max-height:830px){body:not(.touch) #order{left:14px;transform:none;top:92px}body:not(.touch) #win .menu{max-width:none;display:grid;grid-template-columns:1fr 1fr;gap:10px 24px}}

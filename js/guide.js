@@ -10,7 +10,7 @@ function target(){if(!M||!H||T.over)return null;if(M.base){if(G.runs>2)return nu
  if(okRun()){M.props.forEach(function(p){if(p.exit&&!p.warp&&!p.gone)L.push(p)});M.relays.forEach(function(p){if(p.on)L.push(p)});L.sort(function(a,b){return crow(a)-crow(b)});if(L[0]&&M.ab){var tp=abNext(L[0]);if(tp!==L[0])return{p:tp,t:'Плёнка: открыть дорогу',ex:1,path:1}}return L[0]?{p:L[0],t:'Выход',ex:1,path:1}:null}
  if(M.steps){var st=step();return st&&st.p?{p:st.p,t:st.go||st.t,ex:1,path:st.path}:null}
  if(lied())return null;
- if(c.goal&&M.goal&&!M.goal.done){if(c.id=='t0')return{p:M.goal,t:'Оставить посылку',ex:1,path:1};L.push({p:M.goal,t:IT[c.goal].n,ex:seenP(M.goal)||!!G.perks.p3})}
+ if(c.goal&&M.goal&&!M.goal.done){if(c.id=='t0')return{p:M.goal,t:G.tut.parcel&&!G.notut&&M.vis[M.goal.y*M.w+M.goal.x]?(MOB?'Нажмите на стол':'Щёлкните по столу'):'Оставить посылку',ex:1,path:1};L.push({p:M.goal,t:IT[c.goal].n,ex:seenP(M.goal)||!!G.perks.p3})}
  if(c.needRelay&&M.relays.filter(function(p){return p.on}).length<c.needRelay)M.relays.forEach(function(p){if(!p.on)L.push({p:p,t:'Ретранслятор',ex:seenP(p)})});
  L.sort(function(a,b){return b.ex-a.ex||crow(a.p)-crow(b.p)});return L[0]||null}
 function way(p){var k=[H.x,H.y,p.x,p.y,M.seed,T.er|0].join();if(k!=PK){PK=k;PT=wayTo(p)}return PT}
@@ -33,7 +33,7 @@ function paint(now){HIT=null;if(V.cine||UI.busy()||T.mode=='c'||!el('res').hidde
  var dx=Math.cos(an),dy=Math.sin(an),ox0=Math.max(l,Math.min(r,h[0])),oy0=Math.max(t,Math.min(b,h[1])),kx=dx>0?(r-ox0)/dx:dx<0?(l-ox0)/dx:1e9,ky=dy>0?(b-oy0)/dy:dy<0?(t-oy0)/dy:1e9,kk=Math.max(0,Math.min(Math.abs(dx)<1e-6?1e9:kx,Math.abs(dy)<1e-6?1e9:ky)),x=ox0+dx*kk,y=oy0+dy*kk,wob=Math.sin(now/260)*4;
  panel().forEach(function(q){if(x>q.left-26&&x<q.right+26&&y>q.top-24&&y<q.bottom+24){if(q.left>W*.45&&q.left>90)x=q.left-28;else y=q.bottom+28}});
  var tx=g.t+(g.ex?(n?' · '+steps(n):''):': в той стороне');ox.font='700 '+sz+'px Narrow';var hw=ox.measureText(tx).width/2+12,px=Math.max(hw+6,Math.min(W-hw-(MOB?60:W>1100?(y<340?244:12):10),x-dx*(hw*.4+20))),py=y-dy*30;if(Math.abs(dy)<.5)py=y+31;
- var e=plate(tx,px,py,sz);if(x>e[0]-18&&x<e[0]+e[2]+18&&y>e[1]-18&&y<e[1]+e[3]+18)y=e[1]-22>t-20&&dy<.3?e[1]-22:e[1]+e[3]+22;arrow(x+dx*wob,y+dy*wob,an,MOB?17:20);if(g.ex)HIT={x:Math.min(e[0],x-24),y:Math.min(e[1],y-24),w:Math.max(e[0]+e[2],x+24)-Math.min(e[0],x-24),h:Math.max(e[1]+e[3],y+24)-Math.min(e[1],y-24),p:p,g:g,e:e,ar:[x,y]}}
+ var e=plate(tx,px,py,sz);if(x>e[0]-18&&x<e[0]+e[2]+18&&y>e[1]-18&&y<e[1]+e[3]+18)y=e[1]-22>t-20&&dy<.3?e[1]-22:e[1]+e[3]+22;var bb=V.bb;if(bb&&bb[4]==now&&x>bb[0]-20&&x<bb[0]+bb[2]+20&&y>bb[1]-20&&y<bb[1]+bb[3]+14)y=bb[1]-24;arrow(x+dx*wob,y+dy*wob,an,MOB?17:20);if(g.ex)HIT={x:Math.min(e[0],x-24),y:Math.min(e[1],y-24),w:Math.max(e[0]+e[2],x+24)-Math.min(e[0],x-24),h:Math.max(e[1]+e[3],y+24)-Math.min(e[1],y-24),p:p,g:g,e:e,ar:[x,y]}}
 var ov0=ovl;ovl=function(now){ov0(now);if(M&&H&&(M.base||T.max)){paint(now);if(!M.base&&M.c0.id=='t0'&&M.goal&&!M.goal.done&&M.vis[M.goal.y*M.w+M.goal.x]&&!T.busy&&!UI.busy()&&crow(M.goal)<9)tip()}};
 var tipd=0;function tip(){if(G.tut.parcel||performance.now()-tipd<900)return;tipd=performance.now();UI.tut('parcel')}
 UI.gHit=function(){return HIT};

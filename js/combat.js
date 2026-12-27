@@ -87,7 +87,7 @@ async function attack(a,t,o){o=o||{};var w=wdef(a),A=ATL[a.at],gun=!w.melee,it=m
   if(gun)await wait(snd=='spit'?280:70);
   if(d>0){hits++;if(t.fake){hurt(t,99,a);break}
    SND.play('hit_'+(t.e?t.e.sn:'human'),.8);fxBlood(t,t.e?t.e.sn:'human');if(!t.dead&&!isBig(t))play(t,'hit');
-   t.lp=a===H&&!sur&&behind(a,t)?'head':s;hurt(t,d,a,{});if(!t.dead){if(s=='head'&&c>=60&&i==n-1){stun(t,3)}if(s=='arms')t.arms=3;if(s=='legs')t.legs=3;if(w.stun&&!(w.el&&M.rule=='dark'))stun(t,w.stun);if(w.bleed)t.bleed=Math.max(t.bleed,3);
+   t.lp=a===H&&!sur&&behind(a,t)?'head':s;hurt(t,d,a,{});if(!t.dead){if(s=='head'&&c>=60&&i==n-1){stun(t,3)}if(s=='arms'||s=='legs')hitPart(t,s);if(w.stun&&!(w.el&&M.rule=='dark'))stun(t,w.stun);if(w.bleed)t.bleed=Math.max(t.bleed,3);
     if(w.kb&&i==n-1)await knock(a,t,1)}}
   else{flt(t,'не достать','#b8c4c8');SND.play(gun?'ric':'whiff',.4)}
   if(n>1)await wait(75)}
@@ -95,6 +95,12 @@ async function attack(a,t,o){o=o||{};var w=wdef(a),A=ATL[a.at],gun=!w.melee,it=m
  if(gun&&(n>1||w.supp)&&!t.dead&&!(t.e&&t.e.boss)){if(!t.supp)L(un(t)+': '+(t===H&&t.hero?'вас прижали огнём.':isF(t)?'прижата огнём.':'прижат огнём.'),'dim');t.supp=Math.min(3,(t.supp||0)+(hasPk(a,'s4')?2:1));}
  noise(a.x,a.y,w.noise||4,'выстрел');if(sur&&!t.dead)alert(t);if(!t.dead&&t.team&&!t.al)t.al=1;
  await Promise.all(done);if(!gun)await wait(120);a.aimT=T.mode=='c'&&gun?1:0;if(a===H)UI.hud()}
+// ---------- удар в руку или ногу: последствие сразу, видно над врагом. Стрелок роняет оружие и тратит ход на то, чтобы поднять
+var WPA={rifle:'винтовку',shotgun:'дробовик',smg:'автомат',pistol:'пистолет',taser:'искровик'};
+function gunOf(u){return u.e&&!u.e.boss&&!u.e.mini&&!u.fake&&u.k!='marta'&&!wdef(u).melee&&WPA[u.e.wp]||''}
+function hitPart(t,s){if(s=='legs'){t.legs=3;if(t.plan&&t.plan.k=='lunge')t.plan=null;flt(t,'хромает','#ffd98a',1);return}
+ t.arms=3;var g=gunOf(t);if(g&&!t.drop&&!(t.nodrop>0)){t.drop=1;t.plan=null;t.ow=0;t.aimT=0;flt(t,'оружие выбито','#ffd98a',1);L(un(t)+' роняет '+g+': следующий ход уйдёт на то, чтобы поднять.','good');SND.play('hit_metal',.6)}else flt(t,'бьёт слабее','#ffd98a',1)}
+async function pickGun(u){u.drop=0;u.nodrop=3;u.plan=null;u.aimT=0;if(u.seen){flt(u,'поднимает оружие','#b8c4c8');SND.play('reload',.4);await wait(420*foeK())}}
 function stun(t,n){if(t.e&&t.e.boss)n=Math.ceil(n/2);t.stun=Math.max(t.stun||0,n);t.ow=0;if(n>=3&&t.plan)t.plan=null;flt(t,'оглушён','#ffe070')}
 async function knock(a,t,n){return push(t,DIRV[dirTo(a,t)],n,a,5)}
 // ход по клетке идёт по часам кадра; остаток времени переносится на следующую клетку, поэтому путь не дёргается на стыках
@@ -171,6 +177,8 @@ async function chase(u,t){var F=flood(u,70,1),bi=null,bd=1e9;for(var d=0;d<8;d++
 async function enemyTurn(u){u.ap=Math.max(1,u.apMax-Math.min(2,u.supp||0)*2-(u.stun||0));if(u.stun)u.stun=0;u.ow=0;if(u.bleed>0){u.bleed--;hurt(u,4,null,{raw:1});if(u.dead)return}
  var ts=targets(u),t=ts.map(function(q){return[q,dist(u,q)+(los(u,q)?0:6)+(mine(q)?0:1.5)-(dfOn()?DIF.want(u,q):0)]}).sort(function(a,b){return a[1]-b[1]})[0][0],vis=los(u,t),ai=u.e.ai;
  if(u.seen&&!FAST){V.cam.fol=u;await wait(180*foeK())}
+ if(u.nodrop>0)u.nodrop--;
+ if(u.drop){await pickGun(u);u.half=0;u.supp=Math.max(0,(u.supp||0)-1);u.arms=Math.max(0,u.arms-1);u.legs=Math.max(0,u.legs-1);u.blind=Math.max(0,(u.blind||0)-1);V.cam.fol=null;return}
  u.plan=null;var g=0,hf=u.half;u.half=0;if(hf)u.ap=Math.ceil(u.ap/2);else u.ap=Math.max(1,u.ap-1);
  if(u.k=='marta'&&u.hp<u.max*.35&&u.onLow&&!u.lowed){u.lowed=1;await u.onLow(u);if(u.dead||u.gone||T.mode!='c')return}
  if(ai=='boss'){if(!u.ph2&&u.hp<u.max*.55){u.ph2=1;L(un(u)+' рвёт бумагу под ногами.','bad');bubble(u,u.k=='first'?'Это МОЯ квартира!':'Хватит. Теперь по-моему.');if(ATL[u.at].cast)await play(u,'cast');SND.play('warp');V.glT=performance.now();for(var k=0;k<2;k++){var p=freeNear(u.x,u.y,3);if(p){var nu=mkUnit(k?'klyaksa':'nabrosok',p[0],p[1]);nu.al=1;M.units.push(nu);fxPaper(p[0],p[1],14)}}tick(8);u.ap-=2}
