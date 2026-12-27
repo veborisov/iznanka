@@ -48,7 +48,7 @@ var KIT={ammo_p:24,ammo_s:10,ammo_r:8,battery:8};
 SQ.kit=function(s){s.eq.w.forEach(function(i){var t=i&&IT[i.id];if(!t||!t.mag)return;i.am=t.mag;var n=0,q=null;s.inv.forEach(function(x){if(x.id==t.ammo){n+=x.q;q=x}});var need=KIT[t.ammo]||8;if(n<need){if(q)q.q+=need-n;else s.inv.push(newItem(t.ammo,need))}});if(!s.inv.some(function(x){return x.id=='medkit'}))s.inv.push(newItem('medkit'))};
 SQ.join=function(k,x,y){var u=M.units.filter(function(v){return v.k==k&&!v.dead})[0],nu=!u;if(!u){if(x==null){var p=beside();if(!p)return null;x=p[0];y=p[1]}u=mkUnit(k,x,y);M.units.push(u)}
  u.npc=0;u.meetF=null;u.mark=0;u.team=0;u.ally=1;u.al=1;u.seen=1;u.job=null;u.crouch=0;
- if(SQD[k]&&squad().length<SQ.MAX&&!u.sh){var s=SQ.sheet(k);SQ.kit(s);u.sh=s;u.sq=k;u.ap=u.apMax=8;u.arm=0;as(u,function(){u.max=hpMax();u.hp=Math.max(Math.round(u.max*.4),Math.min(u.max,s.hp||u.max))});if(!FAST)atlases(SQ.atl(k)).then(heroSprite);heroSprite()}
+ if(SQD[k]&&squad().length<SQ.MAX&&!u.sh){var s=SQ.sheet(k);SQ.kit(s);u.sh=s;u.sq=k;u.ap=u.apMax=8;u.arm=0;as(u,function(){u.max=hpMax();u.hp=Math.max(Math.round(u.max*.4),Math.min(u.max,s.hp||u.max))});if(!FAST)atlases(SQ.atl(k),0,1).then(heroSprite);heroSprite()}
  if(!nu)relight();UI.hud&&UI.hud();return u};
 // ---------- выбор
 SQ.lead=function(u){if(!u||u===H)return;SQ.n++;SQ.view=null;if(H&&mine(H))H.ally=1;if(SQ.d&&SQ.top)SQ.top.ally=1;H=SQ.top=u;H.ally=0;H.hold=0;V.path=null;V.range=null;V.aim=null;V.aoe=null;V.hit=null;V.hovU=null};

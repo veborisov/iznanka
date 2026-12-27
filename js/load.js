@@ -16,10 +16,11 @@ var NET=(function(){
  N.prog=function(){var a=0,g=0;grp.forEach(function(k){var s=size(k);a+=s;g+=has(k)?s:Math.min(s,GOT[k]||0)});return{k:a?g/a:1,got:g,all:a}};
  function tick(end){var t=performance.now();if(!end&&t-lt<90)return;lt=t;if(!grp.length)return;var p=N.prog();if(COREK<1){COREK=Math.min(.99,p.k);bar()}UI.load(end?1:Math.min(.99,p.k),p.got,p.all)}
  N.mb=function(a,b){var f=function(v){return(v/1048576).toFixed(1).replace('.',',')};return f(a)+' из '+f(b)+' МБ'};
- // ---------- один файл
- async function raw(k,url,type){for(var n=0;;n++){var got=0;try{var r=await fetch(url);if(!r.ok)throw Error('Не загрузился файл '+url);if(!r.body||!r.body.getReader)return new Blob([await r.arrayBuffer()],{type:type});
-   var d=r.body.getReader(),L=[];for(;;){var c=await d.read();if(c.done)break;L.push(c.value);got+=c.value.length;GOT[k]=(GOT[k]||0)+c.value.length;tick()}return new Blob(L,{type:type})}
-  catch(e){GOT[k]=Math.max(0,(GOT[k]||0)-got);if(n>=2||navigator.onLine===false)throw e;await rt(900+n*2200)}}}
+ // ---------- один файл; 20 секунд ни байта — связь зависла, пробуем заново
+ var STALL=20000;
+ async function raw(k,url,type){for(var n=0;;n++){var got=0,ac=new AbortController(),al,live=function(){clearTimeout(al);al=setTimeout(function(){ac.abort()},STALL)};try{live();var r=await fetch(url,{signal:ac.signal});if(!r.ok)throw Error('Не загрузился файл '+url);if(!r.body||!r.body.getReader)return new Blob([await r.arrayBuffer()],{type:type});
+   var d=r.body.getReader(),L=[];for(;;){var c=await d.read();if(c.done)break;live();L.push(c.value);got+=c.value.length;GOT[k]=(GOT[k]||0)+c.value.length;tick()}return new Blob(L,{type:type})}
+  catch(e){GOT[k]=Math.max(0,(GOT[k]||0)-got);if(n>=2||navigator.onLine===false)throw e;await rt(900+n*2200)}finally{clearTimeout(al)}}}
  async function pic(k,url){var b=await raw(k,url,'image/avif'),u=URL.createObjectURL(b);try{return await new Promise(function(r,j){var i=new Image();i.onload=function(){r(i)};i.onerror=function(){j(Error('Не открылась картинка '+url))};i.src=u})}finally{setTimeout(function(){URL.revokeObjectURL(u)},4000)}}
  async function one(k){var n=base(k),a=ATM[n];
   if(k[0]==':'){n=k.slice(1);var i=await pic(k,'data/w/t/'+n+'.avif?'+TXM[n][1]),c=document.createElement('canvas');c.width=c.height=S;c.getContext('2d').drawImage(i,0,0,S,S);R.putTex(n,c);c.width=c.height=0;TX[k]=1;return}
@@ -28,6 +29,7 @@ var NET=(function(){
   (window.ATK=window.ATK||{})[n]=a[0];atlPut(n,z[0]?JSON.parse(z[0]):{},z[1],[a[1],a[2]])}
  N.get=function(k){if(has(k))return Promise.resolve();return _g[k]||(_g[k]=(GOT[k]=0,one(k)).catch(function(e){console.error(e.message)}).then(function(){delete _g[k]}))};
  // ---------- нужное сейчас: с полосой, четыре потока
+ N.has=has;
  N.need=async function(L){L=L.filter(function(k,i){return k&&L.indexOf(k)==i&&!has(k)});if(!L.length)return;L.forEach(function(k){if(grp.indexOf(k)<0)grp.push(k)});if(!fg&&!rn)since=performance.now();fg++;tick(0);var i=0;
   try{await Promise.all([0,1,2,3].map(async function(){while(i<L.length)await N.get(L[i++])}))}finally{if(!--fg){tick(1);grp=[]}}};
  // ---------- остальное: по одному, когда нужное уже здесь

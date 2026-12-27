@@ -98,7 +98,7 @@ function draw(now){
  var Z=[];if(M.hz)for(i=0;i<n;i++)if(M.hz[i]>.1&&M.sv[i]>.01){x=i%W;y=i/W|0;if(on((x-y)*TW,(x+y)*TH))Z.push([x+y-.5,6,x,y,i])}
  for(y=0;y<HH;y++)for(x=0;x<W;x++){i=y*W+x;if(M.wl[i]&&M.sv[i]>.01&&on((x-y)*TW,(x+y)*TH))Z.push([x+y,0,x,y,i])}
  M.doors.forEach(function(d){i=d.y*W+d.x;if(M.sv[i]>.01&&on((d.x-d.y)*TW,(d.x+d.y)*TH))Z.push([d.x+d.y,1,d])});
- M.props.forEach(function(p){i=Math.round(p.cy)*W+Math.round(p.cx);p.sv=0;p.rvv=0;for(var a=0;a<p.w;a++)for(var b=0;b<p.d;b++){j=(p.y+b)*W+p.x+a;p.sv=Math.max(p.sv,M.sv[j]);p.rvv=Math.max(p.rvv,M.rv[j])}if(p.gone||p.sv<.01||!on((p.cx-p.cy)*TW,(p.cx+p.cy)*TH))return;Z.push([p.cx+p.cy+(p.flat?-.4:0)+(p.wall?-.3:0),2,p])});
+ M.props.forEach(function(p){i=Math.round(p.cy)*W+Math.round(p.cx);p.sv=0;p.rvv=0;for(var a=0;a<p.w;a++)for(var b=0;b<p.d;b++){j=(p.y+b)*W+p.x+a;p.sv=Math.max(p.sv,M.sv[j]);p.rvv=Math.max(p.rvv,M.rv[j])}var hq=p.hide&&(!p.wet||p.lock)?0:1;p.ha=p.ha==null||M.base?hq:p.ha+Math.max(-.06,Math.min(.06,hq-p.ha));if(p.gone||p.sv<.01||p.ha<.02||!on((p.cx-p.cy)*TW,(p.cx+p.cy)*TH))return;Z.push([p.cx+p.cy+(p.flat?-.4:0)+(p.wall?-.3:0),2,p])});
  M.units.forEach(function(u){var j=Math.round(u.fy)*W+Math.round(u.fx),tg=u===H||u.ally||u.npc&&!u.evu?1:(u.dead?(M.sv[j]):(u.seen?1:0));u.av=u.av==null||inst?tg:u.av+(tg-u.av)*(1-Math.exp(-dt*8));if(u.av<.02||u.gone)return;Z.push([u.fx+u.fy+(u.dead?-.35:.02),3,u])});
  V.parts=V.parts.filter(function(p){p.t+=dt;if(p.t>p.l)return false;p.vz-=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;if(p.z<0){p.z=0;p.vx*=.5;p.vy*=.5;p.vz*=-.3}Z.push([p.x+p.y+.03,4,p]);return true});
  V.fx=V.fx.filter(function(f){if(now-f.s>f.d)return false;Z.push([f.k=='tr'?1e4:f.x+f.y+.3,5,f]);return true});
@@ -191,13 +191,13 @@ function outer(on){var xy=new Array(8),uv=new Array(8),lt=new Array(12),sk=[1,1,
 // вода по клетке: 0 сухо, 1 затоплено (мель и русло; остальное стоит на своём месте)
 function sunk(p,now){if(!M.wet||p.flat||p.h==2||p.fly||p.load)return 0;var t=M.wet[Math.round(p.cy)*M.w+Math.round(p.cx)];if(!t||t==4)return 0;if(t>2)return .85;var k=Math.min(1,(now-(M.tT||0))/2200);return (M.tide?k:1-k)*(t==1?.55:1)}
 function dProp(p,now){var A=ATL.props[p.n];if(!A)return;var s=isoC(p.cx,p.cy,p.z||0),j=Math.min(M.h-1,p.y+p.d-1)*M.w+Math.min(M.w-1,p.x+p.w-1),l=lightAt(p.x+p.w-1,p.y+p.d-1,[0,0,0]),l2=lightAt(p.x,p.y+p.d-1,[0,0,0]),f=p.act?.16:.07;l=[Math.max(l[0],l2[0])+f,Math.max(l[1],l2[1])+f,Math.max(l[2],l2[2])+f];
- var a=Math.min(1,p.sv*1.4),near=false;
+ var a=Math.min(1,p.sv*1.4)*(p.ha==null?1:p.ha),near=false;
  if(p.h==2||p.n=='lamppost'||p.n=='tree'||p.n=='tree2')M.units.forEach(function(u){if(u.dead||!(u===H||u.seen||u.ally))return;var dx=p.cx-u.fx,dy=p.cy-u.fy;if(dx+dy>.4&&dx+dy<4.2&&Math.abs(dx-dy)<1.3)near=true});p.fa=p.fa==null?1:p.fa+((near?.38:1)-p.fa)*.12;a*=p.fa;
  var hl=(p.hl&&!p.done||V.hl&&(p.act||p.srch||p.loot||p.relay||p.goal))?1:0;var ho=hot(p);if(ho)hl=ho;if(hl){var g=(.18+.10*Math.sin(now/250))*hl;l=[l[0]+g*1.6,l[1]+g*1.2,l[2]+g*.6]}
  if(!p.flat&&p.h>0&&!REAL.on)R.blob(s[0],s[1]+4,(p.w+p.d)*TW*.62,(p.w+p.d)*TH*.62,[0,0,0],.34*a,0,1-p.rvv);
  if(p.n=='core'||p.fly){s[1]-=10+Math.sin(now/600)*6}
  if(p.load){var ft=Math.min(1,(now-(p.flyT||0))/(p.fly?900:220));s[1]-=(p.fly?ft:1-ft*ft)*104+(p.fly?Math.sin(now/900+p.x)*4:0)}else if(M.rule=='light'&&p.h==1&&!p.flat&&p.w==1&&p.d==1&&(p.x*7+p.y*3)%3==0)s[1]-=8+Math.sin(now/900+p.x)*5;
- if(p.n=='doorexit'){R.blob(s[0],s[1]-60,62,90,[1.1,1,.85],.16*p.rvv,1)}
+ if(p.n=='doorexit'){R.blob(s[0],s[1]-60,62,90,[1.1,1,.85],.16*p.rvv*(p.ha==null?1:p.ha),1)}
  if(ho){var ow=1.5/Math.max(.6,V.cam.z);[[-ow,0],[ow,0],[0,-ow],[0,ow]].forEach(function(o){R.spr(A[9]||'props',A,s[0]+o[0],s[1]+o[1],.75,l,a*.55*ho,0,1,p.fl,4)})}
  var wt=sunk(p,now);if(wt>.04){var hc=Math.min(A[3]*.62,A[3]*(p.wet?.6:.42)*wt),U=[A[0],A[1],A[2],A[3]-hc,A[4],A[5]],D=[A[0],A[1]+A[3]-hc,A[2],hc,A[4],A[5]+A[3]-hc],dy=(p.wet?13:7)*wt,wl=[l[0]*.42,l[1]*.6,l[2]*.66];if(p.wet)a*=1-.35*wt;R.spr(A[9]||'props',D,s[0],s[1]+dy,.75,wl,a*(1-.72*wt),1-p.rvv,M.ev[j],p.fl,4);R.spr(A[9]||'props',U,s[0],s[1]+dy,.75,p.wet?[l[0]*.75,l[1]*.85,l[2]*.88]:l,a,1-p.rvv,M.ev[j],p.fl,4)}else
  R.spr(A[9]||'props',A,s[0],s[1],.75,l,a,1-p.rvv,M.ev[j],p.fl,4);
