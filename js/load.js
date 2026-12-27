@@ -33,7 +33,7 @@ var NET=(function(){
  N.need=async function(L){L=L.filter(function(k,i){return k&&L.indexOf(k)==i&&!has(k)});if(!L.length)return;L.forEach(function(k){if(grp.indexOf(k)<0)grp.push(k)});if(!fg&&!rn)since=performance.now();fg++;tick(0);var i=0;
   try{await Promise.all([0,1,2,3].map(async function(){while(i<L.length)await N.get(L[i++])}))}finally{if(!--fg){tick(1);grp=[]}}};
  // ---------- остальное: по одному, когда нужное уже здесь
- N.later=function(L){L.forEach(function(k){if(k&&!has(k)&&Q.indexOf(k)<0)Q.push(k)});if(!rn)run()};
+ N.later=function(L){if(!N.on())return;L.forEach(function(k){if(k&&!has(k)&&Q.indexOf(k)<0)Q.push(k)});if(!rn)run()};
  async function run(){rn=1;while(Q.length){if(fg||document.hidden){await rt(200);continue}var k=Q.shift();if(k!=base(k)&&!ATL[base(k)]&&!_g[base(k)])continue;await N.get(k)}rn=0;if(!fg)since=0}
  N.clear=function(){Q=[]};
  N.fight=function(L){N.later(L.map(function(n){return size(n+'~')?n+'~':''}))};
@@ -42,7 +42,7 @@ var NET=(function(){
  N.wait=function(){return N.busy()&&performance.now()-since<45e3};
  N.idle=function(f){if(!N.on())return f();if(!since)since=performance.now();(function w(){if(!N.wait())return f();setTimeout(w,400)})()};
  // ---------- покрытия: место под все сразу, картинки по мере прихода
- N.slots=function(){TX={};R.texSlots(FLOORS.concat(WALLS),S)};
+ N.slots=function(){TX={};S=QL.small?256:384;R.texSlots(FLOORS.concat(WALLS),S)};
  N.again=function(){var L=Object.keys(TX);N.slots();return N.need(L)};
  N.core=function(){var s=load();return s&&s.step!='t0'?['props','props1'].concat(all()):['props'].concat(T0)};
  // что нужно слою: первая вылазка обходится своим набором, остальным нужно всё

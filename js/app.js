@@ -16,7 +16,7 @@ addEventListener('pagehide',flush);document.addEventListener('visibilitychange',
 // ---------- видеокарта забыла картинки: загрузить их снова, не прерывая вылазку
 var names=[],tm=0,busy=0,back=0,cv=el('gl');
 function hard(){if(document.hidden){tm=setTimeout(hard,6000);return}box('<b>Картинка пропала</b><p>Браузеру не хватило видеопамяти. Закройте лишние вкладки и загрузите игру заново: сохранение дома цело.</p><button class="am">Загрузить заново</button>').querySelector('button').onclick=function(){location.reload()}}
-cv.addEventListener('webglcontextlost',function(e){e.preventDefault();window.GLOST=1;back=0;names=names.concat(R.forget());flush();box('<b>Возвращаю картинку</b><p>Подождите пару секунд.</p>');clearTimeout(tm);tm=setTimeout(hard,12000)});
+cv.addEventListener('webglcontextlost',function(e){e.preventDefault();window.GLOST=1;back=0;QL.lost();names=names.concat(R.forget());flush();box('<b>Возвращаю картинку</b><p>Подождите пару секунд.</p>');clearTimeout(tm);tm=setTimeout(hard,12000)});
 cv.addEventListener('webglcontextrestored',function(){back=1;rebuild()});
 async function rebuild(){if(busy||!back)return;busy=1;clearTimeout(tm);tm=setTimeout(hard,40000);try{do{back=0;await core();names=names.concat(R.forget());if(!R.init(cv))throw Error('нет WebGL');resize();await(NET.on()?NET.again():texArr(function(){}));var L=names.filter(function(n,i){return names.indexOf(n)==i});for(var i=0;i<L.length&&!back;i++)await atlas(L[i])}while(back);if(!R.gl.isContextLost()){names=[];clearTimeout(tm);window.GLOST=0;ltF=performance.now();unbox()}}catch(e){console.error('картинка: '+e.message);hard()}busy=0}
 

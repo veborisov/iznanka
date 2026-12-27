@@ -16,11 +16,17 @@ var R=(function(){
   float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
   float fb(vec2 p){return n(p)*.55+n(p*2.3+7.)*.28+n(p*5.1+3.)*.17;}
   const vec3 Y=vec3(.3,.5,.2);
+  #ifdef LOW
+  #define fb n
+  #endif
   void main(){vec4 c;vec2 dx=dFdx(vuv),dy=dFdy(vuv);int t=vt.x;float al=ve.x;vec3 lt=vl,spec=vec3(0);
    if(t==9){float r=length(vuv);float g=max(0.,1.-r);g=g*g*(3.-2.*g);if(vt.y==1){o=vec4(vl*g*ve.x,0.);m=vec4(0);return;}c=vec4(vl,1.)*g*ve.x;o=c;m=vec4(ve.y*c.a,0,0,c.a);return;}
    if(t==10){c=vec4(1);}
    else if(t==8||t==11){float ly=float(vt.y);c=textureGrad(sa,vec3(vuv,ly),dx,dy);
-     vec2 e=vec2(.0032,.0022);float H=dot(textureGrad(sa,vec3(vuv-e,ly),dx,dy).rgb-textureGrad(sa,vec3(vuv+e,ly),dx,dy).rgb,Y);
+     float H=0.;
+  #ifndef LOW
+     vec2 e=vec2(.0032,.0022);H=dot(textureGrad(sa,vec3(vuv-e,ly),dx,dy).rgb-textureGrad(sa,vec3(vuv+e,ly),dx,dy).rgb,Y);
+  #endif
      float g0=dot(c.rgb,Y);c.rgb*=1.-clamp(H*1.15,-.30,.34);
      if(vt.y<12){vec2 w=vuv*4.;float d=fb(w*.55+11.),q=fb(w*1.7);
        if(t==11){al=smoothstep(.40,.62,ve.x+(q-.5)*.75+(g0-.35)*.35);if(al<.01)discard;c.rgb*=mix(.62,1.,smoothstep(.45,.95,al));}
@@ -32,11 +38,15 @@ var R=(function(){
        c.rgb*=mix(1.,.42,smoothstep(.72,1.02,vuv.y+(d-.5)*.22));}}
    else if(t==0)c=textureGrad(s0,vuv,dx*.72,dy*.72);else if(t==1)c=textureGrad(s1,vuv,dx*.72,dy*.72);else if(t==2)c=textureGrad(s2,vuv,dx*.72,dy*.72);
    else if(t==3)c=textureGrad(s3,vuv,dx*.72,dy*.72);else if(t==4)c=textureGrad(s4,vuv,dx*.72,dy*.72);else if(t==5)c=textureGrad(s5,vuv,dx*.72,dy*.72);else c=textureGrad(s6,vuv,dx*.72,dy*.72);
+  #ifdef LOW
+   if(t<8&&(vt.y==0||vt.y==4)&&ve.z<.5){float g1=dot(c.rgb,Y);c.rgb=mix(vec3(g1),c.rgb,.80);}
+  #else
    if(t<8&&c.a>.02&&(vt.y==0||vt.y==4)&&ve.z<.5){vec2 z=vec2(textureSize(s0,0));if(t==1)z=vec2(textureSize(s1,0));else if(t==2)z=vec2(textureSize(s2,0));else if(t==3)z=vec2(textureSize(s3,0));else if(t==4)z=vec2(textureSize(s4,0));else if(t==5)z=vec2(textureSize(s5,0));else if(t==6)z=vec2(textureSize(s6,0));
      vec2 e=vec2(1.1,1.4)/z;vec4 a,b;if(t==0){a=texture(s0,vuv-e);b=texture(s0,vuv+e);}else if(t==1){a=texture(s1,vuv-e);b=texture(s1,vuv+e);}else if(t==2){a=texture(s2,vuv-e);b=texture(s2,vuv+e);}else if(t==3){a=texture(s3,vuv-e);b=texture(s3,vuv+e);}else if(t==4){a=texture(s4,vuv-e);b=texture(s4,vuv+e);}else if(t==5){a=texture(s5,vuv-e);b=texture(s5,vuv+e);}else{a=texture(s6,vuv-e);b=texture(s6,vuv+e);}
      float g0=dot(c.rgb,Y),k=min(a.a,b.a),H=dot(c.rgb*2.-a.rgb-b.rgb,Y)*(vt.y==0?.62:.38)*k;c.rgb=max(vec3(0),c.rgb*(1.+clamp(H/(g0+.12),-.4,.5)));
      float g1=dot(c.rgb,Y);c.rgb=mix(vec3(g1),c.rgb,.80);
      if(vt.y==4){vec2 w=vuv*z/46.;float d=fb(w);c.rgb*=mix(.84,1.05,smoothstep(.22,.72,d));c.rgb=mix(c.rgb,c.a*vec3(.16,.13,.10),.14*smoothstep(.52,.75,fb(w*1.9+9.)));}}
+  #endif
    if(vt.y==2&&t<8){float g=dot(c.rgb,vec3(.3,.5,.2));c.rgb=vec3(g*.55,g*.95,g*1.25);}
    if(vt.y==3&&t<8){float g=dot(c.rgb,vec3(.3,.5,.2));c.rgb=mix(vec3(g),c.rgb,.35)*vec3(1.15,.8,.75);}
    float gl0=dot(lt,Y);if(t!=10)lt=mix(vec3(gl0),lt,.74);float mx=max(lt.r,max(lt.g,lt.b));vec3 r=c.rgb*lt*(mx>1.05?(1.05+(mx-1.05)*.24)/mx:1.)*(t<8&&vt.y==0?mix(1.,.86,smoothstep(.55,1.15,mx)):1.);r=mix(r,vec3(c.a),clamp(ve.z,0.,1.));
@@ -52,9 +62,12 @@ var R=(function(){
    if(glitch>0.){float r=floor(v.y*48.);float a=step(1.-glitch*.55,h(vec2(r,floor(time*18.))));u.x+=a*(h(vec2(r,floor(time*18.)+3.))-.5)*.14*glitch;}
    vec4 col=texture(c,u);float s=texture(k,u).r;
    if(glitch>0.){col.r=texture(c,u+vec2(.006*glitch,0)).r;col.b=texture(c,u-vec2(.006*glitch,0)).b;}
+   vec3 res=col.rgb;
+  #ifndef LOW
    vec3 b1=(texture(c,u+px*vec2(1.2,.6)).rgb+texture(c,u-px*vec2(1.2,.6)).rgb+texture(c,u+px*vec2(-.6,1.2)).rgb+texture(c,u+px*vec2(.6,-1.2)).rgb)*.25;
    vec3 b2=(texture(c,u+px*vec2(7.,3.)).rgb+texture(c,u-px*vec2(7.,3.)).rgb+texture(c,u+px*vec2(-3.,7.)).rgb+texture(c,u+px*vec2(3.,-7.)).rgb)*.25;
-   float ld=clamp(dot((col.rgb-b1)*.22+(b1-b2)*.24,vec3(.3,.5,.2)),-.10,.10)*(1.-s);vec3 res=max(vec3(0),col.rgb+ld);
+   float ld=clamp(dot((col.rgb-b1)*.22+(b1-b2)*.24,vec3(.3,.5,.2)),-.10,.10)*(1.-s);res=max(vec3(0),col.rgb+ld);
+  #endif
    if(s>.003){vec2 w=(vec2(u.x,1.-u.y)/px*1.-.5/px)/cam.z+cam.xy;
      vec2 j=vec2(n(w*.06+floor(time*3.)*7.)-.5,n(w*.06+40.+floor(time*3.)*5.)-.5)*px*2.2;
      float e=abs(L(u+j+vec2(px.x,0))-L(u+j-vec2(px.x,0)))+abs(L(u+j+vec2(0,px.y))-L(u+j-vec2(0,px.y)));
@@ -73,18 +86,22 @@ var R=(function(){
    res+=(h(v*917.+fract(time))-.5)*.022;o=vec4(res,1);}`;
   function sh(t,s){var x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(x));return x}
   function pr(a,b){var p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,a));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,b));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));return p}
+  // две пары программ: обычная и простая (QL.low), простая собирается при первой надобности
+  var PR=[];function use(k){if(!PR[k]){var d=function(s){return k?s.replace('#version 300 es','#version 300 es\n#define LOW'):s},a=pr(VS,d(FS)),b=pr(PVS,d(PFS)),u={},p={};
+    ['cam','vp','s0','s1','s2','s3','s4','s5','s6','sa','wet'].forEach(function(n){u[n]=gl.getUniformLocation(a,n)});
+    ['c','k','px','cam','paper','time','glitch','vig','flash','fcol','sat','ink0','ex'].forEach(function(n){p[n]=gl.getUniformLocation(b,n)});PR[k]=[a,b,u,p]}prog=PR[k][0];post=PR[k][1];U=PR[k][2];P=PR[k][3]}
   T.init=function(c){cv=c;gl=c.getContext('webgl2',{alpha:false,antialias:false,preserveDrawingBuffer:true,powerPreference:'high-performance'});if(!gl)return false;
-    prog=pr(VS,FS);post=pr(PVS,PFS);
-    ['cam','vp','s0','s1','s2','s3','s4','s5','s6','sa','wet'].forEach(function(n){U[n]=gl.getUniformLocation(prog,n)});
-    ['c','k','px','cam','paper','time','glitch','vig','flash','fcol','sat','ink0','ex'].forEach(function(n){P[n]=gl.getUniformLocation(post,n)});
+    PR=[];QL.gl(gl);use(QL.low);T.max=gl.getParameter(gl.MAX_TEXTURE_SIZE);
     vao=gl.createVertexArray();gl.bindVertexArray(vao);vbo=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferData(gl.ARRAY_BUFFER,buf.byteLength,gl.DYNAMIC_DRAW);
     [[0,2,0],[1,2,2],[2,2,4],[3,3,6],[4,3,9]].forEach(function(a){gl.enableVertexAttribArray(a[0]);gl.vertexAttribPointer(a[0],a[1],gl.FLOAT,false,48,a[2]*4)});
     var ix=new Uint16Array(MAXQ*6);for(var i=0;i<MAXQ;i++){var o=i*4;ix.set([o,o+1,o+2,o,o+2,o+3],i*6)}
     ibo=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ix,gl.STATIC_DRAW);gl.bindVertexArray(null);
     blank=gl.createTexture();gl.activeTexture(gl.TEXTURE0+9);gl.bindTexture(gl.TEXTURE_2D,blank);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
     T.gl=gl;return true};
-  T.addTex=function(n,img,sz){if(tex[n])return;var t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+9);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
-    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAX_LEVEL,2);
+  // картинка больше предела видеокарты или мало памяти: уменьшить, координаты считаются от исходного размера
+  function fit(img){var k=Math.min(QL.tex(),T.max/Math.max(img.width,img.height));if(k>=1)return img;var c=document.createElement('canvas');c.width=Math.floor(img.width*k);c.height=Math.floor(img.height*k);var x=c.getContext('2d');if(!x)return img;x.imageSmoothingQuality='high';x.drawImage(img,0,0,c.width,c.height);return c}
+  T.addTex=function(n,img,sz){if(tex[n])return;var im=fit(img);var t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+9);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);if(im!==img)im.width=im.height=0;gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAX_LEVEL,2);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);tex[n]={t:t,w:sz?sz[0]:img.width,h:sz?sz[1]:img.height}};
   // видеокарта забыла всё: список того, что было, и чистый лист
   T.forget=function(){var L=Object.keys(tex);tex={};layerN={};cTex=mTex=fbo=null;nq=0;units=[];return L};
@@ -100,7 +117,7 @@ var R=(function(){
   T.resize=function(w,h){T.W=w;T.H=h;cv.width=w;cv.height=h;if(cTex){gl.deleteTexture(cTex);gl.deleteTexture(mTex);gl.deleteFramebuffer(fbo)}
     function mk(){var t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+9);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t}
     cTex=mk();mTex=mk();fbo=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,cTex,0);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT1,gl.TEXTURE_2D,mTex,0);gl.drawBuffers([gl.COLOR_ATTACHMENT0,gl.COLOR_ATTACHMENT1]);gl.bindFramebuffer(gl.FRAMEBUFFER,null)};
-  T.begin=function(ink,voidc){nq=0;units=[];gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.viewport(0,0,T.W,T.H);gl.clearBufferfv(gl.COLOR,0,ink?(T.ink0?[.8,.8,.8,1]:[0,0,0,1]):voidc.concat(1));gl.clearBufferfv(gl.COLOR,1,[ink?1:0,0,0,1]);
+  T.begin=function(ink,voidc){use(QL.low);nq=0;units=[];gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.viewport(0,0,T.W,T.H);gl.clearBufferfv(gl.COLOR,0,ink?(T.ink0?[.8,.8,.8,1]:[0,0,0,1]):voidc.concat(1));gl.clearBufferfv(gl.COLOR,1,[ink?1:0,0,0,1]);
     gl.useProgram(prog);gl.uniform4f(U.cam,T.cam.x+T.sx|0,T.cam.y+T.sy|0,T.cam.z,0);gl.uniform2f(U.vp,T.W,T.H);for(var i=0;i<7;i++)gl.uniform1i(U['s'+i],i);gl.uniform1i(U.sa,8);gl.uniform1f(U.wet,T.wet||0);gl.activeTexture(gl.TEXTURE0+8);gl.bindTexture(gl.TEXTURE_2D_ARRAY,arr);if(mip){mip=0;gl.generateMipmap(gl.TEXTURE_2D_ARRAY)}
     // в ячейках 0 и 1 после T.end лежит сам кадр: рисовать в него и читать его нельзя, Safari такой вызов отбрасывает
     for(i=0;i<2;i++){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,blank)}

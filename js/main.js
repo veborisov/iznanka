@@ -42,7 +42,7 @@ async function boot(){
 var FIRSTA=['nabrosok','v_knife'];
 var CORE=null,COREK=0,SFXP=null;
 function core(){return CORE||(CORE=core1().catch(function(e){CORE=null;throw e}))}
-async function texArr(pr){var L=[],S=MOB?384:512,TN=FLOORS.concat(WALLS),dn=0;window.TEX={};try{await Promise.all([script('data/tex.js'),window.HQA||MOB||!/^http/.test(location.protocol)?0:script1('data/h/list.js').catch(function(){})])}catch(e){}pr(.6);var TI=await Promise.all(TN.map(function(n){return TEX[n]?im(TEX[n]).then(function(i){pr(.6+.3*(++dn)/TN.length);return i}):null}));
+async function texArr(pr){var L=[],S=QL.small?256:MOB?384:512,TN=FLOORS.concat(WALLS),dn=0;window.TEX={};try{await Promise.all([script('data/tex.js'),window.HQA||MOB||!/^http/.test(location.protocol)?0:script1('data/h/list.js').catch(function(){})])}catch(e){}pr(.6);var TI=await Promise.all(TN.map(function(n){return TEX[n]?im(TEX[n]).then(function(i){pr(.6+.3*(++dn)/TN.length);return i}):null}));
  for(var k=0;k<TN.length;k++){var n=TN[k],i=TI[k],c=document.createElement('canvas');c.width=c.height=S;var x=c.getContext('2d');if(i)x.drawImage(i,0,0,S,S);else{x.fillStyle=n[0]=='f'?'#8a7f6c':'#7d8a86';x.fillRect(0,0,S,S)}L.push([n,c])}
  R.setArray(L,S);TEX=null;L.forEach(function(a){a[1].width=a[1].height=0})}
 async function core1(){function pr(k){COREK=k;bar()}if(NET.on()){NET.slots();await NET.need(NET.core());if(!ATL.props)throw Error('нет предметов');return pr(1)}await Promise.all([atlas('props').then(function(){pr(Math.max(COREK,.3))}),window.NODRAW?0:texArr(pr)]);if(!ATL.props)throw Error('нет предметов');pr(1)}
@@ -58,7 +58,7 @@ function resize(){DPR=Math.min(2,Math.max(.6,(window.devicePixelRatio||1)*dprK))
 addEventListener('resize',resize);
 // ---------- кадр
 var ltF=0,hvK='';
-function loop(now){requestAnimationFrame(loop);if(document.hidden||window.GLOST)return;var ms=now-ltF;ltF=now;if(M&&ms<200){slow=slow*.98+ms*.02;if(slow>30&&dprK>.6&&!FAST){dprK*=.8;slow=16;fast=0;resize()}else if(dprK<1&&slow<18.5&&T.mode!='c'){if(++fast>600){fast=-1800;dprK=Math.min(1,dprK*1.25);resize()}}else if(fast>0)fast=0}
+function loop(now){requestAnimationFrame(loop);if(document.hidden||window.GLOST)return;var ms=now-ltF;ltF=now;if(M)QL.frame(ms);
  if(!M||!H||!el('title').hidden)return;
  var g=V.glT?1-(now-V.glT)/900:0;R.glitch=Math.max(0,g);
  R.flash=V.flashT?Math.max(0,1-(now-V.flashT)/500):0;R.sat=H.hp<H.max*.3?.55:1;
