@@ -9,7 +9,7 @@ function wait(ms){return FAST?Promise.resolve():new Promise(function(r){setTimeo
 function el(i){return document.getElementById(i)}
 // ---------- состояние игры
 function newItem(id,q,o){var t=IT[id],i={id:id,q:q||1};if(t.layer&&G)i.r=G.runs;if(t.k=='w'||t.k=='a')i.dur=100;if(t.layer){i.dur=100;i.melt=1}if(t.mag)i.am=t.mag;for(var k in o||{})i[k]=o[k];if(i.dur!=null)i.dur=100;return i}
-function newGame(){return optTo({v:1,sex:'m',step:'t0',offers:null,day:1,runs:0,week:0,money:60,debt:0,xp:0,lvl:1,pts:0,perks:{},imps:{},impOff:0,hp:60,flags:{},done:{},echo:null,seed:Math.random()*1e9|0,stash:[newItem('medkit')],inv:[],eq:{a:newItem('jacket'),w:[newItem('knife'),null],cur:0},quick:['medkit','stim','flash','frag'],stats:{kills:0,runs:0,fails:0,time:0},talk:{},log:[],tut:{},vol:{m:.5,s:.8},t0:Date.now()})}
+function newGame(){return optTo({v:1,dif:window.DIF0==null?1:window.DIF0,sex:'m',step:'t0',offers:null,day:1,runs:0,week:0,money:60,debt:0,xp:0,lvl:1,pts:0,perks:{},imps:{},impOff:0,hp:60,flags:{},done:{},echo:null,seed:Math.random()*1e9|0,stash:[newItem('medkit')],inv:[],eq:{a:newItem('jacket'),w:[newItem('knife'),null],cur:0},quick:['medkit','stim','flash','frag'],stats:{kills:0,runs:0,fails:0,time:0},talk:{},log:[],tut:{},vol:{m:.5,s:.8},t0:Date.now()})}
 // сумма свойств надетого (gear.js)
 function gx(k){return window.GEAR&&G&&SH.eq?GEAR.sum(k):0}
 function cap(){return 18+(SH.perks.p5?6:0)+gx('cap')}

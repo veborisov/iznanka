@@ -36,6 +36,7 @@ function edges(C,c,a,fill){var Z={};C.forEach(function(p){Z[p[1]*M.w+p[0]]=1});C
 function cells(u,v){var k=[u.x,u.y,v?v[0]+':'+v[1]:0,u.wsp].join(),s=sV[u.id];if(!s||s.k!=k||s.m!==M)s=sV[u.id]={k:k,m:M,C:sectCells(u,v)};return s.C}
 FX.more=function(t){if(!M||M.base)return;
  if(T.mode=='c')squad().forEach(function(u){if(u.ow&&!u.down)edges(cells(u,u.owv),[.45,.85,.95],.5,.07)});
+ if(T.mode=='c')foes().forEach(function(u){if(u.ow&&u.seen&&u.owv)edges(cells(u,u.owv),[1,.62,.2],.6,.06)});
  if(V.aim&&V.aim.ow&&V.hover&&V.aoe&&V.aoe.ok)edges(sectCells(H,[V.hover.x-H.x,V.hover.y-H.y]),[.45,.9,1],.9,.16);
  if(V.cone&&V.hovU&&!T.busy){edges(V.cone.C,[1,.55,.2],.75,.14);V.cone.L.forEach(function(q){dia(q.u.x,q.u.y,.9,q.u.team?[1,.6,.2]:[1,.12,.08],.45+.15*Math.sin(t/120))})}
  if(V.aoe&&V.aoe.arc&&V.aoe.ok){var A=isoH(H.fx,H.fy,prn(H)?.4:1.3),B=isoH(V.aoe.x,V.aoe.y,.1),n=18,P=A;for(var i=1;i<=n;i++){var k=i/n,q=[A[0]+(B[0]-A[0])*k,A[1]+(B[1]-A[1])*k-Math.sin(k*3.14)*120];if(i%2)R.line(P[0],P[1],q[0],q[1],3,[1,.85,.5],.85);P=q}

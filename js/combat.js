@@ -1,8 +1,12 @@
 'use strict';
 // Вылазка: время слоя, шум, бой, враги, напарница
-var T={mode:'x',busy:0,time:0,max:1,round:0,phase:'',stop:0,free:0,jump:0,killAp:0,second:0,end:null,over:0};SQ.bind(T);
+var T={mode:'x',busy:0,time:0,max:1,round:0,phase:'',stop:0,free:0,jump:0,killAp:0,second:0,end:null,over:0};
+// обморок посреди чужого действия обнуляет счётчик, а действие потом ещё раз его уменьшает: ниже нуля ввод запирался навсегда
+(function(){var n=0;Object.defineProperty(T,'busy',{enumerable:true,get:function(){return n},set:function(v){n=Math.max(0,v)}})})();SQ.bind(T);
 function X(s){return String(s==null?'':s).replace(/\{([^{}|]*)\|([^{}|]*)\}/g,function(_,a,b){return G&&G.sex=='f'?b:a})}
 function L(m,c){UI.log&&UI.log(X(m),c)}
+// сила слоя: 0 — «Сюжет», как раньше; считает diff.js на входе в слой
+function dfOn(n){return !!M&&(M.df||0)>=(n||.4)}
 function foes(){return !M?[]:M.units.filter(function(u){return u.team&&!u.dead&&!u.npc})}
 function allies(){return !M?[]:M.units.filter(function(u){return u.ally&&!u.dead})}
 function ownerSide(u){return u===H||u.ally||mine(u)}
@@ -11,7 +15,7 @@ function un(u){return X(u.n)}
 // ---------- время слоя
 function tick(n){if(M.base||T.over)return;T.clk=(T.clk||0)+n;
  if(T.mode=='c')ups().forEach(function(u){if(M.er[u.y*M.w+u.x]&&!T.over)hurt(u,3,null,{raw:1,why:'floor'})});
- else squad().forEach(function(u){if(u.down){if((u.dn+=n)>7)riseUp(u,.25);return}as(u,function(){if(H.bleed>0)H.bleed=0;var rg=gx('regen'),mr=H.max*(rg?1:.6);H.rg=(H.rg||0)+n*(1+rg);if(H.rg>=3){H.rg=0;if(H.hp<mr)H.hp=Math.min(mr,H.hp+1)}})});
+ else squad().forEach(function(u){if(u.down){if((u.dn+=n)>7)riseUp(u,.25);return}as(u,function(){if(H.bleed>0)H.bleed=0;var rg=gx('regen'),mr=H.max*(rg?1:dfOn()?.4:.6);H.rg=(H.rg||0)+n*(1+rg);if(H.rg>=(dfOn()?4:3)){H.rg=0;if(H.hp<mr)H.hp=Math.min(mr,H.hp+1)}})});
  UI.hud&&UI.hud()}
 function freeNear(x,y,r){for(var d=1;d<=r;d++)for(var a=-d;a<=d;a++)for(var b=-d;b<=d;b++){if(Math.max(Math.abs(a),Math.abs(b))!=d)continue;var X=x+a,Y=y+b;if(M.in(X,Y)&&pass(H,X,Y)&&!unitAt(X,Y)&&!M.er[Y*M.w+X]&&!doorAt(X,Y))return[X,Y]}return null}
 // ---------- шум и тревога
@@ -21,7 +25,7 @@ function noise(x,y,r,why){if(M.base)return;if(M.rule=='noise')r*=1.25;if(T.mask>
 function hush(k){foes().forEach(function(u){if(u.e.boss||u.e.mini&&k<2)return;u.al=0;u.sus=0;u.plan=null;u.inv=null;u.lost=0;u.hush=k*14;if(gx('lull')&&!u.dummy){u.sleep=1;u.crouch=1}if(u.seen)flt(u,'…','#9fd8c8',1)});L('Стало тихо. Вас больше не ищут.','good');SND.play('coil');fxCalm(H.x,H.y);if(T.mode=='c'){checkEnd()}}
 function fxCalm(x,y){V.fx.push({k:'ring',x:x,y:y,z:.3,s:performance.now(),d:1600,r:620,c:[.35,.75,.6]})}
 function alert(u,why){if(u.al||u.dead)return;u.al=1;u.inv=null;u.pp=null;M.woke=1;if(u.sleep){u.sleep=0;u.crouch=0}face(u,nearMine(u));if(u.seen){flt(u,'!','#f07860',1);SND.play('alert',.5)}
- foes().forEach(function(v){if(!v.al&&v!==u&&dist(v,u)<=(M.rule=='noise'?3:5)&&los(u,v)){v.al=1;v.inv=null;if(v.sleep){v.sleep=0;v.crouch=0}face(v,nearMine(v))}})}
+ foes().forEach(function(v){if(!v.al&&v!==u&&dist(v,u)<=(M.rule=='noise'?3:dfOn()?7:5)&&los(u,v)){v.al=1;v.inv=null;if(v.sleep){v.sleep=0;v.crouch=0}face(v,nearMine(v))}})}
 function sightOf(u){var s=u.e.sight;if(M.rule=='noise')s*=M.lv?.8:.45;if(H.crouch)s*=H.crouch>1?.45:.62;if(impOn('quiet'))s*=.8;if(M.rule=='dark')s*=lum(H.x,H.y)>.6?.8:.6;if(SH.perks.p2)s*=.8;if(SH.eq.a&&IT[SH.eq.a.id].tm)s*=.85;return s*Math.max(.45,1+gx('sight')/100)}
 // замечают того, кто заметнее всех; ведомые держатся в тени и видны хуже
 function detect(){if(M.base)return;var Q=ups(),L0=H;foes().forEach(function(u){if(u.al)return;var b=null,m=0;Q.forEach(function(h){as(h,function(){var far=h===L0||h.hold||T.mode=='c'?1:.75,d=dist(u,h);if(d>sightOf(u)*far||!los(u,h))return;if(!u.sleep&&!inCone(u,h.x,h.y)&&d>1.2)return;var w=T.mode=='c'?(d<4?1:.5)*(h.crouch>1?.4:h.crouch?.6:1):(d<2?.6:d<4?.28:.13)*(h.crouch>1?.35:h.crouch?.55:1)*(far<1?.8:1);if(w>m){m=w;b=h}})});
@@ -163,17 +167,18 @@ async function eStep(u,p){var was=u.seen,w=null;await stepTo(u,p,u.e.run||u.e.ai
 function targets(u){var L=[H].concat(allies()).filter(function(t){return !t.dead&&!t.down});return L.length?L:[H]}
 async function goWhere(u,score,lim){var F=flood(u,lim!=null?lim:u.ap),best=null,bs=-1e9;for(var i=0;i<F.d.length;i++){if(F.d[i]>1e8)continue;var x=i%M.w,y=i/M.w|0;if(M.b[i]||(unitAt(x,y)&&unitAt(x,y)!==u)||doorAt(x,y))continue;if(i==u.y*M.w+u.x&&0)continue;var s=score(x,y,F.d[i]);if(s>bs){bs=s;best=[x,y]}}
  if(!best||(best[0]==u.x&&best[1]==u.y))return false;var P=pathTo(F,best[0],best[1]);if(!P)return false;for(var k=0;k<P.length;k++){var c=stepCost(u,P[k][0],P[k][1]);if(u.ap<c)break;if(unitAt(P[k][0],P[k][1]))break;u.ap-=c;await eStep(u,P[k]);if(u.dead||T.over)return true}u.mv=0;return true}
-async function chase(u,t){var F=flood(u,70,1),bi=null,bd=1e9;for(var d=0;d<8;d++){var x=t.x+DIRV[d][0],y=t.y+DIRV[d][1];if(!M.in(x,y))continue;var i=y*M.w+x,o=unitAt(x,y);var fd=F.d[i]+(dangers()[i]?4:0);if(fd<bd&&(!o||o===u)&&meleeOk({x:x,y:y},t)){bd=fd;bi=[x,y]}}if(!bi)return false;var P=pathTo(F,bi[0],bi[1]);if(!P||!P.length)return false;var mvd=false;for(var k=0;k<P.length;k++){var c=stepCost(u,P[k][0],P[k][1]);if(u.ap<c)break;if(unitAt(P[k][0],P[k][1]))break;u.ap-=c;mvd=true;await eStep(u,P[k]);if(u.dead||T.over)return true;if(wdef(u).melee&&adj(u,t)&&meleeOk(u,t))break}u.mv=0;return mvd}
+async function chase(u,t){var F=flood(u,70,1),bi=null,bd=1e9;for(var d=0;d<8;d++){var x=t.x+DIRV[d][0],y=t.y+DIRV[d][1];if(!M.in(x,y))continue;var i=y*M.w+x,o=unitAt(x,y);var fd=F.d[i]+(dangers()[i]?4:0)-(u.team&&dfOn()&&behind({x:x,y:y},t)?1.6:0);if(fd<bd&&(!o||o===u)&&meleeOk({x:x,y:y},t)){bd=fd;bi=[x,y]}}if(!bi)return false;var P=pathTo(F,bi[0],bi[1]);if(!P||!P.length)return false;var mvd=false;for(var k=0;k<P.length;k++){var c=stepCost(u,P[k][0],P[k][1]);if(u.ap<c)break;if(unitAt(P[k][0],P[k][1]))break;u.ap-=c;mvd=true;await eStep(u,P[k]);if(u.dead||T.over)return true;if(wdef(u).melee&&adj(u,t)&&meleeOk(u,t))break}u.mv=0;return mvd}
 async function enemyTurn(u){u.ap=Math.max(1,u.apMax-Math.min(2,u.supp||0)*2-(u.stun||0));if(u.stun)u.stun=0;u.ow=0;if(u.bleed>0){u.bleed--;hurt(u,4,null,{raw:1});if(u.dead)return}
- var ts=targets(u),t=ts.map(function(q){return[q,dist(u,q)+(los(u,q)?0:6)+(mine(q)?0:1.5)]}).sort(function(a,b){return a[1]-b[1]})[0][0],vis=los(u,t),ai=u.e.ai;
+ var ts=targets(u),t=ts.map(function(q){return[q,dist(u,q)+(los(u,q)?0:6)+(mine(q)?0:1.5)-(dfOn()?DIF.want(u,q):0)]}).sort(function(a,b){return a[1]-b[1]})[0][0],vis=los(u,t),ai=u.e.ai;
  if(u.seen&&!FAST){V.cam.fol=u;await wait(180)}
  u.plan=null;var g=0,hf=u.half;u.half=0;if(hf)u.ap=Math.ceil(u.ap/2);else u.ap=Math.max(1,u.ap-1);
  if(u.k=='marta'&&u.hp<u.max*.35&&u.onLow&&!u.lowed){u.lowed=1;await u.onLow(u);if(u.dead||u.gone||T.mode!='c')return}
  if(ai=='boss'){if(!u.ph2&&u.hp<u.max*.55){u.ph2=1;L(un(u)+' рвёт бумагу под ногами.','bad');bubble(u,u.k=='first'?'Это МОЯ квартира!':'Хватит. Теперь по-моему.');if(ATL[u.at].cast)await play(u,'cast');SND.play('warp');V.glT=performance.now();for(var k=0;k<2;k++){var p=freeNear(u.x,u.y,3);if(p){var nu=mkUnit(k?'klyaksa':'nabrosok',p[0],p[1]);nu.al=1;M.units.push(nu);fxPaper(p[0],p[1],14)}}tick(8);u.ap-=2}
   else if(vis&&coverOf(u,t)==2){var q=freeNear(t.x,t.y,3);if(q&&los({x:q[0],y:q[1]},t)){fxPaper(u.x,u.y,16);SND.play('warp',.7);u.x=u.fx=q[0];u.y=u.fy=q[1];fxPaper(u.x,u.y,16);u.ap-=3;calcVis();await wait(250)}}}
+ if(dfOn()&&ai!='boss'&&await DIF.patch(u,t))return;
  if(ai=='melee'||ai=='hitrun'){while(g++<3&&!u.dead&&!T.over){u.plan=mkPlan(u,t);if(u.plan)break;if(adj(u,t)&&meleeOk(u,t)||!(await chase(u,t)))break}if(!u.dead&&!u.plan)u.plan=mkPlan(u,t)}
- else{var sc=function(x,y,d){var P={x:x,y:y,crouch:0},v=los(P,t),D=dist(P,t),s=-d*.35;if(v){s+=30;var cc=0,sv=[u.x,u.y];u.x=x;u.y=y;cc=coverOf(t,u);s+=hitCh(u,t).p*.4+cc*9;if(!mkPlan(u,t))s-=26;u.x=sv[0];u.y=sv[1];if(D<2.5)s-=14;if(ai=='sniper')s+=D*.8}else s-=D*1.4;if(M.er[y*M.w+x])s-=30;if(dangers()[y*M.w+x])s-=14;return s};
-  var bt=u.bt,mv=await goWhere(u,sc,u.ap);u.bt=bt;if(!mv&&!vis)await chase(u,t);if(!u.dead&&!T.over)u.plan=mkPlan(u,t)}
+ else{var sc=function(x,y,d){var P={x:x,y:y,crouch:0},v=los(P,t),D=dist(P,t),s=-d*.35;if(v){s+=30;var cc=0,sv=[u.x,u.y];u.x=x;u.y=y;cc=coverOf(t,u);s+=hitCh(u,t).p*.4+cc*(dfOn()?14:9);if(!mkPlan(u,t))s-=26;u.x=sv[0];u.y=sv[1];if(D<2.5)s-=14;if(ai=='sniper')s+=D*.8}else s-=D*1.4;if(M.er[y*M.w+x])s-=30;if(dangers()[y*M.w+x])s-=14;return s};
+  var bt=u.bt,mv=await goWhere(u,sc,u.ap);u.bt=bt;if(!mv&&!vis)await chase(u,t);if(!u.dead&&!T.over)u.plan=mkPlan(u,t);if(dfOn()&&!u.dead&&!T.over){if(!hf)await DIF.snap(u,t);if(!u.dead&&!T.over)DIF.trick(u,t)}}
  if(u.dead||T.over)return;if(u.plan){face(u,t);if(!u.wd.melee)u.aimT=1}else u.aimT=0;
  u.crouch=!u.wd.melee&&ATL[u.at]&&ATL[u.at].crouch&&coverOf(t,u)==1?1:0;u.mv=0;u.supp=Math.max(0,(u.supp||0)-1);u.arms=Math.max(0,u.arms-1);u.legs=Math.max(0,u.legs-1);u.blind=Math.max(0,(u.blind||0)-1);V.cam.fol=null;if(u.seen)await wait(90)}
 async function flee(u,t){await goWhere(u,function(x,y,d){return dist({x:x,y:y},t)*2-d*.2-(los({x:x,y:y},t)?4:0)})}

@@ -50,18 +50,15 @@ function here(p){return p?KS.filter(function(k){return next(k)==p}):[]}
 function on(){return G&&G.step!='t0'&&G.step!='c1'}
 // в вылазке одна записка истории: чем больше открыто тайников, тем вернее. Третий тайник гарантирует
 function found(){if(!on()||!M||M.base||M.webGot)return false;var L=here(place());if(!L.length)return false;M.webN=(M.webN||0)+1;if(M.webN<3&&!chance(M.webN*30))return false;
- L.sort(function(a,b){return have(b)-have(a)});var k=L[0],s=ST[k],n=have(k);M.webGot=1;st()[k]=n+1;var t=s.n5[n][1];G.log.push([G.day,t]);L=null;window.L('Записка: '+t,'dim');
- U.toast('«'+s.n+'»: записка '+(n+1)+' из '+s.n5.length+(n?'':'. Доска связей в журнале (J)'),'good');if(n+1==s.n5.length)G.flags.webNew=k;return true}
+ L.sort(function(a,b){return have(b)-have(a)});var k=L[0],s=ST[k],n=have(k);M.webGot=1;st()[k]=n+1;var t=s.n5[n][1];L=null;window.L('Найдена записка: «'+s.n+'», '+(n+1)+' из 5','dim');
+ if(window.NOTEGOT)NOTEGOT('s:'+k+':'+n);if(n+1==s.n5.length)G.flags.webNew=k;return true}
 var s0=searchFor;searchFor=function(){return found(),s0.apply(this,arguments)};
 var l0=lootFor;lootFor=function(){return found(),l0.apply(this,arguments)};
 // польза собранной истории складывается с обустройством и чаем
 if(window.COZY&&COZY.add){var a0=COZY.add;COZY.add=function(S){a0.apply(this,arguments);if(!G||!G.flags.web)return;KS.forEach(function(k){if(have(k)>=5)for(var f in ST[k].fx)S[f]=(S[f]||0)+ST[k].fx[f]})}}
 function fx(o){return Object.keys(o).map(function(k){return GEAR.fxt(k,o[k])}).join(', ')}
-W.web=function(){G.flags.webSeen=KS.reduce(function(s,k){return s+have(k)},0);
- K.win('web','Доска связей','<p class="note">'+(G.flags.webSeen?'Записки из тайников складываются в истории. Последняя найденная подсказывает, где лежит следующая.':'Пока пусто. Обыскивайте тайники, шкафы и столы: в них попадаются записки, и каждая ведёт к следующей.')+'</p><div class="web">'+KS.map(function(k){var s=ST[k],h=have(k),d=h>=5;
-  return '<section style="--c:'+s.c+'"'+(d?' class="ok"':'')+'><h3>'+s.n+'<em>'+h+' из 5</em></h3><p class="wq">'+esc(d?s.end:s.q)+'</p>'+(d?'<p class="wf">'+esc(fx(s.fx))+'. Навсегда.</p>':'')+'<ol>'+s.n5.map(function(n,i){return i<h?'<li><b>'+PL[n[0]]+'</b>'+esc(n[1])+'</li>':i==h?'<li class="nx">Искать '+PL[n[0]]+'</li>':'<li class="em"></li>'}).join('')+'</ol></section>'}).join('')+'</div>','paper wide')};
-var j0=W.log;W.log=function(){j0();if(!on())return;var h=KS.reduce(function(s,k){return s+have(k)},0),d=document.createElement('div');d.className='btns wbt';d.innerHTML=K.b('web','Доска связей: '+h+' из 25',0,'am');el('wb').insertBefore(d,el('wb').firstChild)};
-U.A.web=function(){U.open('web')};
+// само окно W.web — в notes.js
+var j0=W.log;W.log=function(){j0();if(!on())return;var d=document.createElement('div');d.className='btns wbt';d.innerHTML=K.b('web','Записки',0,'am');el('wb').insertBefore(d,el('wb').firstChild)};
 // на карточке выхода видно, где лежит продолжение
 var o0=U.open;U.open=function(id,a){o0(id,a);if(id!='board'||!U._bl||!on())return;var E=document.querySelectorAll('#wb .cc');U._bl.forEach(function(c,i){var L=here(OF[c.theme]);if(!L.length||!E[i])return;var p=E[i].querySelector('p');if(p){var s=document.createElement('span');s.className='wbm';s.textContent='Здесь есть записка: «'+ST[L[0]].n+'»';p.appendChild(s)}})};
 // разговор о собранной истории: дома, когда ничего другого не происходит

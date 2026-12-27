@@ -36,7 +36,11 @@ SQ.can=function(k,c){var id=c&&c.id||'';if(id=='t0'||id=='fin'||id=='c1')return 
 SQ.list=function(c){return Object.keys(SQD).filter(function(k){return SQ.can(k,c)})};
 // в «Картотеке» Рита присоединится сама: место для неё свободно
 SQ.room=function(c){return SQ.MAX-1-(c&&c.id=='c2'&&!F('rita')?1:0)};
-SQ.party=function(c){var A=SQ.list(c),p=Array.isArray(G.party)?G.party.filter(function(k){return A.indexOf(k)>=0}):A;return p.slice(0,SQ.room(c))};
+// без кого этот заказ не имеет смысла: идёт всегда, в сборах подписано почему (con.must)
+SQ.must=function(c){var k=c&&c.must;return k&&SQ.can(k,c)?k:null};
+SQ.party=function(c){var A=SQ.list(c),m=SQ.must(c),p=Array.isArray(G.party)?G.party.filter(function(k){return A.indexOf(k)>=0}):A;if(m)p=[m].concat(p.filter(function(k){return k!=m}));return p.slice(0,SQ.room(c))};
+// сосед действительно здесь: дома — живёт в квартире, на вылазке — стоит на карте. Любая сцена спрашивает это, а не «знакомы ли мы»
+function withMe(k){return !!(M&&M.units&&M.units.some(function(u){return u.k==k&&!u.dead&&!u.gone}))}
 SQ.atl=function(k){var d=SQD[k],s=SQ.sheet(k),L=[EN[k].at];s.eq.w.forEach(function(i){if(i&&IT[i.id].sp)L.push((d.sex=='f'?'v_':'w_')+IT[i.id].sp)});return L};
 SQ.wants=function(c){var L=SQ.party(c);if(c.id=='c2'&&!F('rita'))L=L.concat('rita');return [].concat.apply([],L.map(SQ.atl))};
 // патроны под своё оружие боец приносит из дома
@@ -62,7 +66,7 @@ function goDown(t){t.hp=1;t.bleed=0;t.ow=0;t.ap=0;t.mv=0;t.aimT=0;t._saved=t._ca
  t.down=1;t.dn=0;t.crouch=0;t.dt=performance.now();t.an='idle';SND.play('die_human',.6);flt(t,'упал'+(isF(t)?'а':''),'#ff9a78',1);
  L(un(t)+(isF(t)?' упала':' упал')+'. Подойдите вплотную и поднимите: 4 ОД.','bad');UI.order&&UI.order();UI.tut&&UI.tut('down')}
 function isF(u){return u.hero?G.sex=='f':u.sq?SQD[u.sq].sex=='f':u.k=='rita'||u.k=='marta'}
-function riseUp(u,k){u.down=0;u.dn=0;u.dt=0;u.an='idle';u.at0=performance.now();u.hp=Math.max(1,Math.round(u.max*k));flt(u,'+'+u.hp,'#a8e0a0',1);UI.hud&&UI.hud();UI.order&&UI.order()}
+function riseUp(u,k){if(window.DIF)DIF.wound(u);u.down=0;u.dn=0;u.dt=0;u.an='idle';u.at0=performance.now();u.hp=Math.max(1,Math.round(u.max*k));flt(u,'+'+u.hp,'#a8e0a0',1);UI.hud&&UI.hud();UI.order&&UI.order()}
 async function aidUp(u){if(!heroCan()||!u||!u.down)return false;if(!adj(H,u)&&!await approach(u)||!heroCan()||!u.down)return false;
  return act(T.mode=='c'?4:0,async function(){var kit=count('medkit')>0;face(H,u);await play(H,'use');if(kit)takeItem('medkit');SND.play('bandage',.8);riseUp(u,kit?.5:.25);u.ap=0;L(un(u)+(isF(u)?' снова на ногах.':' снова на ногах.')+(kit?' Ушла одна аптечка.':''),'good');relight()})}
 // бой кончился: все переводят дух, упавшие встают

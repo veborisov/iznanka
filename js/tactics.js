@@ -16,7 +16,7 @@ function planCells(u){var p=u.plan,C=[],Z={},k,x,y,v;if(!p||u.dead)return C;
    if(p.w&&k==L)(Math.abs(p.x)>=Math.abs(p.y)?[[0,1],[0,-1]]:[[1,0],[-1,0]]).forEach(function(q){if(line(x,y,x+q[0],y+q[1])&&!opq(x+q[0],y+q[1]))add(x+q[0],y+q[1])})}}
  else if(p.k=='blob'){x=u.x+p.x;y=u.y+p.y;if(M.in(x,y)&&line(u.x,u.y,x,y))for(var a=-1;a<2;a++)for(var b=-1;b<2;b++)if(!opq(x+a,y+b)&&line(x,y,x+a,y+b)&&!(p.c&&a&&b))add(x+a,y+b)}
  return C}
-function planDmg(u,t){var p=u.plan||u.pl0;if(u.fake||!p)return 0;var d;if(p.k=='blob'){var R=dmgRange(u,t);d=(R[0]+R[1])/2*.85}else d=exact(u,t)*(wdef(u).melee?1:Math.max(1,shots(u)*.8));return Math.max(1,Math.round(d*PMUL*(p.m||1)*(t.team?.8:1)))}
+function planDmg(u,t){var p=u.plan||u.pl0;if(u.fake||!p)return 0;if(p.gr)return DIF.boom(t);var d;if(p.k=='blob'){var R=dmgRange(u,t);d=(R[0]+R[1])/2*.85}else d=exact(u,t)*(wdef(u).melee?1:Math.max(1,shots(u)*.8));return Math.max(1,Math.round(d*PMUL*(p.m||1)*(t.team?.8:1)))}
 // что случится с клеткой: список {u,d}
 var dgK='',dgV=null;
 function dangers(){var s=T.round+'|';foes().forEach(function(u){if(u.plan)s+=u.id+','+u.x+','+u.y+','+u.plan.k+u.plan.d+';'});M.units.forEach(function(u){s+=u.dead?'':u.x+'.'+u.y+' '});if(s===dgK&&dgV)return dgV;dgK=s;dgV={};foes().forEach(function(u){if(u.plan)planCells(u).forEach(function(c){var i=c[1]*M.w+c[0];(dgV[i]=dgV[i]||[]).push(u)})});return dgV}
@@ -44,13 +44,14 @@ async function strike(u){u.open=0;var C=planCells(u),p=u.plan,w=wdef(u),A=ATL[u.
  var end=p.k=='blob'?{x:u.x+p.x,y:u.y+p.y}:C.length?{x:C[p.k=='arc'?C.length>>1:C.length-1][0],y:C[p.k=='arc'?C.length>>1:C.length-1][1]}:null;if(end){end.fx=end.x;end.fy=end.y;face(u,end)}
  var gun=!w.melee,an=gun?(A.shoot?'shoot':'melee'):u.k=='skrepka'?'melee':w.anim||(A.melee?'melee':'punch');if(!A[an])an=A.melee?'melee':'idle';u.aimT=gun?1:0;
  var pr=see?play(u,an):null,snd=w.snd||'pistol';
- if(gun){var n=w.burst||1;for(var i=0;i<n;i++){if(see){SND.play(snd,.7);shake(.12)}if(end)fxTracer(u,end,snd=='eraser'?'eraser':snd=='taser'?'taser':snd=='spit'?'spit':'b',!!V0.length);if(see)await wait(snd=='spit'?280:75)}}
+ if(gun){var n=p.gr?1:w.burst||1;for(var i=0;i<n;i++){if(see){SND.play(snd,.7);shake(.12)}if(end)fxTracer(u,end,p.gr?'spit':snd=='eraser'?'eraser':snd=='taser'?'taser':snd=='spit'?'spit':'b',!!V0.length);if(see)await wait(snd=='spit'?280:75)}}
  else if(see){SND.play('swing',.5);await wait(200)}
  if(u.fake){if(V0.length){flt(V0[0][0],'пустота','#8fc7a0');L('Удар прошёл насквозь: врага не существует.','dim');u.gone=1;u.dead=1;fxPaper(u.x,u.y,14)}V.cam.fol=null;return}
  if(p.k=='charge')await charge(u,p,V0,C);
  else for(i=0;i<V0.length;i++){await land(u,V0[i][0],V0[i][1],w);if(T.over)return}
  if(p.k=='blob'&&u.e.nocov)C.forEach(function(c){if(!M.b[c[1]*M.w+c[0]])M.pud[c[1]*M.w+c[0]]=1});
- if(!V0.length&&p.k!='charge'&&!u.fake){u.open=1;if(see){flt(u,'раскрылся','#a8e0a0');L(un(u)+' бьёт в пустоту и раскрывается: до конца вашего хода урон по нему в полтора раза выше.','good')}}
+ if(p.gr&&end&&see){fxBoom(end.x,end.y,1.3);SND.play('boom',.7);shake(.3)}
+ if(!V0.length&&p.k!='charge'&&!u.fake&&!p.cut&&!p.gr){u.open=1;if(see){flt(u,'раскрылся','#a8e0a0');L(un(u)+' бьёт в пустоту и раскрывается: до конца вашего хода урон по нему в полтора раза выше.','good')}}
  if(u.k=='lastik'&&u.e.eat&&V0.length){L('Ластик оставляет белый след.','dim')}
  if(window.PROPHIT)C.forEach(function(c){PROPHIT(c[0],c[1],u,gun)});
  u.supp=Math.max(0,(u.supp||0)-1);if(pr)await pr;if(see)await wait(60);u.aimT=0;V.cam.fol=null;UI.hud()}

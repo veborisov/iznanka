@@ -30,7 +30,7 @@ EN.redaktor={n:'Редактор',at:'korrektor',hp:60,ap:9,arm:2,acc:80,dmg:[13
 // after: с какого шага, need: доп. условие, prev: предыдущий квест линии
 var Q=[
 {id:'x_rita1',who:'rita',after:'c3',need:function(){return F('rita')},
- con:{n:'Пятая кассета',theme:'metro',rule:'noise',time:220,bg:'b/yard',lvl:2,pay:140,goal:'x_tape',relays:1,loot:5,en:['nabrosok','skrepka','nabrosok','klyaksa','marauder','nabrosok'],txt:'Найти кассету, которую Матвей оставил на перегоне. Шуметь не стоит.'},
+ con:{n:'Пятая кассета',theme:'metro',rule:'noise',time:220,bg:'b/yard',lvl:2,pay:140,goal:'x_tape',must:'rita',mustWhy:'Кассета Матвея. Рита идёт сама и дома не останется',relays:1,loot:5,en:['nabrosok','skrepka','nabrosok','klyaksa','marauder','nabrosok'],txt:'Найти кассету, которую Матвей оставил на перегоне. Шуметь не стоит.'},
  offer:async function(){
   await say('rita','Есть дело не по прейскуранту. Мотька записывал наши ходки на кассеты. Четыре у меня. Пятую он бросил на станции, которой нет.');
   await say('rita','Я туда хожу мысленно каждый вечер. Ногами пока не дошла: одной там тихо до тошноты.');
@@ -46,7 +46,7 @@ var Q=[
   give('medkit',2);log('Послушали с Ритой пятую кассету. Где-то на станции остался тот, кто говорит голосом Матвея.')}},
 
 {id:'x_rita2',who:'rita',prev:'x_rita1',after:'c4',
- con:{n:'Двадцать третья минута',theme:'yard',rule:'dark',time:250,bg:'b/yard',lvl:4,pay:220,goal:'x_lighter',relays:2,loot:6,guard:'matvei',en:['skrepka','nabrosok','klyaksa','skrepka','matvei','korrektor'],txt:'Черновик Матвея бродит по двору без света. Забрать то, что он унёс.'},
+ con:{n:'Двадцать третья минута',theme:'yard',rule:'dark',time:250,bg:'b/yard',lvl:4,pay:220,goal:'x_lighter',must:'rita',mustWhy:'Это черновик Матвея. Рита должна быть там',relays:2,loot:6,guard:'matvei',en:['skrepka','nabrosok','klyaksa','skrepka','matvei','korrektor'],txt:'Черновик Матвея бродит по двору без света. Забрать то, что он унёс.'},
  offer:async function(){
   await say('rita','Его видели. Двор за котельной, без электричества. Ходит, щёлкает зажигалкой. Моей.');
   var a=await ask(['Ты хочешь с ним поговорить?','Ты хочешь, чтобы его не было?']);
@@ -97,7 +97,7 @@ var Q=[
   await say('marta','Склад в клинике, которой нет. Там мои бывшие. Они вежливые, пока тихо.');
   var a=await ask(['Покажите руку.','Почему не пойдёте сами?']);
   await say('marta',a?'Меня там знают в лицо. А лицо, как выяснилось, держится на уколах.':'…Вот. Не трогайте. Нет, можно. У вас тёплые пальцы, я отвыкла.')},
- goal:async function(){await say('me','Ампулы. Без этикеток, в ящике графитовая пыль.');if(F('rita'))await say('rita','Ради взыскательницы по чужим подвалам. Мотька бы одобрил, он вообще был без тормозов.')},
+ goal:async function(){await say('me','Ампулы. Без этикеток, в ящике графитовая пыль.');if(withMe('rita'))await say('rita','Ради взыскательницы по чужим подвалам. Мотька бы одобрил, он вообще был без тормозов.')},
  done:async function(){
   await say(null,'Она ставит укол сама, не морщась, и смотрит на часы, пока мизинец не становится плотным.');
   await say('marta','Четырнадцать сорок. Впервые за пять лет опоздала и не получила выговора.');
@@ -215,7 +215,7 @@ var NOTES=[
 ];
 function note(){if(!M||M.base||M.c0.id=='t0'||Math.random()>.18)return;var seen=G.flags.notes||(G.flags.notes=[]),free=[];
  NOTES.forEach(function(t,i){if(seen.indexOf(i)<0&&(i<20||G.flags.ch2))free.push(i)});if(!free.length)return;var i=rnd1(free);seen.push(i);
- G.log.push([G.day,NOTES[i]]);L('Записка: '+NOTES[i],'dim');UI.toast('Найдена записка (J)','dim')}
+ L('Найдена записка','dim');if(window.NOTEGOT)NOTEGOT('n:'+i)}
 var search0=searchFor;searchFor=function(){note();return search0.apply(this,arguments)};
 var loot0=lootFor;lootFor=function(p){note();return loot0.apply(this,arguments)};
 
